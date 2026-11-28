@@ -9,13 +9,13 @@ body::before { content:""; position:absolute; left:0; right:430px; top:22px; hei
 /* Photo: a hard-edged panel bleeding off the top, right and bottom edges — no fade */
 .photo { position:absolute; right:0; top:0; bottom:0; width:430px; background:url('../assets/img/link_preview.jpg') center 18%/cover no-repeat; }
 
-.bullet { display:inline-grid; place-items:center; flex:none; width:var(--b,40px); height:var(--b,40px); border-radius:50%;
-          font-weight:700; font-size:calc(var(--b,40px)*.62); line-height:1; background:var(--c); color:var(--on); }
+.bullet { display:inline-grid; place-items:center; flex:none; width:var(--b,40px); height:var(--b,40px); padding-top:.03em; border-radius:50%;
+          font-weight:700; font-size:calc(var(--b,40px)*.62); font-variant-numeric:lining-nums tabular-nums; line-height:1; background:var(--c); color:var(--on); }
 .blue { --c:#0062cf; --on:#fff; } .purple { --c:#b933ad; --on:#fff; } .yellow { --c:#fccc0a; --on:#0a0a0a; } .grey { --c:#6d6e71; --on:#fff; }
 
 .text { position:absolute; left:72px; top:44px; bottom:0; width:660px; display:flex; flex-direction:column; justify-content:center; }
-.status { align-self:flex-start; display:flex; align-items:center; gap:12px; font-size:19px; font-weight:700; letter-spacing:.06em; color:var(--text); margin-bottom:30px; }
-.status i { width:10px; height:10px; border-radius:50%; background:#6cbe45; }
+.status { align-self:flex-start; display:flex; align-items:center; gap:12px; font-size:18px; font-weight:700; letter-spacing:.06em; color:var(--text); margin-bottom:30px; }
+.status .tag { display:inline-block; padding:3px 9px; border-radius:3px; background:#00873c; color:#fff; font-size:16px; letter-spacing:.08em; }
 h1 { font-size:92px; line-height:.95; font-weight:700; letter-spacing:-.04em; }
 .role { margin-top:20px; font-size:30px; font-weight:700; color:var(--dim); }
 .routes { margin-top:24px; display:flex; flex-wrap:wrap; gap:12px 24px; }
@@ -27,7 +27,7 @@ h1 { font-size:92px; line-height:.95; font-weight:700; letter-spacing:-.04em; }
 </style></head><body>
 <div class="photo"></div>
 <div class="text">
-  <div class="status"><i></i>PART-TIME FROM JAN 2027 · FULL-TIME FROM JUL 2027</div>
+  <div class="status"><span class="tag">OPEN</span>PART-TIME FROM JAN 2027 · FULL-TIME FROM JUL 2027</div>
   <h1>Shravan<br>Chandra</h1>
   <div class="role">Machine Learning Engineer</div>
   <div class="routes">
