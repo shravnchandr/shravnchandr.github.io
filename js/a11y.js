@@ -9,7 +9,7 @@
  * accessibility design decisions behind this portfolio.
  */
 
-import { el as _el, clearEl, icon as makeIcon } from './utils.js';
+import { el as _el, clearEl, icon as makeIcon, isModalOpen } from './utils.js';
 
 const FEATURES = [
     {
@@ -82,6 +82,14 @@ export function initA11yLab() {
     panel.querySelector('.v2-a11y-close').addEventListener('click', () => {
         setActive(false);
         btn.focus();   // the panel is now inert, so focus can't stay on its close button
+    });
+
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && !isModalOpen() && document.body.classList.contains('a11y-lab')) {
+            const inside = panel.contains(document.activeElement);
+            setActive(false);
+            if (inside) btn.focus();
+        }
     });
 
     try {

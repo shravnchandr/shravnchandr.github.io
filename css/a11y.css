@@ -19,7 +19,7 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    transition: background 180ms ease, color 180ms ease, border-color 180ms ease;
+    transition: color 180ms ease, border-color 180ms ease;
 }
 
 .v2-a11y-btn:hover {
@@ -38,7 +38,7 @@
     position: fixed;
     top: 70px;
     right: 0;
-    width: 288px;
+    width: min(288px, calc(100vw - 48px));
     max-height: calc(100dvh - 82px);
     overflow-y: auto;
     background: var(--v2-surface);
@@ -48,7 +48,6 @@
     border-radius: var(--radius) 0 0 var(--radius);
     z-index: 500;
 
-    width: min(288px, calc(100vw - 48px));
     transform: translateX(calc(100% + 2px));
     visibility: hidden;
     transition:
@@ -209,5 +208,5 @@ body.a11y-lab .skip-link {
 }
 
 @media (max-width: 768px) {
-    #a11y-panel { width: 248px; }
+    #a11y-panel { width: min(248px, calc(100vw - 24px)); }
 }

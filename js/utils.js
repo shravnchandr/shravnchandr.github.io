@@ -103,11 +103,14 @@ export function createModal(overlay, openClass) {
     }
 
     overlay.inert = true;   // closed overlays are out of the tab order
-    overlay.addEventListener('keydown', e => {
+    // Bind Escape on document so it closes even if focus somehow leaves the overlay
+    document.addEventListener('keydown', e => {
         if (!isOpen()) return;
-        if (e.key === 'Escape') { e.preventDefault(); close(); return; }
-        if (e.key !== 'Tab') return;
-        const items = [...overlay.querySelectorAll(FOCUSABLE)];
+        if (e.key === 'Escape') { e.preventDefault(); close(); }
+    });
+    overlay.addEventListener('keydown', e => {
+        if (!isOpen() || e.key !== 'Tab') return;
+        const items = [...overlay.querySelectorAll(FOCUSABLE)].filter(el => el.offsetParent !== null);
         if (!items.length) { e.preventDefault(); return; }
         const first = items[0], last = items[items.length - 1];
         if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }

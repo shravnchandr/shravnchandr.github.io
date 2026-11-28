@@ -1,151 +1,250 @@
 /**
  * js/webcam.js — Live webcam ASL classifier.
  *
- * Dynamically loads MediaPipe Hands from CDN and asl_model.js (embedded MLP
- * weights) when the user activates webcam mode.
+ * Dynamically loads MediaPipe Hands from CDN and asl_model.js (packed Float32
+ * MLP weights) when the user activates webcam mode.
  *
  * Classification uses the trained 3-layer MLP (63→128→64→28) with
- * StandardScaler normalisation, running entirely in-browser.
+ * StandardScaler normalisation, running entirely in-browser on Float32Arrays.
  * Input: multiHandWorldLandmarks (21 × {x,y,z} in metres).
  *
- * Draws live landmarks on the existing #asl-svg via drawHandPose(), and
- * updates the same prediction panel that the procedural animation uses.
+ * Draws live landmarks on the existing #asl-svg via drawHandPose(), updates
+ * the shared prediction panel, and feeds committed signs (A–Z, SPC, DEL) into
+ * an in-card fingerspell buffer.
  *
  * Public API:
- *   initWebcam()      — wires #webcam-toggle button
+ *   initWebcam()   — wires #webcam-toggle button
+ *   toggleWebcam() — starts or stops the webcam (used by lazy loader in main.js)
  */
 
 import { pauseASL, resumeASL, drawHandPose, hideHandPose } from './asl.js';
 import { updateLetterDisplay, renderTop3, clearEl } from './utils.js';
 
-const MP_HANDS_VERSION = '@mediapipe/hands@0.4.1675469240';
-const MP_HANDS_CDN     = `https://cdn.jsdelivr.net/npm/${MP_HANDS_VERSION}/hands.js`;
-const MP_HANDS_BASE    = `https://cdn.jsdelivr.net/npm/${MP_HANDS_VERSION}/`;
-const MODEL_SRC        = './js/asl_model.js';   // loaded by a <script> tag, so relative to the page
+const MP_HANDS_VERSION  = '@mediapipe/hands@0.4.1675469240';
+const MP_HANDS_CDN      = `https://cdn.jsdelivr.net/npm/${MP_HANDS_VERSION}/hands.js`;
+const MP_HANDS_BASE     = `https://cdn.jsdelivr.net/npm/${MP_HANDS_VERSION}/`;
+const MODEL_SRC         = './js/asl_model.js';
+const SCRIPT_TIMEOUT_MS = 15000;
 
 const CAM_WIDTH         = 640;
 const CAM_HEIGHT        = 480;
 const SVG_W             = 100;    // #asl-svg viewBox width
 const SVG_H             = 125;    // #asl-svg viewBox height
-const STABLE_FRAMES     = 8;      // consecutive frames before a letter is announced
+const STABLE_FRAMES     = 8;      // consecutive frames before a letter commits
 const ANNOUNCE_MIN_CONF = 0.6;
+const MAX_BUFFER_LEN    = 48;
+
 // Easter egg: fingerspell H then I to the live camera → a "next stop" message.
-// Only reachable after the visitor starts the camera; nothing extra downloads.
 const SECRET            = ['H', 'I'];
-const SECRET_WINDOW_MS  = 6000;   // both letters within this time
+const SECRET_WINDOW_MS  = 6000;
 
 const BTN_STATE_LOADING = 'loading';
 const BTN_STATE_ACTIVE  = 'active';
 const BTN_STATE_IDLE    = 'idle';
 
-const CLS_BTN_ACTIVE   = 'v2-webcam-btn--active';
-const CLS_VIDEO_ACTIVE = 'v2-webcam-video--active';
+const CLS_BTN_ACTIVE    = 'v2-webcam-btn--active';
+const CLS_VIDEO_ACTIVE  = 'v2-webcam-video--active';
 
-let _modelData = null;   // populated from window.ASL_MODEL_DATA after script load
+// Decoded Float32Array model views + reusable inference buffers
+let _model = null;
+const _scaled = new Float32Array(63);
+const _h1     = new Float32Array(128);
+const _h2     = new Float32Array(64);
+const _logits = new Float32Array(28);
+const _probs  = new Float32Array(28);
+const _top3   = [
+    { key: '', conf: 0 },
+    { key: '', conf: 0 },
+    { key: '', conf: 0 },
+];
 
-/**
- * Matrix multiply for transposed weight matrices.
- * Weights are stored as [in_features][out_features] (exported with .T).
- * Computes: output[j] = Σ_i( input[i] * W[i][j] ) + bias[j]
- */
-function _matMul(input, W, bias) {
-    const inF = W.length, outF = W[0].length;
-    const out = new Array(outF);
+const LABELS = Array.from({ length: 28 }, (_, i) =>
+    i < 26 ? String.fromCharCode(65 + i) : i === 26 ? 'DEL' : 'SPC'
+);
+
+function _decodePackedModel(packed) {
+    const bin = atob(packed.b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const f = new Float32Array(bytes.buffer);
+    let off = 0;
+    const take = n => { const s = f.subarray(off, off + n); off += n; return s; };
+    const [d0, d1, d2, d3] = packed.shapes;
+    return {
+        mean:  take(d0),
+        scale: take(d0),
+        w1:    take(d1 * d0),
+        b1:    take(d1),
+        w2:    take(d2 * d1),
+        b2:    take(d2),
+        w3:    take(d3 * d2),
+        b3:    take(d3),
+    };
+}
+
+/** Row-major [out][in] Float32 matrix-vector multiply + bias (+ optional ReLU). */
+function _dense(input, W, bias, out, inF, outF, relu) {
     for (let j = 0; j < outF; j++) {
         let s = bias[j];
-        for (let i = 0; i < inF; i++) s += input[i] * W[i][j];
-        out[j] = s;
+        const row = j * inF;
+        for (let i = 0; i < inF; i++) s += input[i] * W[row + i];
+        out[j] = relu && s < 0 ? 0 : s;
     }
-    return out;
-}
-
-function _relu(x)   { return x.map(v => (v > 0 ? v : 0)); }
-
-function _softmax(logits) {
-    const max  = Math.max(...logits);
-    const exps = logits.map(l => Math.exp(l - max));
-    const sum  = exps.reduce((a, b) => a + b, 0);
-    return exps.map(e => e / sum);
-}
-
-/** Map class index (0-27) to a display label. */
-function _label(i) {
-    if (i < 26)  return String.fromCharCode(65 + i); // A-Z
-    if (i === 26) return 'DEL';
-    return 'SPC';
 }
 
 /**
  * Run the MLP on multiHandWorldLandmarks (21 × {x,y,z}).
- * Returns top-3 [{key, conf}] sorted by confidence.
+ * Returns reused top-3 [{key, conf}] array sorted by confidence.
  */
 function _classify(worldLandmarks) {
-    if (!_modelData) return null;
+    if (!_model) return null;
 
-    // 1. Flatten to 63 floats [x0,y0,z0, x1,y1,z1, …]
-    const flat = [];
-    for (const lm of worldLandmarks) flat.push(lm.x, lm.y, lm.z);
+    const { mean, scale, w1, b1, w2, b2, w3, b3 } = _model;
+    for (let i = 0; i < 21; i++) {
+        const lm = worldLandmarks[i];
+        const k = i * 3;
+        _scaled[k]     = scale[k]     !== 0 ? (lm.x - mean[k])     / scale[k]     : 0;
+        _scaled[k + 1] = scale[k + 1] !== 0 ? (lm.y - mean[k + 1]) / scale[k + 1] : 0;
+        _scaled[k + 2] = scale[k + 2] !== 0 ? (lm.z - mean[k + 2]) / scale[k + 2] : 0;
+    }
 
-    // 2. StandardScaler: (val − mean) / scale
-    const { mean, scale } = _modelData.scaler;
-    const scaled = flat.map((v, i) => {
-        const s = scale[i];
-        return s !== 0 ? (v - mean[i]) / s : 0;
-    });
+    _dense(_scaled, w1, b1, _h1,     63,  128, true);
+    _dense(_h1,     w2, b2, _h2,     128, 64,  true);
+    _dense(_h2,     w3, b3, _logits, 64,  28,  false);
 
-    // 3. Forward pass: 63 → 128(ReLU) → 64(ReLU) → 28
-    const { fc1_w, fc1_b, fc2_w, fc2_b, fc3_w, fc3_b } = _modelData.model;
-    let x = _relu(_matMul(scaled, fc1_w, fc1_b));
-    x = _relu(_matMul(x, fc2_w, fc2_b));
-    const logits = _matMul(x, fc3_w, fc3_b);
+    // Softmax
+    let maxLogit = -Infinity;
+    for (let i = 0; i < 28; i++) if (_logits[i] > maxLogit) maxLogit = _logits[i];
+    let sum = 0;
+    for (let i = 0; i < 28; i++) {
+        const e = Math.exp(_logits[i] - maxLogit);
+        _probs[i] = e;
+        sum += e;
+    }
+    const invSum = 1 / sum;
 
-    // 4. Softmax → top-3
-    const probs = _softmax(logits);
-    return probs
-        .map((conf, idx) => ({ key: _label(idx), conf }))
-        .sort((a, b) => b.conf - a.conf)
-        .slice(0, 3);
+    // Allocation-free top-3 selection
+    let i0 = -1, i1 = -1, i2 = -1;
+    let p0 = -1, p1 = -1, p2 = -1;
+    for (let i = 0; i < 28; i++) {
+        const p = _probs[i] * invSum;
+        if (p > p0) {
+            p2 = p1; i2 = i1;
+            p1 = p0; i1 = i0;
+            p0 = p;  i0 = i;
+        } else if (p > p1) {
+            p2 = p1; i2 = i1;
+            p1 = p;  i1 = i;
+        } else if (p > p2) {
+            p2 = p;  i2 = i;
+        }
+    }
+
+    _top3[0].key = LABELS[i0]; _top3[0].conf = p0;
+    _top3[1].key = LABELS[i1]; _top3[1].conf = p1;
+    _top3[2].key = LABELS[i2]; _top3[2].conf = p2;
+    return _top3;
 }
 
-let _active  = false;
-let _session = 0;        // bumped on every start/stop; stale async work checks it
-let _btn     = null;
-let _hands   = null;
-let _stream  = null;
-let _video   = null;
-let _rafId   = null;
+let _active      = false;
+let _loading     = false;
+let _session     = 0;        // bumped on every start/stop; stale async work checks it
+let _btn         = null;
+let _hands       = null;
+let _stream      = null;
+let _video       = null;
+let _rafId       = null;
+let _vfcId       = null;
+let _resizeObs   = null;
+let _interObs    = null;
+let _onscreen    = true;
+let _lastVidTime = -1;
+
+// Cached DOM references (populated once on start)
+let _els = null;
+let _cw  = 0;
+let _ch  = 0;
+const _poseBuf = Array.from({ length: 21 }, () => [0, 0]);
 
 let _prevLetter  = null;
 let _handVisible = false;
 let _stableKey   = null;
 let _stableCount = 0;
 let _announced   = null;
+let _bufferText  = '';
+
+function _cacheEls() {
+    if (_els) return _els;
+    _els = {
+        letterEl:   document.getElementById('asl-pred-letter'),
+        confValEl:  document.getElementById('asl-conf-val'),
+        confFillEl: document.getElementById('asl-conf-fill'),
+        signingEl:  document.getElementById('asl-signing-label'),
+        top3El:     document.getElementById('asl-top3'),
+        announceEl: document.getElementById('asl-announce'),
+        engineEl:   document.getElementById('asl-meta-engine'),
+        latencyEl:  document.getElementById('asl-meta-latency'),
+        hintEl:     document.getElementById('webcam-hint'),
+        captionEl:  document.querySelector('.v2-asl-caption'),
+        bufferBar:  document.getElementById('webcam-buffer-bar'),
+        bufferOut:  document.getElementById('webcam-buffer-text'),
+        bufferClr:  document.getElementById('webcam-buffer-clear'),
+    };
+    _els.bufferClr?.addEventListener('click', () => {
+        _bufferText = '';
+        _announced = null;
+        _renderBuffer();
+    });
+    return _els;
+}
+
+function _renderBuffer() {
+    const { bufferOut, bufferClr } = _cacheEls();
+    if (!bufferOut) return;
+    if (_bufferText) {
+        bufferOut.textContent = _bufferText;
+        bufferOut.classList.remove('is-empty');
+        if (bufferClr) bufferClr.hidden = false;
+    } else {
+        bufferOut.textContent = 'Hold a sign to spell · try A, B, C, L, V, or H-I';
+        bufferOut.classList.add('is-empty');
+        if (bufferClr) bufferClr.hidden = true;
+    }
+}
 
 /**
- * Map a normalised MediaPipe landmark (relative to the raw video frame) into
- * #asl-svg user space. The video is drawn with object-fit: cover and mirrored,
- * and the SVG uses the default xMidYMid meet, so both transforms are applied
- * against the element's current box.
+ * Project normalised MediaPipe landmarks (relative to the raw video frame) into
+ * #asl-svg user space, reusing _poseBuf with zero per-frame allocations.
  */
-function _makeProjector() {
+function _projectLandmarks(lms) {
     const vw = _video.videoWidth  || CAM_WIDTH;
     const vh = _video.videoHeight || CAM_HEIGHT;
-    const cw = _video.clientWidth;
-    const ch = _video.clientHeight;
-    if (!cw || !ch) return ({ x, y }) => [(1 - x) * SVG_W, y * SVG_H];
+    const cw = _cw;
+    const ch = _ch;
+
+    if (!cw || !ch) {
+        for (let i = 0; i < 21; i++) {
+            _poseBuf[i][0] = (1 - lms[i].x) * SVG_W;
+            _poseBuf[i][1] = lms[i].y * SVG_H;
+        }
+        return _poseBuf;
+    }
 
     const cover = Math.max(cw / vw, ch / vh);
     const dw = vw * cover, dh = vh * cover;
     const ox = (cw - dw) / 2, oy = (ch - dh) / 2;
 
     const meet = Math.min(cw / SVG_W, ch / SVG_H);
+    const invMeet = 1 / meet;
     const sx = (cw - SVG_W * meet) / 2, sy = (ch - SVG_H * meet) / 2;
 
-    return ({ x, y }) => {
-        const px = cw - (ox + x * dw);   // mirrored, matching scaleX(-1) on the video
-        const py = oy + y * dh;
-        return [(px - sx) / meet, (py - sy) / meet];
-    };
+    for (let i = 0; i < 21; i++) {
+        const px = cw - (ox + lms[i].x * dw);   // mirrored, matching scaleX(-1) on video
+        const py = oy + lms[i].y * dh;
+        _poseBuf[i][0] = (px - sx) * invMeet;
+        _poseBuf[i][1] = (py - sy) * invMeet;
+    }
+    return _poseBuf;
 }
 
 function _onResults(results) {
@@ -159,30 +258,19 @@ function _onResults(results) {
     const lms      = results.multiHandLandmarks[0];
     const worldLms = results.multiHandWorldLandmarks?.[0];
 
-    const project = _makeProjector();
-    drawHandPose(lms.map(project));
+    drawHandPose(_projectLandmarks(lms));
 
-    if (worldLms && _modelData) {
+    if (worldLms && _model) {
         const preds = _classify(worldLms);
         if (preds) _updatePanel(preds);
     }
 }
 
-function _panelEls() {
-    return {
-        letterEl:   document.getElementById('asl-pred-letter'),
-        confValEl:  document.getElementById('asl-conf-val'),
-        confFillEl: document.getElementById('asl-conf-fill'),
-        signingEl:  document.getElementById('asl-signing-label'),
-        top3El:     document.getElementById('asl-top3'),
-    };
-}
-
 function _showNoHand() {
     _handVisible = false;
-    _stableKey = null; _stableCount = 0;
+    _stableKey = null; _stableCount = 0; _announced = null;
     hideHandPose();
-    const { letterEl, confValEl, confFillEl, signingEl, top3El } = _panelEls();
+    const { letterEl, confValEl, confFillEl, signingEl, top3El } = _cacheEls();
     _prevLetter = updateLetterDisplay(letterEl, '—', _prevLetter);
     if (confValEl)  confValEl.textContent  = '—';
     if (confFillEl) confFillEl.style.width = '0%';
@@ -190,15 +278,28 @@ function _showNoHand() {
     if (top3El)     clearEl(top3El);
 }
 
+function _commitSign(key) {
+    if (key === 'DEL') {
+        _bufferText = _bufferText.slice(0, -1);
+    } else if (key === 'SPC') {
+        if (_bufferText && !_bufferText.endsWith(' ') && _bufferText.length < MAX_BUFFER_LEN) {
+            _bufferText += ' ';
+        }
+    } else if (_bufferText.length < MAX_BUFFER_LEN) {
+        _bufferText += key;
+    }
+    _renderBuffer();
+}
+
 function _announce(key, conf) {
-    // Announce only letters that hold steady, so screen readers aren't flooded
-    // by per-frame confidence changes.
+    // Announce and commit only letters that hold steady
     if (key === _stableKey) _stableCount++;
     else { _stableKey = key; _stableCount = 1; }
     if (_stableCount < STABLE_FRAMES || conf < ANNOUNCE_MIN_CONF || key === _announced) return;
     _announced = key;
-    const live = document.getElementById('asl-announce');
-    if (live) live.textContent = `Detected ${key}`;
+    const { announceEl } = _cacheEls();
+    if (announceEl) announceEl.textContent = `Detected ${key}`;
+    _commitSign(key);
     _checkSecret(key);
 }
 
@@ -217,7 +318,6 @@ function _checkSecret(key) {
 function _showSecret() {
     const wrap = document.querySelector('.v2-asl-canvas-wrap');
     if (!wrap || wrap.querySelector('.v2-secret')) return;
-    // Overlays the canvas (absolute) — the layout never moves
     const card = document.createElement('div');
     card.className = 'v2-secret v2-sign';
     card.setAttribute('role', 'status');
@@ -238,49 +338,71 @@ function _showSecret() {
     close.addEventListener('click', () => { card.remove(); wrap.classList.remove('has-secret'); });
     card.append(close, title, mail, note);
     wrap.appendChild(card);
-    wrap.classList.add('has-secret');   // hides the status line underneath (css/webcam.css)
+    wrap.classList.add('has-secret');
 }
 
-function _updatePanel([top, ...rest]) {
-    const { letterEl, confValEl, confFillEl, signingEl, top3El } = _panelEls();
+function _updatePanel(preds) {
+    const top = preds[0];
+    const { letterEl, confValEl, confFillEl, signingEl, top3El } = _cacheEls();
 
     _prevLetter = updateLetterDisplay(letterEl, top.key, _prevLetter);
     if (confValEl)  confValEl.textContent  = `${(top.conf * 100).toFixed(1)}%`;
     if (confFillEl) confFillEl.style.width = `${top.conf * 100}%`;
     if (signingEl)  signingEl.textContent  = `SIGNING: ${top.key} · LIVE CAM`;
-    renderTop3(top3El, [top, ...rest]);
+    renderTop3(top3El, preds);
     _announce(top.key, top.conf);
 }
 
 function _setMeta(engine, latency) {
-    const engineEl  = document.getElementById('asl-meta-engine');
-    const latencyEl = document.getElementById('asl-meta-latency');
+    const { engineEl, latencyEl } = _cacheEls();
     if (engineEl)  engineEl.textContent  = engine;
     if (latencyEl) latencyEl.textContent = `latency: ${latency}`;
 }
 
-// The caption under the demo describes what's on screen: the procedural cycle,
-// or — while the camera runs — the live feed (and that nothing leaves the browser)
 const CAPTION_LIVE = 'Live: your camera, classified in your browser. Nothing is uploaded.';
 let _captionDemo = null;
 function _setCaption(live) {
-    const cap = document.querySelector('.v2-asl-caption');
-    if (!cap) return;
-    if (_captionDemo === null) _captionDemo = cap.textContent;
-    cap.textContent = live ? CAPTION_LIVE : _captionDemo;
+    const { captionEl } = _cacheEls();
+    if (!captionEl) return;
+    if (_captionDemo === null) _captionDemo = captionEl.textContent;
+    captionEl.textContent = live ? CAPTION_LIVE : _captionDemo;
 }
 
 function _setHint(text) {
-    const hint = document.getElementById('webcam-hint');
-    if (hint) hint.textContent = text;
+    const { hintEl } = _cacheEls();
+    if (hintEl) hintEl.textContent = text;
 }
 
 let _lastLatencyAt = 0;
-let _warmedUp      = false;   // first send() includes WASM/model warm-up — don't report it
+let _warmedUp      = false;
+
+function _cancelFrameLoop() {
+    if (_rafId !== null) { cancelAnimationFrame(_rafId); _rafId = null; }
+    if (_vfcId !== null && _video?.cancelVideoFrameCallback) {
+        _video.cancelVideoFrameCallback(_vfcId);
+        _vfcId = null;
+    }
+}
+
+function _scheduleNextFrame(session) {
+    if (session !== _session || !_active || !_onscreen || document.hidden) return;
+    if (_video?.requestVideoFrameCallback) {
+        _vfcId = _video.requestVideoFrameCallback(() => {
+            _vfcId = null;
+            _sendFrame(session);
+        });
+    } else {
+        _rafId = requestAnimationFrame(() => {
+            _rafId = null;
+            _sendFrame(session);
+        });
+    }
+}
 
 async function _sendFrame(session) {
-    if (session !== _session) return;
-    if (_video.readyState >= 2) {
+    if (session !== _session || !_active || !_onscreen || document.hidden) return;
+    if (_video.readyState >= 2 && _video.currentTime !== _lastVidTime) {
+        _lastVidTime = _video.currentTime;
         const t0 = performance.now();
         try {
             await _hands.send({ image: _video });
@@ -290,7 +412,7 @@ async function _sendFrame(session) {
             _stop('Hand tracking stopped. Try again');
             return;
         }
-        if (session !== _session) return;   // stopped while the send was in flight
+        if (session !== _session) return;
         const now = performance.now();
         if (!_warmedUp) _warmedUp = true;
         else if (now - _lastLatencyAt > 500) {
@@ -298,7 +420,7 @@ async function _sendFrame(session) {
             _setMeta('MediaPipe + MLP · in-browser', `${Math.round(now - t0)}ms`);
         }
     }
-    _rafId = requestAnimationFrame(() => _sendFrame(session));
+    _scheduleNextFrame(session);
 }
 
 function _cameraErrorMessage(err) {
@@ -312,8 +434,6 @@ function _cameraErrorMessage(err) {
 
 async function _ensureHands() {
     if (_hands) return;
-    // Only cache the instance once initialize() succeeds, so a failed
-    // WASM/model download is retried on the next click.
     const hands = new window.Hands({ locateFile: f => `${MP_HANDS_BASE}${f}` });
     try {
         hands.setOptions({
@@ -331,28 +451,53 @@ async function _ensureHands() {
     _hands = hands;
 }
 
+function _attachObservers(session) {
+    if (!_video) return;
+    _cw = _video.clientWidth;
+    _ch = _video.clientHeight;
+    if (typeof ResizeObserver !== 'undefined') {
+        _resizeObs = new ResizeObserver(entries => {
+            const rect = entries[0]?.contentRect;
+            if (rect) { _cw = rect.width; _ch = rect.height; }
+        });
+        _resizeObs.observe(_video);
+    }
+    _interObs = new IntersectionObserver(entries => {
+        _onscreen = entries[0].isIntersecting;
+        if (_onscreen) _scheduleNextFrame(session);
+        else _cancelFrameLoop();
+    });
+    _interObs.observe(_video);
+}
+
+function _detachObservers() {
+    _resizeObs?.disconnect(); _resizeObs = null;
+    _interObs?.disconnect();  _interObs  = null;
+}
+
+document.addEventListener('visibilitychange', () => {
+    if (!_active) return;
+    if (document.hidden) _cancelFrameLoop();
+    else _scheduleNextFrame(_session);
+});
+
 async function _start() {
+    if (_loading) return;
+    _loading = true;
     const session = ++_session;
     _setBtnState(_btn, BTN_STATE_LOADING);
     _setHint('Loading model…');
     let stream = null;
+    let userMessage = 'Couldn’t start the camera. Try again';
 
-    // Every step can fail (CDN outage, WASM blocked, permission denied, autoplay
-    // policy). Any failure releases what was acquired and returns the button to idle.
     try {
-        let message = 'Couldn’t load the classifier. Try again';
-        try {
-            await Promise.all([_loadScript(MODEL_SRC), _loadScript(MP_HANDS_CDN)]);
-            if (!_modelData) {
-                /* global ASL_MODEL_DATA */
-                if (typeof ASL_MODEL_DATA === 'undefined') throw new Error('ASL_MODEL_DATA missing');
-                _modelData = ASL_MODEL_DATA; // eslint-disable-line no-undef
-            }
-            await _ensureHands();
-        } catch (err) {
-            err.userMessage = message;
-            throw err;
+        userMessage = 'Couldn’t load the classifier. Try again';
+        await Promise.all([_loadScript(MODEL_SRC), _loadScript(MP_HANDS_CDN)]);
+        if (!_model) {
+            if (!window.ASL_MODEL_PACKED) throw new Error('ASL_MODEL_PACKED missing');
+            _model = _decodePackedModel(window.ASL_MODEL_PACKED);
         }
+        await _ensureHands();
         if (session !== _session) return;
 
         _setHint('Waiting for camera…');
@@ -361,11 +506,12 @@ async function _start() {
                 video: { width: CAM_WIDTH, height: CAM_HEIGHT, facingMode: 'user' },
             });
         } catch (err) {
-            err.userMessage = _cameraErrorMessage(err);
+            userMessage = _cameraErrorMessage(err);
             throw err;
         }
         if (session !== _session) { stream.getTracks().forEach(t => t.stop()); return; }
 
+        userMessage = 'Couldn’t start the camera. Try again';
         _video = document.getElementById('webcam-video');
         if (!_video) throw new Error('#webcam-video missing');
         _stream = stream;
@@ -379,20 +525,32 @@ async function _start() {
 
         _video.classList.add(CLS_VIDEO_ACTIVE);
         _active = true;
+        _loading = false;
         _handVisible = true;
         _announced = null;
+        _onscreen = true;
+        _lastVidTime = -1;
+        _bufferText = '';
+
+        const { bufferBar } = _cacheEls();
+        if (bufferBar) bufferBar.hidden = false;
+        _renderBuffer();
+
         pauseASL();
         _showNoHand();
         _setMeta('MediaPipe + MLP · in-browser', '—');
         _setHint('psst: try signing H-I');
         _setCaption(true);
         _setBtnState(_btn, BTN_STATE_ACTIVE);
-        _rafId = requestAnimationFrame(() => _sendFrame(session));
+        _attachObservers(session);
+        _scheduleNextFrame(session);
     } catch (err) {
         if (session !== _session) return;
         console.error('[webcam] Failed to start:', err);
         if (stream && stream !== _stream) stream.getTracks().forEach(t => t.stop());
-        _stop(err.userMessage || 'Couldn’t start the camera. Try again');
+        _stop(userMessage);
+    } finally {
+        if (session === _session) _loading = false;
     }
 }
 
@@ -400,8 +558,9 @@ function _stop(message) {
     const wasActive = _active;
     _session++;
     _active = false;
-    cancelAnimationFrame(_rafId);
-    _rafId = null;
+    _loading = false;
+    _cancelFrameLoop();
+    _detachObservers();
     _prevLetter = null;
 
     if (_stream) {
@@ -418,15 +577,19 @@ function _stop(message) {
         resumeASL();
     }
     _committed = [];
+    _bufferText = '';
+    const { bufferBar } = _cacheEls();
+    if (bufferBar) bufferBar.hidden = true;
     _setCaption(false);
     document.querySelector('.v2-secret')?.remove();
     document.querySelector('.v2-asl-canvas-wrap')?.classList.remove('has-secret');
     _setMeta('procedural demo cycle', '—');
     _setHint(message || 'in-browser MLP · A–Z + DEL/SPC');
-    _setBtnState(_btn, BTN_STATE_IDLE);
+    if (_btn) _setBtnState(_btn, BTN_STATE_IDLE);
 }
 
 function _setBtnState(btn, state) {
+    if (!btn) return;
     const labelEl = btn.querySelector('.v2-webcam-label');
     const dotEl   = btn.querySelector('.v2-webcam-dot');
 
@@ -445,13 +608,12 @@ function _setBtnState(btn, state) {
         btn.setAttribute('aria-label', 'Try live: webcam ASL classifier');
         btn.disabled = false;
         btn.classList.remove(CLS_BTN_ACTIVE);
-        labelEl.textContent = 'Try live →';
+        labelEl.textContent = 'Try live';
         dotEl.style.background = 'var(--v2-data)';
     }
 }
 
-// One promise per src. Failed loads drop their <script> and cache entry so a
-// retry issues a fresh request; in-flight loads are shared, not assumed ready.
+// One promise per src with timeout. Failed loads drop their <script> and cache entry.
 const _scriptLoads = new Map();
 
 function _loadScript(src) {
@@ -459,9 +621,15 @@ function _loadScript(src) {
     const p = new Promise((resolve, reject) => {
         const s = document.createElement('script');
         s.src = src;
-        s.crossOrigin = 'anonymous';
-        s.onload  = resolve;
+        if (/^https?:/.test(src)) s.crossOrigin = 'anonymous';
+        const timer = setTimeout(() => {
+            s.remove();
+            _scriptLoads.delete(src);
+            reject(new Error(`Timed out loading ${src}`));
+        }, SCRIPT_TIMEOUT_MS);
+        s.onload = () => { clearTimeout(timer); resolve(); };
         s.onerror = () => {
+            clearTimeout(timer);
             s.remove();
             _scriptLoads.delete(src);
             reject(new Error(`Could not load ${src}`));
@@ -472,16 +640,20 @@ function _loadScript(src) {
     return p;
 }
 
+export function toggleWebcam() {
+    _btn = _btn || document.getElementById('webcam-toggle');
+    if (!_btn) return;
+    if (_active) _stop();
+    else         _start();
+}
+
 export function initWebcam() {
     _btn = document.getElementById('webcam-toggle');
     if (_btn) {
         if (!navigator.mediaDevices?.getUserMedia) {
             _btn.closest('.v2-webcam-cta')?.remove();
         } else {
-            _btn.addEventListener('click', () => {
-                if (_active) _stop();
-                else         _start();
-            });
+            _btn.addEventListener('click', toggleWebcam);
         }
     }
 }

@@ -50,8 +50,7 @@ assets/img/
 js/
   loader.js                 # Plain <script>: fetches html/*.html fragments in parallel, sets __sectionsReady
   main.js                   # ES module entry point — imports the other js/* modules and boots the app
-  asl_model.js              # Trained MLP weights + StandardScaler; loaded lazily by webcam.js (<script>, path relative to the page)
-                            #   Defines ASL_MODEL_DATA and ASL_SCALER_DATA; weights stored TRANSPOSED [in][out]
+  asl_model.js              # Trained MLP weights + StandardScaler packed as Float32 base64 (window.ASL_MODEL_PACKED, row-major [out][in]); loaded lazily by webcam.js
   utils.js                  # Shared DOM helpers: el(), makeOverlay(), makeTop3Row(), updateLetterDisplay()
   theme.js                  # Theme toggle; follows OS by default (localStorage 'theme-v2' = explicit choice)
   nav.js                    # Mobile hamburger + active-section highlight + logo Easter egg
@@ -231,7 +230,7 @@ Exports `initASL`, `SIGNS`, `CONNECTIONS`, `spellSequence`, `pauseASL`, `resumeA
 - `pauseASL()` / `resumeASL()` / `drawHandPose(pose)` / `hideHandPose()`: refs wired inside `initASL`; called by `webcam.js` to pause the random cycle and draw live MediaPipe landmarks instead.
 
 ### `js/nav.js`
-- `initMobileMenu`: hamburger toggle, close on link click or outside click. The compact menu only applies under `html.js-nav` (set by the inline script in `<head>`); without JavaScript the links wrap onto their own row and the hamburger stays hidden. Compact menu at ≤1240px (`MOBILE_MQ`, matching `css/nav.css`): measured, the full link row needs ~1330px and the tightened one (1241–1339px) ~1220px — re-measure if links change
+- `initMobileMenu`: hamburger toggle, close on link click or outside click. The compact menu only applies under `html.js-nav` (set by the inline script in `<head>`); without JavaScript the links wrap onto their own row and the hamburger stays hidden. Compact menu at ≤1280px (`MOBILE_MQ`, matching `css/nav.css`); nav stays `position: sticky` at every viewport width
 - `initActiveNav`: IntersectionObserver highlights the active nav link
 - `initLogoEasterEgg`: clicking `.v2-logo` calls `spellSequence(['S','H','R','A','V','A','N'])` and smooth-scrolls to top; `preventDefault` suppresses the `href="/"` reload
 
@@ -395,7 +394,7 @@ When updating bio copy, keep all four in sync: hero text, `<meta name="descripti
 
 Push to `master` → `.github/workflows/pages.yml` runs `dev/build.py`, checks that no placeholder is left and that the page links the bundled stylesheet, and deploys `_site/` to GitHub Pages (repo Settings → Pages → Source: **GitHub Actions**). About a minute. `_site/` is gitignored — never commit it.
 
-**CSS caching:** nothing to bump. `dev/build.py` concatenates `css/main.css`'s `@import`s, in order, into one file named by its content hash (`css/site.<hash>.css`) and points the built `index.html` at it; only the bundle is deployed. A CSS change gets a new URL, so returning visitors never pair new HTML with cached old CSS. Source files carry no `?v=` strings (the `?v=` on the favicons and social card are separate, for crawler caches). Keep CSS free of nested `@import` and relative `url()`s that would break when bundled; the build fails on a nested `@import`.
+**CSS & JS caching:** nothing to bump. `dev/build.py` concatenates and minifies `css/main.css`'s `@import`s (excluding `skeleton.css`, which is unneeded once sections are inlined) into `css/site.<hash>.css`, strips `js/loader.js`, content-hashes every `js/*.js` module (rewriting internal relative imports), and injects `<link rel="modulepreload">` for eager modules. `search.js` and `webcam.js` are lazy-loaded on first interaction. Source files carry no `?v=` strings (the `?v=` on the favicons and social card are separate, for crawler caches). Keep CSS free of nested `@import` and relative `url()`s that would break when bundled; the build fails on a nested `@import`.
 
 ```bash
 git add -p          # stage selectively — never commit .env or credentials

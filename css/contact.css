@@ -47,6 +47,11 @@
 .v2-contact-actions .v2-btn-primary   { background: var(--sign-text); color: var(--sign-bg); }
 .v2-contact-actions .v2-btn-secondary { background: transparent; color: var(--sign-text); }
 .v2-contact-actions .v2-btn-secondary:hover { background: rgba(255, 255, 255, 0.1); }
+.v2-contact-actions .v2-copy-btn { cursor: pointer; font-family: var(--font-sign); }
+.v2-contact-actions .v2-copy-btn.is-copied {
+    border-color: var(--r-yellow);
+    color: var(--r-yellow);
+}
 
 .v2-contact-actions .icon { font-size: 15px; }
 

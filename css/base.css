@@ -105,8 +105,7 @@ textarea:focus-visible { outline: none; }
     transform: translateY(20px);
     transition: opacity 300ms ease,
                 visibility 300ms ease,
-                transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1),
-                background 200ms ease;
+                transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 .back-to-top.visible {
     opacity: 1;
@@ -127,14 +126,29 @@ textarea:focus-visible { outline: none; }
     .back-to-top.over-footer { opacity: 0; visibility: hidden; }   /* js/scroll.js */
 }
 
-/* Footer */
+/* Footer — "End of the line" colophon */
 footer {
-    text-align: center;
-    padding: 24px 0;
+    padding: 28px 0;
     border-top: 1px solid var(--v2-border);
     color: var(--v2-text-muted);
     font-size: 0.85rem;
 }
+.v2-footer-colophon {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 20px;
+}
+.v2-footer-stop {
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-size: 12px;
+    color: var(--v2-text-dim);
+}
+.v2-footer-meta { color: var(--v2-text-muted); }
+.v2-footer-copy { color: var(--v2-text-dim); }
 
 /* Used only in <footer> */
 .container {
@@ -246,7 +260,7 @@ body, .v2-nav, .v2-asl-card, .v2-tech-tags span {
     color: var(--v2-text-muted);
     line-height: 1;
     cursor: pointer;
-    transition: color 150ms ease, background 150ms ease;
+    transition: color 150ms ease;
 }
 
 .v2-panel-close:hover {
@@ -277,5 +291,31 @@ body, .v2-nav, .v2-asl-card, .v2-tech-tags span {
 .v2-modal-overlay[aria-hidden="false"] {
     visibility: visible;
     transition: opacity 220ms ease;
+}
+
+/* ── Print / Save-as-PDF dossier stylesheet ─────────────────── */
+@media print {
+    :root, body, body.light-theme {
+        color-scheme: light;
+        --v2-bg: #ffffff;
+        --v2-band: #ffffff;
+        --v2-surface: #ffffff;
+        --v2-surface-hi: #f5f5f5;
+        --v2-border: #cccccc;
+        --v2-text: #111111;
+        --v2-text-dim: #222222;
+        --v2-text-muted: #555555;
+    }
+    .v2-nav, .skip-link, .resume-fab, .back-to-top, #a11y-panel,
+    .v2-modal-overlay, .v2-hero-right, .v2-overview-demo, #demo,
+    .v2-hero-cta, .v2-hero-download, .v2-link-copy, .v2-copy-btn,
+    .v2-legend, .v2-access { display: none !important; }
+    .v2-section, .v2-impact, .v2-hero, .v2-contact { padding: 20px 0 !important; }
+    .v2-inner, .v2-hero-inner, .v2-contact-inner { padding: 0 !important; max-width: none !important; }
+    .v2-hero-inner { grid-template-columns: 1fr !important; }
+    .v2-case, .v2-panel-chrome, .v2-tl-item, .v2-tile { break-inside: avoid; }
+    .js .animate-on-scroll { opacity: 1 !important; transform: none !important; }
+    details > :not(summary) { display: block !important; }
+    a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.85em; color: #555555; word-break: break-all; }
 }
 

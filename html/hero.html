@@ -3,7 +3,7 @@
         <!-- Left: who, what, and the three actions that matter -->
         <div class="v2-hero-left animate-in">
             <div class="v2-status-badge v2-sign">
-                <span class="v2-status-dot" aria-hidden="true"></span>
+                <span class="v2-status-tag">OPEN</span>
                 PART-TIME FROM JAN 2027 · FULL-TIME FROM JULY 2027
             </div>
 
@@ -34,7 +34,7 @@
             <div class="v2-hero-cta">
                 <a href="Shravan_Chandra_Resume.pdf" target="_blank" rel="noopener"
                    class="v2-btn-primary" data-m3-press>
-                    View résumé ↗
+                    View résumé <svg class="icon v2-arrow" aria-hidden="true"><use href="#i-nycta-arrow-ne"/></svg>
                 </a>
                 <a href="#contact" class="v2-btn-secondary" data-m3-press>Contact me</a>
                 <a href="#work" class="v2-btn-secondary v2-hero-cta-extra" data-m3-press>Explore selected work</a>
@@ -59,7 +59,7 @@
                         <video id="webcam-video" class="v2-webcam-video"
                                autoplay muted playsinline aria-hidden="true"></video>
                         <svg id="asl-svg" class="v2-asl-svg" viewBox="0 0 100 125"
-                             aria-label="Animated ASL hand sign"></svg>
+                             role="img" aria-label="Animated ASL hand sign"></svg>
                         <div class="v2-asl-meta" aria-hidden="true">
                             <div>21 hand landmarks</div>
                             <div id="asl-meta-engine">procedural demo cycle</div>
@@ -73,7 +73,7 @@
                     <div class="v2-asl-pred">
                         <div class="v2-sr-only" id="asl-announce" aria-live="polite"></div>
                         <div class="v2-pred-micro">PREDICTION</div>
-                        <div class="v2-pred-letter" id="asl-pred-letter" data-r="blue">A</div>
+                        <div class="v2-pred-letter" id="asl-pred-letter" data-r="yellow">A</div>
                         <div class="v2-conf-row">
                             <span>confidence</span>
                             <span class="v2-data-text" id="asl-conf-val">95.0%</span>
@@ -89,15 +89,31 @@
                         </div>
                     </div>
                 </div>
-                <!-- Live webcam toggle -->
+
+                <!-- Live webcam fingerspell buffer (visible only while camera runs) -->
+                <div id="webcam-buffer-bar" class="v2-webcam-buffer" hidden>
+                    <span class="v2-webcam-buffer-lbl">BUFFER</span>
+                    <span id="webcam-buffer-text" class="v2-webcam-buffer-text is-empty" aria-live="polite">Hold a sign to spell · try A, B, C, L, V, or H-I</span>
+                    <button id="webcam-buffer-clear" class="v2-webcam-buffer-clr" type="button" hidden>Clear</button>
+                </div>
+
+                <!-- Live webcam toggle + type-to-sign input -->
                 <div class="v2-webcam-cta">
-                    <button id="webcam-toggle" class="v2-webcam-btn"
+                    <button id="webcam-toggle" class="v2-webcam-btn" type="button"
                             aria-label="Try live: webcam ASL classifier">
                         <span class="v2-webcam-dot" aria-hidden="true"></span>
-                        <span class="v2-webcam-label">Try live →</span>
+                        <span class="v2-webcam-label">Try live</span>
+                        <svg class="icon v2-arrow" aria-hidden="true"><use href="#i-nycta-arrow"/></svg>
                     </button>
                     <span class="v2-webcam-hint" id="webcam-hint" role="status">in-browser MLP · A–Z + DEL/SPC</span>
                 </div>
+
+                <form id="asl-spell-form" class="v2-asl-spell" autocomplete="off">
+                    <label for="asl-spell-input" class="v2-sr-only">Type a word to fingerspell</label>
+                    <input id="asl-spell-input" class="v2-asl-spell-input" type="text"
+                           maxlength="16" placeholder="Spell a word (e.g. HI, UBC)" aria-label="Type a word to fingerspell">
+                    <button type="submit" class="v2-asl-spell-btn">Sign</button>
+                </form>
             </div>
             <p class="v2-asl-caption">
                 Procedural animation of the 36 fingerspelling handshapes (A–Z, 0–9), not a camera feed.
@@ -105,25 +121,31 @@
             </p>
         </div>
 
-        <!-- Hiring snapshot: the facts a recruiter needs, without opening anything -->
-        <dl class="v2-glance v2-sign animate-in" aria-label="Hiring snapshot">
-            <div class="v2-glance-cell">
-                <dt>Based in</dt>
-                <dd>Vancouver, BC<span>Open to relocation in Canada &amp; the US, or remote</span></dd>
+        <!-- Hiring snapshot: an MTA station information board, full-width third row -->
+        <div class="v2-glance-board v2-sign v2-sign--lg animate-in">
+            <div class="v2-glance-hdr" aria-hidden="true">
+                <span>HIRING INFORMATION</span>
+                <span>VANCOUVER, BC · CANADA &amp; US · REMOTE</span>
             </div>
-            <div class="v2-glance-cell">
-                <dt>Looking for</dt>
-                <dd>ML Engineer or Data Scientist roles<span>Part-time from January 2027 (up to 24 h/week) · full-time from July 2027, after graduating</span></dd>
-            </div>
-            <div class="v2-glance-cell">
-                <dt>Work authorization</dt>
-                <dd>Eligible to work in Canada<span>Via study permit (up to 24 h/week) · PGWP-eligible after graduation · no sponsorship required in Canada · available to interview</span></dd>
-            </div>
-            <div class="v2-glance-cell">
-                <dt>Strengths</dt>
-                <dd>Production ML ownership · Applied GenAI systems · Data infrastructure · Accessibility products</dd>
-            </div>
-        </dl>
+            <dl class="v2-glance" aria-label="Hiring snapshot">
+                <div class="v2-glance-cell">
+                    <dt>Based in</dt>
+                    <dd>Vancouver, BC<span>Open to relocation in Canada &amp; the US, or remote</span></dd>
+                </div>
+                <div class="v2-glance-cell">
+                    <dt>Looking for</dt>
+                    <dd>ML Engineer or Data Scientist roles<span>Part-time from January 2027 (up to 24 h/week) · full-time from July 2027, after graduating</span></dd>
+                </div>
+                <div class="v2-glance-cell">
+                    <dt>Work authorization</dt>
+                    <dd>Eligible to work in Canada<span>Via study permit (up to 24 h/week) · PGWP-eligible after graduation · no sponsorship required in Canada · available to interview</span></dd>
+                </div>
+                <div class="v2-glance-cell">
+                    <dt>Strengths</dt>
+                    <dd>Production ML ownership · Applied GenAI systems · Data infrastructure · Accessibility products</dd>
+                </div>
+            </dl>
+        </div>
     </div>
 
 </section>

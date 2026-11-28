@@ -5,6 +5,39 @@
 
 /* .v2-card-badge lives in signage.css (route bullet + label) */
 
+/* Card badge row + subtle copy-deep-link button */
+.v2-card-head-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+.v2-card-head-row .v2-card-badge { margin-bottom: 0; }
+
+.v2-link-copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    min-height: 32px;
+    border-radius: var(--radius);
+    border: 1px solid var(--v2-border);
+    background: transparent;
+    color: var(--v2-text-muted);
+    font-family: var(--font-sign);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: color 150ms ease, border-color 150ms ease;
+}
+.v2-link-copy:hover { color: var(--v2-text); border-color: var(--v2-text-dim); }
+.v2-link-copy.is-copied {
+    border-color: var(--v2-data);
+    color: var(--v2-data);
+}
+
 .v2-card-h3 {
     font-size: clamp(24px, 3.5vw, 38px);
     font-weight: 700;
@@ -66,8 +99,7 @@
 
 /* Buttons: rectangles. Primary is solid black/white, secondary is outlined. */
 .v2-btn-primary,
-.v2-btn-secondary,
-.v2-btn-neural {
+.v2-btn-secondary {
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -82,24 +114,8 @@
 .v2-btn-primary { background: var(--v2-text); color: var(--v2-bg); }
 .v2-btn-primary:hover { opacity: 0.88; }
 
-.v2-btn-secondary,
-.v2-btn-neural { background: transparent; color: var(--v2-text); }
-.v2-btn-secondary:hover,
-.v2-btn-neural:hover { background: var(--v2-surface-hi); }
-
-.v2-btn-text {
-    display: inline-block;
-    padding: 12px 20px;
-    border-radius: var(--radius);
-    background: transparent;
-    color: var(--v2-text-dim);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    font-weight: 700;
-    font-size: 14px;
-    transition: color 200ms ease;
-}
-.v2-btn-text:hover { color: var(--v2-text); }
+.v2-btn-secondary { background: transparent; color: var(--v2-text); }
+.v2-btn-secondary:hover { background: var(--v2-surface-hi); }
 
 /* Small uppercase label (KEY RESULTS, KEY CONTRIBUTIONS…) */
 .v2-right-label {

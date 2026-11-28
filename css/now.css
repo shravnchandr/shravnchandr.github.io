@@ -57,7 +57,6 @@
     background: var(--v2-surface-hi);
     border: 1px solid var(--v2-border);
     text-decoration: none;
-    transition: background 200ms ease;
 }
 
 .v2-oss-item:hover { background: var(--v2-surface-hi2); }

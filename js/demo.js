@@ -1,12 +1,12 @@
 /**
- * demo.js — Scripted ASL Guide pipeline demo.
+ * js/demo.js — Scripted ASL Guide pipeline demo.
  *
  * Plays a scripted H-E-L-L-O W-O-R-L-D sequence: hand landmarks → TF.js
  * classifier → sign buffer (as in ASL Guide) → a prototype grammar pass →
- * spoken output. The app's own grammar agent runs English → ASL gloss.
+ * spoken output.
  *
- * Fires when the demo section scrolls into view. While it plays the button
- * pauses and resumes it (WCAG 2.2.2); once finished it replays.
+ * Fires when the demo section scrolls into view. Supports Pause/Resume/Replay,
+ * single-step advance (#demo-step-btn), and jumping directly to stages 1–3.
  * Safe DOM updates only — no innerHTML anywhere.
  */
 
@@ -15,10 +15,11 @@ import { clearEl, routeFor } from './utils.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 
-const SCRIPT      = ['H','E','L','L','O',' ','W','O','R','L','D'];
-const CORRECTED   = 'Hello, world!';
-const STEP_MS     = 680;
-const LETTER_POP_MS = 280;  // matches SEQ_MORPH_MS in asl.js — letter pop animation duration
+const SCRIPT        = ['H','E','L','L','O',' ','W','O','R','L','D'];
+const CORRECTED     = 'Hello, world!';
+const STEP_MS       = 680;
+const LETTER_POP_MS = 280;
+const LAST_STEP     = SCRIPT.length + 2;
 
 export function initDemo() {
     const svg       = document.getElementById('demo-asl-svg');
@@ -30,11 +31,10 @@ export function initDemo() {
     const letterEl  = document.getElementById('demo-sign-letter');
     const latencyEl = document.getElementById('demo-latency');
     const replayBtn = document.getElementById('demo-replay-btn');
+    const stepBtn   = document.getElementById('demo-step-btn');
 
     if (!svg || !bufferEl) return;
 
-    // Reduced motion: same pipeline, rendered straight to its finished state.
-    // Read live, so turning it on mid-replay finishes the replay at once.
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     const connLines = CONNECTIONS.map(() => {
@@ -58,16 +58,17 @@ export function initDemo() {
 
     function drawPose(pts) {
         if (!pts) { hidePose(); return; }
-        CONNECTIONS.forEach(([a, b], i) => {
+        for (let i = 0; i < CONNECTIONS.length; i++) {
+            const [a, b] = CONNECTIONS[i];
             connLines[i].setAttribute('x1', pts[a][0]);
             connLines[i].setAttribute('y1', pts[a][1]);
             connLines[i].setAttribute('x2', pts[b][0]);
             connLines[i].setAttribute('y2', pts[b][1]);
-        });
-        pts.forEach(([cx, cy], i) => {
-            jointDots[i].setAttribute('cx', cx);
-            jointDots[i].setAttribute('cy', cy);
-        });
+        }
+        for (let i = 0; i < pts.length; i++) {
+            jointDots[i].setAttribute('cx', pts[i][0]);
+            jointDots[i].setAttribute('cy', pts[i][1]);
+        }
     }
 
     function hidePose() {
@@ -86,7 +87,7 @@ export function initDemo() {
         out:        'v2-demo-log-out',
     };
 
-    let logCount = 0;
+    let logCount   = 0;
     let _demoTimer = null;
 
     function addLog(type, msg) {
@@ -110,7 +111,6 @@ export function initDemo() {
         line.append(numSpan, typeSpan, msgSpan);
         logEl.appendChild(line);
 
-        // Keep at most 6 lines visible
         while (logEl.children.length > 6) logEl.removeChild(logEl.firstChild);
     }
 
@@ -149,83 +149,103 @@ export function initDemo() {
         hidePose();
     }
 
-    const LAST_STEP = SCRIPT.length + 2;
-
-    let step  = 0;
+    let step  = 1;
     let state = 'idle';   // idle | running | paused | done
     const replayText = replayBtn?.querySelector('.v2-demo-replay-text');
     const replayIcon = replayBtn?.querySelector('svg.icon');
 
     function setState(next) {
         state = next;
-        if (!replayBtn) return;
-        const [text, label] = next === 'running' ? ['Pause',  'Pause replay']
-                            : next === 'paused'  ? ['Resume', 'Resume replay']
-                            :                      ['Replay', 'Replay demo'];
-        if (replayText) replayText.textContent = text;
-        if (replayIcon) replayIcon.style.display = (next === 'running' || next === 'paused') ? 'none' : '';
-        replayBtn.setAttribute('aria-label', label);
+        if (replayBtn) {
+            const [text, label] = next === 'running' ? ['Pause',  'Pause replay']
+                                : next === 'paused'  ? ['Resume', 'Resume replay']
+                                :                      ['Replay', 'Replay demo'];
+            if (replayText) replayText.textContent = text;
+            if (replayIcon) replayIcon.style.display = (next === 'running' || next === 'paused') ? 'none' : '';
+            replayBtn.setAttribute('aria-label', label);
+        }
+        if (stepBtn) {
+            stepBtn.disabled = next === 'running';
+            stepBtn.setAttribute('aria-label', next === 'done' ? 'Restart and step' : 'Advance one step');
+        }
     }
 
     function schedule() { _demoTimer = setTimeout(tick, STEP_MS); }
 
     function tick() {
-        renderStep(step);
+        renderStep(step, true);
         step++;
         if (step <= LAST_STEP) schedule();
         else setState('done');
     }
 
-    function finish() {
+    function jumpTo(targetStep) {
         clearTimeout(_demoTimer);
         _demoTimer = null;
-        while (step <= LAST_STEP) renderStep(step++);
-        setState('done');
+        reset();
+        const clamped = Math.max(1, Math.min(targetStep, LAST_STEP));
+        // Batch intermediate steps without forcing layout reflows or redundant SVG draws
+        for (let s = 1; s < clamped; s++) renderStep(s, false);
+        renderStep(clamped, false);
+        // Ensure final visible pose & letter correspond to the last letter signed up to clamped
+        let lastSign = null;
+        for (let s = Math.min(clamped, SCRIPT.length); s >= 1; s--) {
+            if (SCRIPT[s - 1] !== ' ') { lastSign = SCRIPT[s - 1]; break; }
+        }
+        if (lastSign && SIGNS[lastSign]) {
+            drawPose(SIGNS[lastSign]);
+            letterEl.textContent = lastSign;
+            letterEl.className = 'v2-demo-sign-letter';
+            letterEl.dataset.r = routeFor(lastSign);
+            latencyEl.textContent = `${15 + Math.floor(Math.abs(Math.sin(clamped)) * 5)}ms`;
+        }
+        step = clamped + 1;
+        setState(clamped >= LAST_STEP ? 'done' : 'paused');
     }
+
+    function finish() { jumpTo(LAST_STEP); }
 
     function run() {
         reset();
-        step = 0;
+        step = 1;
         if (motionQuery.matches) { finish(); return; }
         setState('running');
-        schedule();
+        tick();   // start immediately on step 1 ('H') without a blank 680ms delay
     }
 
-    function renderStep(step) {
-        const ch   = SCRIPT[step - 1];
+    function renderStep(s, animate) {
+        const ch   = SCRIPT[s - 1];
         const sign = (ch && ch !== ' ') ? ch : null;
 
-        // Spaces and the post-replay steps keep the last sign on screen, so the panel
-        // is never an empty black box (and with reduced motion it ends on "D")
-        if (sign && SIGNS[sign]) drawPose(SIGNS[sign]);
-
-        if (sign) {
+        if (animate && sign && SIGNS[sign]) {
+            drawPose(SIGNS[sign]);
             letterEl.textContent = sign;
             letterEl.className = 'v2-demo-sign-letter';
             letterEl.dataset.r = routeFor(sign);
-            void letterEl.offsetWidth;
-            letterEl.classList.add('pop');
+            if (!motionQuery.matches) {
+                void letterEl.offsetWidth;
+                letterEl.classList.add('pop');
+            }
+            latencyEl.textContent = `${15 + Math.floor(Math.abs(Math.sin(s)) * 5)}ms`;
         }
 
-        if (sign) {
-            latencyEl.textContent = `${15 + Math.floor(Math.abs(Math.sin(step)) * 5)}ms`;
-        }
-
-        if (step >= 1 && step <= SCRIPT.length) {
-            const c    = SCRIPT[step - 1];
+        if (s >= 1 && s <= SCRIPT.length) {
+            const c    = SCRIPT[s - 1];
             const span = document.createElement('span');
             span.textContent = c === ' ' ? '·' : c;
             span.style.color = c === ' ' ? 'var(--v2-text-muted)' : 'var(--v2-text)';
-            if (!motionQuery.matches) span.style.animation = `pop ${LETTER_POP_MS}ms var(--spring-bounce)`;
+            if (animate && !motionQuery.matches) {
+                span.style.animation = `pop ${LETTER_POP_MS}ms var(--spring-bounce)`;
+            }
             bufferEl.insertBefore(span, cursorEl);
         }
 
-        if (step === 1) addLog('mediapipe',  'hand detected · 21 landmarks');
-        if (step === 3) addLog('classifier', `tf.js → "${SCRIPT[step-1]}" · 96.2%`);
-        if (step === 6) addLog('buffer',     'word complete: "HELLO"');
-        if (step === SCRIPT.length) addLog('buffer', 'word complete: "WORLD"');
+        if (s === 1) addLog('mediapipe',  'hand detected · 21 landmarks');
+        if (s === 3) addLog('classifier', `tf.js → "${SCRIPT[s - 1]}" · 96.2%`);
+        if (s === 6) addLog('buffer',     'word complete: "HELLO"');
+        if (s === SCRIPT.length) addLog('buffer', 'word complete: "WORLD"');
 
-        if (step === SCRIPT.length + 1) {
+        if (s === SCRIPT.length + 1) {
             addLog('langgraph', 'grammar pass · prototype');
 
             grammarEl.className = 'v2-demo-grammar-box active';
@@ -236,14 +256,14 @@ export function initDemo() {
             correcting.textContent = '▸ capitalize · add punctuation · ASL→English reorder';
             const blinkDot = document.createElement('span');
             blinkDot.style.color = 'var(--v2-data)';
-            if (!motionQuery.matches) blinkDot.style.animation = 'blink 0.8s step-end infinite';
+            if (animate && !motionQuery.matches) blinkDot.style.animation = 'blink 0.8s step-end infinite';
             blinkDot.textContent = '_';
             grammarEl.append(correcting, blinkDot);
 
             cursorEl.classList.add('hidden');
         }
 
-        if (step === SCRIPT.length + 2) {
+        if (s === SCRIPT.length + 2) {
             addLog('out', `"${CORRECTED}"`);
 
             grammarEl.className = 'v2-demo-grammar-box';
@@ -257,12 +277,12 @@ export function initDemo() {
             clearEl(outputEl);
             const emojiSpan = document.createElement('span');
             emojiSpan.textContent = '🔊';
+            emojiSpan.setAttribute('aria-hidden', 'true');
             emojiSpan.style.fontSize = '18px';
             const textSpan = document.createElement('span');
             textSpan.textContent = CORRECTED;
             outputEl.append(emojiSpan, textSpan);
         }
-
     }
 
     replayBtn?.addEventListener('click', () => {
@@ -276,6 +296,27 @@ export function initDemo() {
         } else {
             run();
         }
+    });
+
+    stepBtn?.addEventListener('click', () => {
+        if (state === 'running') return;
+        if (state === 'done' || state === 'idle') {
+            reset();
+            step = 1;
+        }
+        renderStep(step, true);
+        step++;
+        setState(step > LAST_STEP ? 'done' : 'paused');
+    });
+
+    // Clickable stage stops (1: Sign buffer, 2: Grammar pass, 3: Spoken output)
+    document.querySelectorAll('[data-demo-stage]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const stage = Number(btn.dataset.demoStage);
+            if (stage === 1) jumpTo(SCRIPT.length);
+            else if (stage === 2) jumpTo(SCRIPT.length + 1);
+            else if (stage === 3) jumpTo(LAST_STEP);
+        });
     });
 
     motionQuery.addEventListener('change', e => {

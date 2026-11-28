@@ -2,6 +2,28 @@
    Columns: dates · track · content. The track has one column per line
    (M 0 · G 1 · D 2 · S 3). A stop's station spans the lines it serves;
    below it, stripes continue only for lines shared with the next stop. */
+/* Car-strip-map header crowning the 4 vertical tracks (M 0 · G 1 · D 2 · S 3) */
+.v2-tl-crown {
+    --col: 9px;
+    --gap: 4px;
+    --track: calc(4 * var(--col) + 3 * var(--gap));
+    display: grid;
+    grid-template-columns: 150px var(--track) 1fr;
+    column-gap: 22px;
+    margin-bottom: 10px;
+}
+.v2-tl-crown-track {
+    grid-column: 2;
+    position: relative;
+    height: 18px;
+}
+.v2-tl-crown-track .v2-bullet {
+    --b: 16px;
+    position: absolute;
+    top: 0;
+    left: calc(var(--i) * (var(--col) + var(--gap)) - 3.5px);
+}
+
 .v2-timeline {
     list-style: none;
     margin: 0;
@@ -15,7 +37,10 @@
     display: grid;
     grid-template-columns: 150px var(--track) 1fr;
     column-gap: 22px;
+    transition: opacity 200ms ease;
 }
+.v2-tl-item.is-dimmed,
+.v2-education.is-dimmed { opacity: 0.25; }
 
 .v2-tl-dates {
     font-size: 12.5px;
@@ -37,10 +62,8 @@
     background: var(--c);
 }
 body.light-theme .v2-tl-stripe { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12); }
-/* End of the line */
-.v2-tl-item:last-child .v2-tl-stripe { bottom: auto; height: 22px; border-radius: 0 0 5px 5px; }
 
-/* Station: white pill with a black ring across the lines it serves */
+/* Station: white pill with a black ring across transfer lines; circle on single-line stops */
 .v2-tl-station {
     position: absolute;
     top: 6px;
@@ -51,6 +74,12 @@ body.light-theme .v2-tl-stripe { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12); }
     background: #fff;
     border: 3px solid #0a0a0a;
     border-radius: 11px;
+}
+.v2-tl-station--local {
+    width: 19px;
+    height: 19px;
+    top: 7px;
+    border-radius: 50%;
 }
 body:not(.light-theme) .v2-tl-station { box-shadow: 0 0 0 2px var(--v2-surface), 0 0 0 3px rgba(255, 255, 255, 0.2); }
 
@@ -63,6 +92,24 @@ body:not(.light-theme) .v2-tl-station { box-shadow: 0 0 0 2px var(--v2-surface),
     gap: 8px 12px;
 }
 .v2-tl-head .v2-bullet { --b: 22px; }
+
+/* Express diamond (<>): NYC express marker for the current stop */
+.v2-tl-express {
+    display: inline-grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    margin-right: 2px;
+    background: var(--r-yellow);
+    color: var(--r-yellow-on);
+    transform: rotate(45deg);
+    flex: none;
+}
+.v2-tl-express > span {
+    transform: rotate(-45deg);
+    font-size: 10px;
+    line-height: 1;
+}
 
 /* "Now" tag on the current stop */
 .v2-tl-now {
@@ -104,6 +151,27 @@ body:not(.light-theme) .v2-tl-station { box-shadow: 0 0 0 2px var(--v2-surface),
     color: inherit;
 }
 
+/* Inline "Transfer to [M]" case-study chips */
+.v2-tl-outcome a.v2-inline-transfer,
+.v2-tl-bullets a.v2-inline-transfer {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-left: 4px;
+    padding: 1px 8px 1px 4px;
+    border-radius: var(--radius);
+    border: 1px solid var(--v2-border);
+    background: var(--v2-surface-hi);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--v2-text);
+    text-decoration: none;
+    vertical-align: baseline;
+}
+.v2-inline-transfer .v2-bullet { --b: 16px; }
+.v2-tl-outcome a.v2-inline-transfer:hover,
+.v2-tl-bullets a.v2-inline-transfer:hover { border-color: var(--v2-text); }
+
 .v2-tl-bullets {
     list-style: none;
     margin: 12px 0 0;
@@ -144,11 +212,14 @@ body:not(.light-theme) .v2-tl-station { box-shadow: 0 0 0 2px var(--v2-surface),
 .v2-tl-more > summary:hover { text-decoration-color: var(--r-yellow); }
 
 @media (max-width: 700px) {
+    .v2-tl-crown { grid-template-columns: var(--track) 1fr; column-gap: 16px; }
+    .v2-tl-crown-track { grid-column: 1; }
     .v2-tl-item { grid-template-columns: var(--track) 1fr; column-gap: 16px; }
     .v2-tl-dates { grid-column: 2; grid-row: 1; text-align: left; padding: 0 0 4px; }
     .v2-tl-track { grid-column: 1; grid-row: 1 / span 2; }
     .v2-tl-main { grid-column: 2; }
     .v2-tl-station { top: 0; }
+    .v2-tl-station--local { top: 1px; }
     .v2-tl-stripe { top: 10px; }
     .v2-tl-title { font-size: 21px; }
 }

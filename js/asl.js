@@ -62,7 +62,7 @@ function buildPose(t, idx, mid, rng, pnk) {
     const p  = finger(MCP.pinky,  pnk);
     return [
         WRIST,
-        th[1],th[2],th[3],th[3],
+        th[0],th[1],th[2],th[3],
         i[0], i[1], i[2], i[3],
         m[0], m[1], m[2], m[3],
         r[0], r[1], r[2], r[3],
@@ -86,13 +86,13 @@ const SPEC = {
     I:['curl','curl','curl','curl','ext'],  J:['curl','curl','curl','curl','ext'],
     K:['up','ext','extR','curl','curl'],    L:['side','ext','curl','curl','curl'],
     M:['tuck','curl','curl','curl','curl'], N:['tuck','curl','curl','curl','curl'],
-    O:['bent','bent','bent','bent','bent'], P:['side','ext','extR','curl','curl'],
+    O:['curl','bent','bent','bent','bent'], P:['side','ext','extR','curl','curl'],
     Q:['side2','side','curl','curl','curl'],R:['tuck','extL','extR','curl','curl'],
     S:['across','curl','curl','curl','curl'],T:['tuck','curl','curl','curl','curl'],
     U:['tuck','ext','ext','curl','curl'],   V:['tuck','extL','extR','curl','curl'],
     W:['tuck','ext','ext','ext','curl'],    X:['curl','bent','curl','curl','curl'],
     Y:['side','curl','curl','curl','ext'],  Z:['curl','ext','curl','curl','curl'],
-    '0':['bent','bent','bent','bent','bent'],'1':['curl','ext','curl','curl','curl'],
+    '0':['curl','bent','bent','bent','bent'],'1':['curl','ext','curl','curl','curl'],
     '2':['curl','extL','extR','curl','curl'],'3':['up','ext','ext','curl','curl'],
     '4':['across','ext','ext','ext','ext'], '5':['side','ext','ext','ext','ext'],
     '6':['tuck','ext','ext','ext','curl'],  '7':['tuck','ext','ext','curl','ext'],
@@ -123,7 +123,14 @@ const ALTS = {
 };
 
 // ── Animation helpers ────────────────────────────────────────
-const lerp   = (a, b, t) => a.map((p, i) => [p[0]+(b[i][0]-p[0])*t, p[1]+(b[i][1]-p[1])*t]);
+const _morphBuf = Array.from({ length: 21 }, () => [0, 0]);
+function lerp(a, b, t) {
+    for (let i = 0; i < 21; i++) {
+        _morphBuf[i][0] = a[i][0] + (b[i][0] - a[i][0]) * t;
+        _morphBuf[i][1] = a[i][1] + (b[i][1] - a[i][1]) * t;
+    }
+    return _morphBuf;
+}
 const easeIO = t => t < 0.5 ? 2*t*t : 1 - Math.pow(-2*t+2,2)/2;
 
 function pickNext(cur) {
@@ -163,23 +170,27 @@ export function drawHandPose(pose) { if (_drawFn) _drawFn(pose); }
 /** Hide the hand skeleton (e.g. webcam lost the hand). */
 export function hideHandPose() { if (_hideFn) _hideFn(); }
 
-// ── Sequence override (logo Easter egg) ─────────────────────
+// ── Sequence override (logo Easter egg + type-to-sign) ───────
 // Set by spellSequence(); consumed by tick() on next frame.
-let _seqQueue  = null;   // array of keys to display in order
-let _seqIdx    = 0;      // index of next key to load as nxtKey
-let _seqActive = false;  // true while the sequence is playing
-let _onSeqDone = null;   // optional callback on completion
+let _seqQueue   = null;   // array of keys to display in order
+let _seqIdx     = 0;      // index of next key to load as nxtKey
+let _seqActive  = false;  // true while the sequence is playing
+let _onSeqDone  = null;   // optional callback on completion
+let _canSpellFn = null;   // wired inside initASL
 
 /**
  * Hijacks the ASL animation to spell out a sequence of keys
  * at 2× speed, then returns to the normal random cycle.
- * Silently ignored if a sequence is already running.
+ * Returns true if the sequence was accepted.
  */
 export function spellSequence(letters, onDone) {
-    if (_seqActive || _seqQueue) return;
-    _seqQueue  = letters.slice();
+    const valid = letters.map(c => String(c).toUpperCase()).filter(c => c in SIGNS);
+    if (!valid.length || _seqActive || _seqQueue) return false;
+    if (_canSpellFn && !_canSpellFn()) return false;
+    _seqQueue  = valid;
     _seqIdx    = 0;
     _onSeqDone = onDone || null;
+    return true;
 }
 
 export { SIGNS, CONNECTIONS };
@@ -296,19 +307,36 @@ export function initASL() {
 
     function renderStatic() {
         drawSVG(SIGNS[curKey]);
-        updatePanel(curKey, 0.95, Infinity);
+        updatePanel(curKey, 0.95, performance.now(), true);
     }
 
-    _pauseFn  = () => { paused = true; stopLoop(); };
+    _pauseFn  = () => {
+        paused = true;
+        _seqQueue = null;
+        _seqActive = false;
+        _onSeqDone = null;
+        stopLoop();
+        syncMotionBtn();
+    };
     _resumeFn = () => {
         paused = false;
         hand.removeAttribute('visibility');
-        _prevLetter = null; _prevTop3Key = null; _lastPose = null;
+        _prevLetter = null; _prevTop3Key = null; _lastPose = null; _lastConfAt = -Infinity;
+        syncMotionBtn();
         if (reducedMotion) renderStatic();
         else startLoop();
     };
     _drawFn   = pose => { hand.removeAttribute('visibility'); drawSVG(pose); };
     _hideFn   = () => { hand.setAttribute('visibility', 'hidden'); _lastPose = null; };
+    _canSpellFn = () => {
+        if (paused || reducedMotion) return false;
+        if (userPaused) {
+            userPaused = false;
+            syncMotionBtn();
+            startLoop();
+        }
+        return true;
+    };
 
     document.addEventListener('visibilitychange', () => {
         if (document.hidden) stopLoop(); else startLoop();
@@ -329,7 +357,7 @@ export function initASL() {
     const motionBtn = document.getElementById('asl-motion-btn');
     function syncMotionBtn() {
         if (!motionBtn) return;
-        motionBtn.hidden = reducedMotion;
+        motionBtn.hidden = reducedMotion || paused;
         motionBtn.textContent = userPaused ? 'Play' : 'Pause';
         motionBtn.setAttribute('aria-label', userPaused ? 'Play hand animation' : 'Pause hand animation');
     }
@@ -341,7 +369,7 @@ export function initASL() {
     window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', e => {
         reducedMotion = e.matches;
         if (reducedMotion) { stopLoop(); if (!paused) renderStatic(); }
-        else startLoop();
+        else { _lastConfAt = -Infinity; startLoop(); }
         syncMotionBtn();
     });
     syncMotionBtn();
@@ -350,32 +378,39 @@ export function initASL() {
     else startLoop();
 
     function drawSVG(pose) {
-        if (pose === _lastPose) return;   // held sign — geometry unchanged
+        // _morphBuf is mutated in place during morphs, so only skip identical static pose refs
+        if (pose === _lastPose && pose !== _morphBuf) return;
         _lastPose = pose;
 
-        CONNECTIONS.forEach(([a, b], i) => {
-            connLines[i].setAttribute('x1', pose[a][0]);
-            connLines[i].setAttribute('y1', pose[a][1]);
-            connLines[i].setAttribute('x2', pose[b][0]);
-            connLines[i].setAttribute('y2', pose[b][1]);
-        });
+        for (let i = 0; i < CONNECTIONS.length; i++) {
+            const [a, b] = CONNECTIONS[i];
+            const line = connLines[i];
+            line.setAttribute('x1', pose[a][0]);
+            line.setAttribute('y1', pose[a][1]);
+            line.setAttribute('x2', pose[b][0]);
+            line.setAttribute('y2', pose[b][1]);
+        }
 
-        pose.forEach(([cx, cy], i) => {
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        for (let i = 0; i < pose.length; i++) {
+            const cx = pose[i][0], cy = pose[i][1];
             jointDots[i].setAttribute('cx', cx);
             jointDots[i].setAttribute('cy', cy);
-        });
+            if (cx < minX) minX = cx;
+            if (cx > maxX) maxX = cx;
+            if (cy < minY) minY = cy;
+            if (cy > maxY) maxY = cy;
+        }
 
-        const xs = pose.map(p => p[0]);
-        const ys = pose.map(p => p[1]);
-        const x0 = Math.min(...xs) - 4;
-        const y0 = Math.min(...ys) - 4;
+        const x0 = minX - 4;
+        const y0 = minY - 4;
         bbox.setAttribute('x',      x0);
         bbox.setAttribute('y',      y0);
-        bbox.setAttribute('width',  Math.max(...xs) - x0 + 8);
-        bbox.setAttribute('height', Math.max(...ys) - y0 + 8);
+        bbox.setAttribute('width',  maxX - x0 + 8);
+        bbox.setAttribute('height', maxY - y0 + 8);
     }
 
-    function updatePanel(key, conf, now) {
+    function updatePanel(key, conf, now, force = false) {
         const keyChanged = key !== _prevLetter;
         _prevLetter = updateLetterDisplay(letterEl, key, _prevLetter);
 
@@ -391,7 +426,7 @@ export function initASL() {
             ]);
         }
 
-        if (keyChanged || now - _lastConfAt >= CONF_TEXT_MS) {
+        if (force || keyChanged || now - _lastConfAt >= CONF_TEXT_MS) {
             _lastConfAt = now;
             const pct = `${(conf*100).toFixed(1)}%`;
             if (confValEl)  confValEl.textContent  = pct;

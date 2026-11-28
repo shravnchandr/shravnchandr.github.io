@@ -11,6 +11,7 @@
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Shravan Chandra | Machine Learning Engineer · Production ML &amp; Applied GenAI</title>
+    <link rel="canonical" href="https://shravnchandr.github.io/">
     <meta name="description"
         content="Shravan Chandra, Machine Learning Engineer focused on production ML and applied GenAI. Nearly five years building software and ML systems at Bosch; now completing a Master of Data Science at UBC. Open to ML Engineer or Data Scientist roles: part-time from January 2027, full-time from July 2027.">
 
@@ -33,11 +34,15 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
 
     <!-- Fonts: signage type is the system Helvetica stack (no download);
-         Fira Code is only for code, logs and live data -->
+         Fira Code is only for code, logs and live data — loaded non-blocking -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&display=swap"
-          rel="stylesheet">
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&display=swap">
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&display=swap"
+          rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript>
+        <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+    </noscript>
 
     <!-- Styles -->
     <!-- dev/build.py bundles main.css and its imports into one content-hashed file on deploy -->
@@ -90,6 +95,11 @@
         <symbol id="i-wifi" viewBox="0 0 640 512"><path d="M54.2 202.9C123.2 136.7 216.8 96 320 96s196.8 40.7 265.8 106.9c12.8 12.2 33 11.8 45.2-.9s11.8-33-.9-45.2C549.7 79.5 440.4 32 320 32S90.3 79.5 9.8 156.7C-2.9 169-3.3 189.2 8.9 202s32.5 13.2 45.2 .9zM320 256c56.8 0 108.6 21.1 148.2 56c13.3 11.7 33.5 10.4 45.2-2.8s10.4-33.5-2.8-45.2C459.8 219.2 393 192 320 192s-139.8 27.2-190.5 72c-13.3 11.7-14.5 31.9-2.8 45.2s31.9 14.5 45.2 2.8c39.5-34.9 91.3-56 148.2-56zm64 160a64 64 0 1 0 -128 0 64 64 0 1 0 128 0z"/></symbol>
         <symbol id="i-wind" viewBox="0 0 512 512"><path d="M288 32c0 17.7 14.3 32 32 32l32 0c17.7 0 32 14.3 32 32s-14.3 32-32 32L32 128c-17.7 0-32 14.3-32 32s14.3 32 32 32l320 0c53 0 96-43 96-96s-43-96-96-96L320 0c-17.7 0-32 14.3-32 32zm64 352c0 17.7 14.3 32 32 32l32 0c53 0 96-43 96-96s-43-96-96-96L32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l384 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-32 0c-17.7 0-32 14.3-32 32zM128 512l32 0c53 0 96-43 96-96s-43-96-96-96L32 320c-17.7 0-32 14.3-32 32s14.3 32 32 32l128 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-32 0c-17.7 0-32 14.3-32 32s14.3 32 32 32z"/></symbol>
         <symbol id="i-xmark" viewBox="0 0 384 512"><path d="M342.6 150.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192 210.7 86.6 105.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L146.7 256 41.4 361.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192 301.3 297.4 406.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.3 256 342.6 150.6z"/></symbol>
+        <!-- Geometric NYCTA Vignelli wayfinding arrows + copy/link utilities -->
+        <symbol id="i-nycta-arrow" viewBox="0 0 24 24"><path d="M2 10.2h14.4L11.6 5.4l2.5-2.5L23.2 12l-9.1 9.1-2.5-2.5 4.8-4.8H2z"/></symbol>
+        <symbol id="i-nycta-arrow-ne" viewBox="0 0 24 24"><path d="M6.4 4.2H19.8v13.4h-3.6v-7.2L6.6 20 4 17.4l9.6-9.6H6.4z"/></symbol>
+        <symbol id="i-copy" viewBox="0 0 448 512"><path d="M208 0L332.1 0c12.7 0 24.9 5.1 33.9 14.1l67.9 67.9c9 9 14.1 21.2 14.1 33.9L448 336c0 26.5-21.5 48-48 48l-192 0c-26.5 0-48-21.5-48-48l0-288c0-26.5 21.5-48 48-48zM48 128l80 0 0 64-64 0 0 256 192 0 0-32 64 0 0 48c0 26.5-21.5 48-48 48L48 512c-26.5 0-48-21.5-48-48L0 176c0-26.5 21.5-48 48-48z"/></symbol>
+        <symbol id="i-link" viewBox="0 0 640 512"><path d="M579.8 267.7c56.5-56.5 56.5-148 0-204.5c-50-50-128.8-56.5-186.3-15.4l-1.6 1.1c-14.4 10.3-17.7 30.3-7.4 44.6s30.3 17.7 44.6 7.4l1.6-1.1c32.1-22.9 76-19.3 103.8 8.6c31.5 31.5 31.5 82.5 0 114L422.3 334.8c-31.5 31.5-82.5 31.5-114 0c-27.9-27.9-31.5-71.8-8.6-103.8l1.1-1.6c10.3-14.4 6.9-34.4-7.4-44.6s-34.4-6.9-44.6 7.4l-1.1 1.6C206.5 251.2 213 330 263 380c56.5 56.5 148 56.5 204.5 0L579.8 267.7zM60.2 244.3c-56.5 56.5-56.5 148 0 204.5c50 50 128.8 56.5 186.3 15.4l1.6-1.1c14.4-10.3 17.7-30.3 7.4-44.6s-30.3-17.7-44.6-7.4l-1.6 1.1c-32.1 22.9-76 19.3-103.8-8.6C74 372 74 321 105.5 289.5L217.7 177.2c31.5-31.5 82.5-31.5 114 0c27.9 27.9 31.5 71.8 8.6 103.9l-1.1 1.6c-10.3 14.4-6.9 34.4 7.4 44.6s34.4 6.9 44.6-7.4l1.1-1.6C433.5 260.8 427 182 377 132c-56.5-56.5-148-56.5-204.5 0L60.2 244.3z"/></symbol>
     </svg>
     <!-- Apply the theme before first paint: saved choice, else the OS setting (see js/theme.js) -->
     <script>
@@ -213,11 +223,14 @@
         <button id="back-to-top" class="back-to-top" aria-label="Back to top">
             <svg class="icon" aria-hidden="true"><use href="#i-arrow-up"/></svg>
         </button>
+        <div id="copy-status" class="v2-sr-only" aria-live="polite"></div>
     </main>
 
     <footer>
-        <div class="container">
-            <p>&copy; <span id="year"></span> Shravan Chandra. All rights reserved.</p>
+        <div class="container v2-footer-colophon">
+            <span class="v2-footer-stop">End of the line</span>
+            <span class="v2-footer-meta">Set in Helvetica &amp; Fira Code · Plain HTML, CSS &amp; JS</span>
+            <span class="v2-footer-copy">&copy; <span id="year"></span> Shravan Chandra</span>
         </div>
     </footer>
 

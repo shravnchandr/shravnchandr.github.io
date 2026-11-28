@@ -1,8 +1,7 @@
-/** scroll.js — scroll-reveal animations + CountUp + back-to-top + skip link */
+/** scroll.js — scroll-reveal animations + back-to-top + skip link */
 
 import { prefersReducedMotion } from './utils.js';
 
-const COUNTUP_DURATION_MS    = 1400;  // total animation duration for metric count-up
 const BACK_TO_TOP_SCROLL_PX  = 300;   // scroll depth at which the back-to-top button appears
 
 /** Persistent UI (index.html) — safe to run before section fragments land. */
@@ -14,7 +13,6 @@ export function initScroll() {
 /** Section-dependent behaviour — run once every fragment has settled. */
 export function initSectionScroll() {
     initScrollReveal();
-    initCountUp();
 }
 
 function initScrollReveal() {
@@ -31,51 +29,6 @@ function initScrollReveal() {
     window.__revealReady = true;   // tells the <head> fallback the reveal is running
 }
 
-function initCountUp() {
-    if (prefersReducedMotion()) return;   // leave the final values in place
-    // Parse "€300K+" → { pre:"€", num:300, suf:"K+", decimals:0 }
-    function parse(str) {
-        const m = String(str).match(/^([^\d]*)(\d+(?:\.\d+)?)(.*)$/);
-        if (!m) return null;
-        return {
-            pre:      m[1],
-            num:      parseFloat(m[2]),
-            suf:      m[3],
-            decimals: (m[2].split('.')[1] || '').length,
-            original: str,
-        };
-    }
-
-    document.querySelectorAll('.v2-metric-val').forEach(el => {
-        const parsed = parse(el.textContent.trim());
-        if (!parsed) return;
-
-        let started = false;
-        const io = new IntersectionObserver(entries => {
-            if (!entries[0].isIntersecting || started) return;
-            started = true;
-            io.disconnect();
-
-            const duration = COUNTUP_DURATION_MS;
-            let raf, startTime;
-
-            const step = (t) => {
-                if (!startTime) startTime = t;
-                const p      = Math.min((t - startTime) / duration, 1);
-                const eased  = 1 - Math.pow(1 - p, 3); // easeOutCubic
-                const cur    = parsed.num * eased;
-                el.textContent = `${parsed.pre}${cur.toFixed(parsed.decimals)}${parsed.suf}`;
-                if (p < 1) raf = requestAnimationFrame(step);
-                else el.textContent = parsed.original; // ensure exact final value
-            };
-
-            raf = requestAnimationFrame(step);
-        }, { threshold: 0.4 });
-
-        io.observe(el);
-    });
-}
-
 function initBackToTop() {
     const btn = document.getElementById('back-to-top');
     if (!btn) return;
@@ -85,20 +38,29 @@ function initBackToTop() {
     // sits on top of the text you're reading on the way down
     const phone = window.matchMedia('(max-width: 768px)');
 
+    function syncVisibility() {
+        const y = window.scrollY;
+        const pastTop = y > BACK_TO_TOP_SCROLL_PX;
+        const up = y < _lastY - 4;
+        const down = y > _lastY + 4;
+        if (!phone.matches) btn.classList.toggle('visible', pastTop);
+        else if (!pastTop || down) btn.classList.remove('visible');
+        else if (up) btn.classList.add('visible');
+        if (up || down) _lastY = y;
+    }
+
     window.addEventListener('scroll', () => {
         if (_ticking) return;
         _ticking = true;
         requestAnimationFrame(() => {
-            const y = window.scrollY;
-            const pastTop = y > BACK_TO_TOP_SCROLL_PX;
-            const up = y < _lastY - 4;
-            const down = y > _lastY + 4;
-            if (!phone.matches) btn.classList.toggle('visible', pastTop);
-            else if (!pastTop || down) btn.classList.remove('visible');
-            else if (up) btn.classList.add('visible');
-            if (up || down) _lastY = y;
+            syncVisibility();
             _ticking = false;
         });
+    }, { passive: true });
+
+    phone.addEventListener('change', () => {
+        const pastTop = window.scrollY > BACK_TO_TOP_SCROLL_PX;
+        btn.classList.toggle('visible', !phone.matches && pastTop);
     });
 
     btn.addEventListener('click', () =>
