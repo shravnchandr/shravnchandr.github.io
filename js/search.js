@@ -67,6 +67,7 @@ const RAW_INDEX = [
         tokens: [
             'project','work','case','study','studies','portfolio',
             'valfred','genai','generative','llm','agent','agents','multiagent','multi',
+            'gpt','gpt4o','openai','design','doc',
             'sql','text2sql','nlq','natural','language','query','querying',
             'vector','schema','retrieval','rag','self','healing',
             'mlflow','unity','catalog','databricks','leepa','webdvp','81','65',
@@ -168,6 +169,7 @@ const RAW_INDEX = [
             'azure','gpu','cloud','multi','distributed',
             'drift','detection','kl','divergence','distribution','hypothesis','testing',
             'online','shift','sensor','sensors','precision','99.8','98',
+            'retraining','retrain','debugging','decline',
             'dashboard','dashboards','powerbi','power','bi',
             'ecu','ecus','100','engineering','teams',
             'machine','learning','engineer',
