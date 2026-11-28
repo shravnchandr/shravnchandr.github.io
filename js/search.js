@@ -35,7 +35,7 @@ const RAW_INDEX = [
             'gemini','google','geminiflash','knowledge','base',
             'grammar','rules','classifier','recognition','prediction','inference',
             'camera','live','browser','landmark','landmarks','21',
-            '95.5','95','36','11','accessibility',
+            '84','91','36','11','accessibility','unseen','signers','leak','retrained',
             'production','platform','learning','dictionary','kl','divergence',
             'agent','agents','agentic','multiagent','multi',
             'llm','llms','large','model','models','genai','generative','ai',
@@ -105,7 +105,7 @@ const RAW_INDEX = [
             'google','aslsigns','wlasl','popsign','citizen','kaggle','250',
             'folds','cross','validation','ensemble','adabn','batchnorm','calibration',
             'audit','pipeline','contract','frozen','preregistered','criteria',
-            'onnx','browser','device','pytorch','mediapipe','landmark','landmarks',
+            'onnx','fp16','int8','quantization','browser','device','pytorch','mediapipe','landmark','landmarks',
             'asl','sign','language','recognition','2024','2026',
         ],
         action() { _reveal('#research-sign'); },
@@ -312,7 +312,7 @@ function _buildOverlay() {
 
     _input = _el('input', 'v2-search-input');
     _input.type        = 'text';
-    _input.placeholder = 'Search portfolio… try "autoencoder", "95.5", "Kubernetes", or "Goldman"';
+    _input.placeholder = 'Search portfolio… try "autoencoder", "drift", "Kubernetes", or "Goldman"';
     _input.setAttribute('autocomplete', 'off');
     _input.setAttribute('spellcheck',   'false');
     _input.setAttribute('aria-label',   'Search query');

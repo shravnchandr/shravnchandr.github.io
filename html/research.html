@@ -25,7 +25,7 @@
                         </div>
                         <div class="v2-research-bullet">
                             <span class="v2-research-num">02</span>
-                            <span><strong>Extended it toward phrases.</strong> A CTC model over 250 signs learns from phrases stitched together from single-sign clips in three public datasets. On single signs from 11 Deaf signers in a dataset it never saw (ASL Citizen), it is right 73.2% of the time; real continuous signing isn’t validated yet. It runs on the user’s device, exported to ONNX with outputs checked against PyTorch.</span>
+                            <span><strong>Extended it toward phrases.</strong> A CTC model over 250 signs learns from phrases stitched together from single-sign clips in three public datasets. On single signs from 11 Deaf signers in a dataset it never saw (ASL Citizen), it is right 73.2% of the time; real continuous signing isn’t validated yet. It runs on the user’s device, exported to ONNX with outputs checked against PyTorch; a half-precision (fp16) export halves its size with no measurable loss, while an int8 one was rejected for a small but statistically significant drop.</span>
                         </div>
                         <div class="v2-research-bullet">
                             <span class="v2-research-num">03</span>
