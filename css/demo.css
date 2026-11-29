@@ -252,7 +252,7 @@ body.light-theme .v2-stop:not(.v2-stop--last)::before { box-shadow: 0 0 0 1px rg
 .v2-demo-log-mediapipe  { color: #2fae5a; }
 .v2-demo-log-classifier { color: #d264c8; }
 .v2-demo-log-buffer     { color: #ff6319; }
-.v2-demo-log-langgraph  { color: #d264c8; }
+.v2-demo-log-grammar    { color: #d264c8; }
 .v2-demo-log-out        { color: #2fae5a; }
 
 

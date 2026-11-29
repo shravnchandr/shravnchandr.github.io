@@ -178,7 +178,7 @@
                             Rate limiter<span class="v2-arch-sep"> → </span>Cache check<span class="v2-arch-sep"> (</span><span class="v2-arch-chip chip-inference">Redis + LRU</span><span class="v2-arch-sep">)</span><br>
                             <span class="v2-arch-sep">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↓ cache miss</span><br>
                             <span class="v2-arch-chip chip-inference">One Gemini call</span><span class="v2-arch-dim"> · 3.1 Flash-Lite · 11 ASL rules + KB grounding</span><br>
-                            <span class="v2-arch-sep">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↓ busy or out of quota → 3.5 Flash-Lite</span><br>
+                            <span class="v2-arch-sep">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↓ busy or out of quota → 2.5 Flash-Lite</span><br>
                             <span class="v2-arch-chip chip-inference">Server checks</span><span class="v2-arch-dim"> · verifies signs against the library</span><br>
                             <span class="v2-arch-sep">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;100 verified signs · structured output</span><br>
                             <span class="v2-arch-sep">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↓ cache write</span>

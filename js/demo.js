@@ -83,7 +83,7 @@ export function initDemo() {
         mediapipe:  'v2-demo-log-mediapipe',
         classifier: 'v2-demo-log-classifier',
         buffer:     'v2-demo-log-buffer',
-        langgraph:  'v2-demo-log-langgraph',
+        grammar:    'v2-demo-log-grammar',
         out:        'v2-demo-log-out',
     };
 
@@ -246,7 +246,7 @@ export function initDemo() {
         if (s === SCRIPT.length) addLog('buffer', 'word complete: "WORLD"');
 
         if (s === SCRIPT.length + 1) {
-            addLog('langgraph', 'grammar pass · prototype');
+            addLog('grammar', 'grammar pass · prototype');
 
             grammarEl.className = 'v2-demo-grammar-box active';
             clearEl(grammarEl);

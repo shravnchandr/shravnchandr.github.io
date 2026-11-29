@@ -230,6 +230,11 @@
     font-size: 11px;
     color: var(--sign-dim);
 }
+.v2-asl-live-link {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.v2-asl-live-link:hover { color: var(--sign-text); }
 
 .v2-rec-badge {
     font-size: 11px;
