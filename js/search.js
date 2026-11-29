@@ -34,6 +34,7 @@ const RAW_INDEX = [
             'spaced','repetition','sm2','sm','duolingo',
             'gemini','google','geminiflash','flashlite','knowledge','base',
             'live','cloud','run','cloudrun','neon','deploy','deployed','evaluation','eval','31','fallback','beta',
+            'ci','cd','continuous','deployment','github','actions','question','questions','facial','eyebrows',
             'grammar','rules','classifier','recognition','prediction','inference',
             'camera','live','browser','landmark','landmarks','21',
             '84','91','36','11','accessibility','unseen','signers','leak','retrained',
