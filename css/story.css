@@ -63,6 +63,17 @@
 }
 body.light-theme .v2-tl-stripe { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12); }
 
+/* Limited service (part-time), as the MTA rail map draws it: the same line, dashed.
+   A border, not a gradient: dashes are rectangles in the route's colour. */
+.v2-tl-stripe--limited {
+    width: 0;
+    background: none;
+    border-left: var(--col) dashed var(--c);
+}
+body.light-theme .v2-tl-stripe--limited { box-shadow: none; }
+/* Full-time service carries on past the last stop, up to the line bullets */
+.v2-tl-stripe--up { top: -10px; bottom: auto; height: 22px; }
+
 /* Station: white pill with a black ring across transfer lines; circle on single-line stops */
 .v2-tl-station {
     position: absolute;
@@ -110,6 +121,37 @@ body:not(.light-theme) .v2-tl-station { box-shadow: 0 0 0 2px var(--v2-surface),
     font-size: 10px;
     line-height: 1;
 }
+
+/* Next stops (availability): shorter rows, outlined tag */
+.v2-tl-item--next .v2-tl-main { padding-bottom: 28px; }
+.v2-tl-next {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--v2-text);
+    border: 1px solid var(--v2-text);
+    padding: 2px 7px;
+    border-radius: var(--radius);
+}
+.v2-tl-item--next .v2-tl-title { font-size: 20px; }
+.v2-tl-title-sub { font-size: 15px; font-weight: 500; color: var(--v2-text-dim); margin-left: 6px; }
+/* Legend for the two line styles, like the rail map's "Frequency" key */
+.v2-tl-key {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    margin-top: 10px;
+    font-size: 12.5px;
+    color: var(--v2-text-muted);
+}
+.v2-tl-key-line {
+    width: 28px;
+    height: 0;
+    border-top: 6px solid var(--v2-text-dim);
+}
+.v2-tl-key-line--limited { border-top-style: dashed; margin-left: 8px; }
 
 /* "Now" tag on the current stop */
 .v2-tl-now {

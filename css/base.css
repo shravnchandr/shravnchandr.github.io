@@ -148,6 +148,12 @@ footer {
     color: var(--v2-text-dim);
 }
 .v2-footer-meta { color: var(--v2-text-muted); }
+/* Edition: "Late Nights map" in the dark theme, "Daytime map" in the light one */
+.v2-footer-edition { color: var(--v2-text-dim); font-weight: 500; }
+.v2-ed-night { display: inline-flex; align-items: center; gap: 6px; }
+.v2-ed-day,
+body.light-theme .v2-ed-night { display: none; }
+body.light-theme .v2-ed-day { display: inline; }
 .v2-footer-copy { color: var(--v2-text-dim); }
 
 /* Used only in <footer> */

@@ -140,7 +140,10 @@ function syncFloat() {
     const bar = document.getElementById('pace-float');
     if (!bar) return;
     const threshold = currentPace() === 'quick' ? 260 : 420;
-    bar.hidden = (window.scrollY || 0) <= threshold;
+    // Step aside once the footer is on screen, so it never covers "End of the line"
+    const footer = document.querySelector('body > footer');
+    const overFooter = footer && footer.getBoundingClientRect().top < window.innerHeight - 8;
+    bar.hidden = (window.scrollY || 0) <= threshold || Boolean(overFooter);
 }
 
 /* ── Case-study filter chips (#work) ── */
