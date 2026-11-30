@@ -1,8 +1,8 @@
 /**
  * js/pace.js — "Choose your service": how deep the page goes.
  *
- *   quick   → Express · 10 s   recruiter scan
- *   manager → Local · 2 min    hiring manager (default)
+ *   quick   → Express · 30 s   recruiter scan
+ *   manager → Local · 3 min    hiring manager (default)
  *   full    → All stops · 10 min, the whole page (no data-pace attribute)
  *
  * The inline script in index.html's <head> sets html[data-pace] before first paint
@@ -20,19 +20,20 @@ import { showToast, announce, sectionsReady } from './utils.js';
 
 const VALID = ['quick', 'manager', 'full'];
 const NAME  = { quick: 'Express', manager: 'Local', full: 'All stops' };
-const TIME  = { quick: '10 sec', manager: '2 min', full: '10 min' };
+const TIME  = { quick: '30 sec', manager: '3 min', full: '10 min' };
 const CAPTION = {
-    quick:   'Express · 10 sec: hiring facts, three results, the career line and contact.',
-    manager: 'Local · 2 min: ownership, measured results and core stack.',
+    quick:   'Express · 30 sec: hiring facts, three results, the career line and contact.',
+    manager: 'Local · 3 min: ownership, measured results and core stack.',
     full:    'All stops · 10 min: role essays, architecture, research and the live demo.',
 };
 
 // Hidden at Local and Express → only All stops shows them
-const FULL_ONLY = '#demo, #now, .v2-case-more, .v2-arch-trace, .v2-fact--deep, ' +
-                  '.v2-research-line, .v2-research-contribs-sm, #research .v2-card-desc';
+const FULL_ONLY = '#demo, #now, .v2-case-more, .v2-arch-trace, .v2-fact--deep, .v2-tl-bullets, ' +
+                  '#work .v2-code-block, .v2-research-line, .v2-research-contribs-sm, #research .v2-card-desc, ' +
+                  '#research .v2-research-stack > :not(#research-sign) .v2-tech-tags';
 // Hidden at Express only
 const LOCAL_UP  = '#work, #research, #stack, #education, .v2-hero-right, #overview-demo-slot, ' +
-                  '#story .v2-legend, .v2-tl-bullets';
+                  '#story .v2-legend';
 
 const root = document.documentElement;
 

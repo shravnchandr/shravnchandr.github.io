@@ -15,7 +15,7 @@ Former Senior ML Engineer at Bosch; Master of Data Science at UBC (June 2027).
 - **Research** — signer-independent sign recognition (from isolated signs toward continuous signing, tested on signers the model never saw, with its own line of stations from 2022 to now), an IEEE ICCAR 2022 paper, a retinopathy classifier
 - **Pipeline replay** — a scripted concept replay: recognition as in ASL Guide, then a prototype grammar pass into English
 - **Try live** — a small MLP classifies your fingerspelling from the webcam, entirely in the browser (MediaPipe Hands → 63 landmark values → MLP); nothing is uploaded
-- **Choose your service** — three reading depths: Express (10 s, `?pace=quick`), Local (2 min, the default, `?pace=manager`) and All stops (everything, `?pace=full`). Without JavaScript, or when printed, the whole page shows
+- **Choose your service** — three reading depths: Express (30 s, `?pace=quick`), Local (3 min, the default, `?pace=manager`) and All stops (everything, `?pace=full`). Without JavaScript, or when printed, the whole page shows
 - ⌘K search, an Accessibility Lab that outlines the page's ARIA structure, pause controls for every animation (reduced motion honoured live), and dark/light themes that follow the OS
 
 ## Design

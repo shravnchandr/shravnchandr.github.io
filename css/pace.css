@@ -3,7 +3,7 @@
    so readers without JS see everything. Every visibility rule sits inside @media screen,
    so printing always gives the full page.
 
-     quick   = Express · 10 s     manager = Local · 2 min (default)     no attribute = All stops */
+     quick   = Express · 30 s     manager = Local · 3 min (default)     no attribute = All stops */
 
 /* ── Visibility ───────────────────────────────────────────────── */
 @media screen {
@@ -25,8 +25,13 @@
     html[data-pace="quick"] .v2-hero-inner { grid-template-columns: 1fr; }
     html[data-pace="quick"] .v2-section { padding-block: 40px; }
 
-    /* Local: no role drawers, demo or Now; compact case studies and research */
+    /* Local (~3 min): no role drawers, demo or Now. Experience shows each role's one-line
+       outcome; case studies show summary, key decision and key results; research shows titles
+       and metrics. The hidden rows repeat what's left (the summary already says what I owned). */
     html[data-pace="manager"] .v2-tl-more,
+    html[data-pace="manager"] .v2-tl-bullets,
+    html[data-pace="manager"] #work .v2-code-block,
+    html[data-pace="manager"] #research .v2-research-stack > :not(#research-sign) .v2-tech-tags,
     html[data-pace="manager"] #demo,
     html[data-pace="manager"] #now,
     html[data-pace="manager"] .v2-fact--deep,
