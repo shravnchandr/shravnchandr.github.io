@@ -95,11 +95,11 @@ body:not(.light-theme) .v2-research-line li::before { box-shadow: 0 0 0 2px var(
     left: -16px;
     right: 0;
     height: 6px;
-    background: repeating-linear-gradient(
-        90deg,
-        var(--v2-surface) 0 6px,
-        transparent 6px 12px
-    );
+    /* Cuts the solid track into 8px dashes: the surface colour shows through 5px gaps.
+       A mask, not a gradient (same rhythm as the experience line's next stop) */
+    background: var(--v2-surface);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='6'%3E%3Crect x='8' width='5' height='6'/%3E%3C/svg%3E") 0 0 / 13px 100% repeat-x;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='6'%3E%3Crect x='8' width='5' height='6'/%3E%3C/svg%3E") 0 0 / 13px 100% repeat-x;
     pointer-events: none;
 }
 .v2-research-line li.v2-rl-next .v2-rl-when {
@@ -141,11 +141,8 @@ body:not(.light-theme) .v2-research-line li::before { box-shadow: 0 0 0 2px var(
         right: auto;
         width: 6px;
         height: auto;
-        background: repeating-linear-gradient(
-            180deg,
-            var(--v2-surface) 0 6px,
-            transparent 6px 12px
-        );
+        -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='13'%3E%3Crect y='8' width='6' height='5'/%3E%3C/svg%3E") 0 0 / 100% 13px repeat-y;
+                mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='13'%3E%3Crect y='8' width='6' height='5'/%3E%3C/svg%3E") 0 0 / 100% 13px repeat-y;
     }
 }
 

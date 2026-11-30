@@ -95,7 +95,7 @@
     position: relative;
     display: grid;
     grid-template-columns: auto 1fr auto;
-    grid-template-areas: "mark name time" "desc desc desc";
+    grid-template-areas: "mark name time" "desc desc desc" "stops stops stops";
     align-items: center;
     gap: 6px 10px;
     padding: 16px 16px 14px;
@@ -126,6 +126,31 @@
 .v2-service-name { grid-area: name; font-size: 18px; font-weight: 500; }
 .v2-service-time { grid-area: time; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .v2-service-desc { grid-area: desc; font-size: 13px; line-height: 1.45; color: var(--sign-dim); }
+
+/* Which sections this service stops at, as a strip map: skipped stations are hollow rings,
+   the way the subway diagram marks a station the train runs through without stopping */
+.v2-service-stops {
+    grid-area: stops;
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    margin-top: 6px;
+    max-width: 260px;
+}
+.v2-service-stops::before {            /* the line the stops sit on */
+    content: "";
+    position: absolute;
+    left: 8px; right: 8px; top: 50%;
+    height: 2px;
+    margin-top: -1px;
+    background: var(--sign-dim);
+}
+.v2-service-stops .v2-bullet { --b: 18px; position: relative; box-shadow: none; }
+.v2-service-stops .v2-bullet.v2-stop--skip {
+    background: var(--sign-bg);
+    color: var(--sign-dim);
+    box-shadow: inset 0 0 0 2px var(--sign-dim);
+}
 
 /* Express is drawn as the MTA express diamond, not a circle */
 .v2-service-diamond {

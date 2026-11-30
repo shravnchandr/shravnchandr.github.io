@@ -64,6 +64,14 @@
 body.light-theme .v2-tl-stripe { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12); }
 
 /* Full-time service carries on past the last stop, up to the line bullets */
+/* Track not yet run (the next stop) is dashed, like the research line's "Next" stop.
+   Cut by a repeating mask (8px dash, 5px gap), not a gradient: a border-dash on a 9px
+   line is too long to read as dashed over a stop this short. */
+.v2-tl-stripe--future {
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='13'%3E%3Crect width='9' height='8'/%3E%3C/svg%3E") 0 0 / 100% 13px repeat-y;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='13'%3E%3Crect width='9' height='8'/%3E%3C/svg%3E") 0 0 / 100% 13px repeat-y;
+}
+body.light-theme .v2-tl-stripe--future { box-shadow: none; }
 .v2-tl-stripe--up { top: -10px; bottom: auto; height: 22px; }
 
 /* Station: white pill with a black ring across transfer lines; circle on single-line stops */

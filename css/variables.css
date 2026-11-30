@@ -26,15 +26,15 @@
     --font-mono: 'Fira Code', ui-monospace, Menlo, monospace;   /* code, logs, live data only */
     --radius: 4px;
 
-    --v2-bg:          #0d0d0d;
-    --v2-surface:     #141414;
-    --v2-band:        #141414;   /* alternate section background */
-    --v2-surface-hi:  #1e1e1e;
-    --v2-surface-hi2: #282828;
-    --v2-border:      #2c2c2c;
+    --v2-bg:          #1c1d1f;   /* charcoal, as on the Late Nights map, so black signs stand off the ground */
+    --v2-surface:     #232427;
+    --v2-band:        #232427;   /* alternate section background */
+    --v2-surface-hi:  #2c2d30;
+    --v2-surface-hi2: #36373a;
+    --v2-border:      #3a3b3e;
     --v2-text:        #f2f2f2;
-    --v2-text-dim:    #cccccc;   /* 12.5:1 on the page — signage wants high contrast */
-    --v2-text-muted:  #949494;   /* ≥4.8:1 on every surface incl. surface-hi2 */
+    --v2-text-dim:    #cccccc;   /* 10.5:1 on the page — signage wants high contrast */
+    --v2-text-muted:  #a8a8a8;   /* ≥4.8:1 on every surface incl. surface-hi2 */
     --v2-neural:      #d264c8;   /* purple — the 7 */
     --v2-data:        #2fae5a;   /* green — the 4 5 6 */
     --v2-inference:   #ff6319;   /* orange — the B D F M */
