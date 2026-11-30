@@ -124,15 +124,16 @@
     font-size: 15px;
 }
 
-.v2-hero-download {
-    display: inline-block;
-    margin-top: 14px;
-    font-size: 14px;
-    color: var(--v2-text-dim);
-    text-decoration: underline;
-    text-underline-offset: 3px;
+/* Split résumé button: View | Download, two rectangles joined by a sign-panel seam */
+.v2-split { display: inline-flex; align-items: stretch; }
+.v2-split-main { border-radius: var(--radius) 0 0 var(--radius); }
+.v2-hero-cta .v2-split-dl {
+    border-radius: 0 var(--radius) var(--radius) 0;
+    min-width: 48px;
+    padding-inline: 14px;
+    justify-content: center;
+    border-left: 1px solid var(--v2-bg);
 }
-.v2-hero-download:hover { color: var(--v2-text); }
 
 /* ── Hiring snapshot — an MTA station information board, full-width third row ── */
 .v2-glance-board {
@@ -397,7 +398,8 @@
     .v2-hero-tagline { font-size: 18px; margin-top: 16px; }
     .v2-hero-cta { margin-top: 22px; gap: 10px; }
     .v2-hero-cta > a { flex: 1 1 0; justify-content: center; padding: 14px 12px; }
-    .v2-hero-cta > .v2-hero-cta-extra, .v2-hero-download { display: none; }
+    .v2-hero-cta > .v2-split { flex: 1 1 100%; }
+    .v2-hero-cta .v2-split-main { flex: 1 1 auto; justify-content: center; padding: 14px 12px; }
 
     .v2-glance-cell { padding: 14px 14px; }
     .v2-glance dd { font-size: 15px; }

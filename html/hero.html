@@ -32,14 +32,18 @@
             </p>
 
             <div class="v2-hero-cta">
-                <a href="Shravan_Chandra_Resume.pdf" target="_blank" rel="noopener"
-                   class="v2-btn-primary" data-m3-press>
-                    View résumé <svg class="icon v2-arrow" aria-hidden="true"><use href="#i-nycta-arrow-ne"/></svg>
-                </a>
+                <div class="v2-split" role="group" aria-label="Résumé">
+                    <a href="Shravan_Chandra_Resume.pdf" target="_blank" rel="noopener"
+                       class="v2-btn-primary v2-split-main" data-m3-press>
+                        View résumé <svg class="icon v2-arrow" aria-hidden="true"><use href="#i-nycta-arrow-ne"/></svg>
+                    </a>
+                    <a href="Shravan_Chandra_Resume.pdf" download class="v2-btn-primary v2-split-dl"
+                       aria-label="Download résumé (PDF)" title="Download résumé (PDF)" data-m3-press>
+                        <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+                    </a>
+                </div>
                 <a href="#contact" class="v2-btn-secondary" data-m3-press>Contact me</a>
-                <a href="#work" class="v2-btn-secondary v2-hero-cta-extra" data-m3-press>Explore selected work</a>
             </div>
-            <a href="Shravan_Chandra_Resume.pdf" class="v2-hero-download" download><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> Download résumé (PDF)</a>
         </div>
 
         <!-- Right: live ASL demo card -->
@@ -146,6 +150,34 @@
                     <dd>Production ML ownership · Applied GenAI systems · Data infrastructure · Accessibility products</dd>
                 </div>
             </dl>
+        </div>
+
+        <!-- Reading depth: Express / Local / All stops (js/pace.js). Without JS every section shows. -->
+        <div class="v2-service v2-sign animate-in" role="region" aria-label="Choose reading depth">
+            <div class="v2-service-hdr">
+                <span class="v2-service-kicker">Choose your service</span>
+                <span id="pace-caption" class="v2-service-caption" aria-live="polite">Local · 2 min: ownership, measured results and core stack.</span>
+            </div>
+            <div class="v2-service-opts" role="group" aria-label="Reading depth">
+                <button type="button" class="v2-service-btn" data-pace-set="quick" aria-pressed="false">
+                    <span class="v2-service-diamond" aria-hidden="true"></span>
+                    <span class="v2-service-name">Express</span>
+                    <span class="v2-service-time">10s</span>
+                    <span class="v2-service-desc">Hiring facts, 3 results, career line, contact</span>
+                </button>
+                <button type="button" class="v2-service-btn" data-pace-set="manager" aria-pressed="true">
+                    <span class="v2-bullet" data-r="none" aria-hidden="true"></span>
+                    <span class="v2-service-name">Local</span>
+                    <span class="v2-service-time">2m · default</span>
+                    <span class="v2-service-desc">Ownership, measured results, core stack</span>
+                </button>
+                <button type="button" class="v2-service-btn" data-pace-set="full" aria-pressed="false">
+                    <span class="v2-bullet" data-r="none" aria-hidden="true"></span>
+                    <span class="v2-service-name">All stops</span>
+                    <span class="v2-service-time">10m</span>
+                    <span class="v2-service-desc">Role essays, architecture, research, live demo</span>
+                </button>
+            </div>
         </div>
     </div>
 

@@ -7,6 +7,12 @@
          reports in (module failed to load or crashed), drop the class so nothing stays invisible. -->
     <script>
         document.documentElement.classList.add('js', 'js-nav');   // js-nav: the compact menu can open
+        // Reading pace (js/pace.js): Local by default, applied only from JS so readers
+        // without it (ATS scrapers, AI summarisers) get the whole page. 'full' = no attribute.
+        try {
+            var p = new URLSearchParams(location.search).get('pace') || sessionStorage.getItem('pace');
+            if (p !== 'full') document.documentElement.setAttribute('data-pace', (p === 'quick' || p === 'manager') ? p : 'manager');
+        } catch (e) { document.documentElement.setAttribute('data-pace', 'manager'); }
         setTimeout(function () { if (!window.__revealReady) document.documentElement.classList.remove('js'); }, 4000);
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -223,6 +229,12 @@
         <button id="back-to-top" class="back-to-top" aria-label="Back to top">
             <svg class="icon" aria-hidden="true"><use href="#i-arrow-up"/></svg>
         </button>
+        <!-- Floating service switch (js/pace.js shows it once the hero is behind you) -->
+        <div id="pace-float" class="v2-pace-float v2-sign" role="group" aria-label="Reading depth" hidden>
+            <button type="button" class="v2-pace-seg" data-pace-set="quick" aria-pressed="false" aria-label="Express, 10 seconds"><span class="v2-service-diamond" aria-hidden="true"></span>10s</button>
+            <button type="button" class="v2-pace-seg" data-pace-set="manager" aria-pressed="true" aria-label="Local, 2 minutes">2m</button>
+            <button type="button" class="v2-pace-seg" data-pace-set="full" aria-pressed="false" aria-label="All stops, 10 minutes">10m</button>
+        </div>
         <div id="copy-status" class="v2-sr-only" aria-live="polite"></div>
     </main>
 

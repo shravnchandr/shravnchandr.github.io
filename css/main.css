@@ -17,5 +17,7 @@
 @import 'contact.css';
 @import 'search.css';
 @import 'webcam.css';
+/* Reading pace — after the section files, before animations.css */
+@import 'pace.css';
 /* M3 Expressive spring keyframes + interaction rules — must be last */
 @import 'animations.css';

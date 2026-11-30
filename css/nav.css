@@ -128,6 +128,9 @@ body.light-theme .v2-nav {
     .v2-nav-links a .v2-bullet { --b: 18px; }
 }
 
+/* Wide screens: "Hire me" covers #contact, so the 8 Contact link shows only in the compact menu */
+@media (min-width: 1281px) { .v2-nav-links .v2-nav-contact { display: none; } }
+
 /* Compact menu. Keep in sync with MOBILE_MQ in js/nav.js. */
 @media (max-width: 1280px) {
     .v2-nav { padding: 10px 24px; }

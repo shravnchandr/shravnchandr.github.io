@@ -2,9 +2,15 @@
     <div class="v2-inner">
         <div class="v2-section-header" data-r="orange">
             <div class="v2-section-name"><span class="v2-bullet" data-r="orange" aria-hidden="true">3</span>Selected Work</div>
-            <div class="v2-section-meta">3 case studies · problem → decision → result</div>
+            <div class="v2-section-meta">3 case studies · ownership → decision → result</div>
         </div>
         <h2 id="work-heading" class="v2-section-h2 animate-on-scroll">Three projects, problem to result.</h2>
+        <div class="v2-legend v2-work-filter" role="group" aria-label="Show case study">
+            <button type="button" class="v2-legend-btn is-active" data-work-filter="all" aria-pressed="true">All 3</button>
+            <button type="button" class="v2-legend-btn" data-work-filter="case-maintenance" aria-pressed="false"><span class="v2-bullet" data-r="blue" aria-hidden="true">M</span>Maintenance</button>
+            <button type="button" class="v2-legend-btn" data-work-filter="case-valfred" aria-pressed="false"><span class="v2-bullet" data-r="purple" aria-hidden="true">G</span>Valfred</button>
+            <button type="button" class="v2-legend-btn" data-work-filter="case-asl-guide" aria-pressed="false"><span class="v2-transfer" aria-hidden="true"><span class="v2-bullet" data-r="yellow">A</span><span class="v2-bullet" data-r="purple">G</span></span>ASL Guide</button>
+        </div>
 
         <!-- Case study 1: predictive maintenance -->
         <article id="case-maintenance" class="v2-case v2-panel-chrome v2-line-card animate-on-scroll" data-r="blue" aria-labelledby="case-maintenance-h">
@@ -17,14 +23,14 @@
                 <div class="v2-card-tagline">Autoencoder anomaly detection on 40+ TB of sensor telemetry</div>
                 <p class="v2-case-summary">I owned the anomaly-detection model end to end (data, training and production), and testing cycles got 4 months shorter, saving an estimated €300K+ a year.</p>
                 <dl class="v2-case-facts">
-                    <dt>Problem</dt>
-                    <dd>Endurance tests run continuously for about six months, and failures typically appear only after two to three months, when a component fails or drifts outside its expected intervals. Catching that late meant long cycles and damaged parts.</dd>
-                    <dt>What I owned</dt>
-                    <dd>The model end to end: data handling and batch preprocessing of 40+ TB of high-frequency telemetry on Databricks/PySpark, training and validating the autoencoder, and running detection in production as scheduled Databricks jobs, with real-time runs on demand.</dd>
-                    <dt>Result</dt>
-                    <dd>Testing cycles shortened by <strong>4 months</strong>, with an estimated <strong>€300K+</strong> in annualized savings; per-partition processing time cut by over 50%.</dd>
-                    <dt>Key decision</dt>
-                    <dd>An autoencoder that learns what a normal 12-second measurement window looks like, so one model covers hundreds of components and 100+ vehicle control units (ECUs).</dd>
+                    <div class="v2-fact v2-fact--deep"><dt>Problem</dt>
+                        <dd>Endurance tests run continuously for about six months, and failures typically appear only after two to three months, when a component fails or drifts outside its expected intervals. Catching that late meant long cycles and damaged parts.</dd></div>
+                    <div class="v2-fact"><dt>What I owned</dt>
+                        <dd>The model end to end: data handling and batch preprocessing of 40+ TB of high-frequency telemetry on Databricks/PySpark, training and validating the autoencoder, and running detection in production as scheduled Databricks jobs, with real-time runs on demand.</dd></div>
+                    <div class="v2-fact v2-fact--deep"><dt>Result</dt>
+                        <dd>Testing cycles shortened by <strong>4 months</strong>, with an estimated <strong>€300K+</strong> in annualized savings; per-partition processing time cut by over 50%.</dd></div>
+                    <div class="v2-fact"><dt>Key decision</dt>
+                        <dd>An autoencoder that learns what a normal 12-second measurement window looks like, so one model covers hundreds of components and 100+ vehicle control units (ECUs).</dd></div>
                 </dl>
                 <details class="v2-case-more">
                     <summary>Implementation &amp; evaluation details</summary>
@@ -35,6 +41,9 @@
                         <dd>€300K+ is an annualized estimate, from reduced test-bench downtime and fewer components damaged thanks to earlier detection. The model was validated on separate validation and test sets of measurements supplied by the hardware team before rollout, reaching about 97% precision and 99% recall.</dd>
                     </dl>
                 </details>
+                <div class="v2-tech-tags">
+                    <span>Autoencoder</span><span>Anomaly detection</span><span>Databricks</span><span>PySpark</span><span>Scheduled jobs</span>
+                </div>
             </div>
             <div>
                 <div class="v2-right-label">Key results</div>
@@ -64,14 +73,14 @@
                 <div class="v2-card-tagline">Natural-language queries over Bosch testing platforms</div>
                 <p class="v2-case-summary">I orchestrated the multi-agent assistant and deployed it on Databricks; for about 30 beta users, a 10–15 minute data lookup became a 1–2 minute question.</p>
                 <dl class="v2-case-facts">
-                    <dt>Problem</dt>
-                    <dd>Finding data in Bosch’s LEEPA/WebDVP testing platforms took engineers 10–15 minutes of manual lookup per question.</dd>
-                    <dt>What I owned</dt>
-                    <dd>Wrote the design doc, then orchestrated a multi-agent assistant on GPT-4o with optional vector schema retrieval and self-healing SQL agents, deployed via MLflow and Unity Catalog on Databricks. Used by the hardware team in my department to pull measurement details from tests. About 30 users, in beta when I left.</dd>
-                    <dt>Result</dt>
-                    <dd>A 10–15-minute manual lookup became a natural-language request answered in <strong>about 1–2 minutes</strong>, most of it data retrieval, not the agent. On ~500 internal test queries: <strong>65%</strong> answered correctly on the first pass, <strong>~81%</strong> within three attempts.</dd>
-                    <dt>Key decision</dt>
-                    <dd>Self-healing SQL: a query that fails is repaired from its own error message, with up to two retries before the error is reported.</dd>
+                    <div class="v2-fact v2-fact--deep"><dt>Problem</dt>
+                        <dd>Finding data in Bosch’s LEEPA/WebDVP testing platforms took engineers 10–15 minutes of manual lookup per question.</dd></div>
+                    <div class="v2-fact"><dt>What I owned</dt>
+                        <dd>Wrote the design doc, then orchestrated a multi-agent assistant on GPT-4o with optional vector schema retrieval and self-healing SQL agents, deployed via MLflow and Unity Catalog on Databricks. Used by the hardware team in my department to pull measurement details from tests. About 30 users, in beta when I left.</dd></div>
+                    <div class="v2-fact v2-fact--deep"><dt>Result</dt>
+                        <dd>A 10–15-minute manual lookup became a natural-language request answered in <strong>about 1–2 minutes</strong>, most of it data retrieval, not the agent. On ~500 internal test queries: <strong>65%</strong> answered correctly on the first pass, <strong>~81%</strong> within three attempts.</dd></div>
+                    <div class="v2-fact"><dt>Key decision</dt>
+                        <dd>Self-healing SQL: a query that fails is repaired from its own error message, with up to two retries before the error is reported.</dd></div>
                 </dl>
                 <details class="v2-case-more">
                     <summary>Implementation &amp; evaluation details</summary>
@@ -84,6 +93,9 @@
                         <dd>About 500 internal test queries, built with the hardware and data teams and each checked for correctness. 65% were answered correctly on the first pass; self-healing recovered 45% of the remaining 35%, for ~81% overall.</dd>
                     </dl>
                 </details>
+                <div class="v2-tech-tags">
+                    <span>GPT-4o</span><span>Multi-agent SQL</span><span>Vector retrieval</span><span>Databricks</span><span>MLflow</span><span>Unity Catalog</span>
+                </div>
             </div>
             <div>
                 <div class="v2-right-label">Key results</div>
@@ -112,16 +124,16 @@
                 <div class="v2-card-tagline">ASL learning platform: recognition, translation, practice</div>
                 <p class="v2-case-summary">I built the whole platform end to end (recognition, translation and practice), with fingerspelling recognition that is right 84% of the time for people it never saw.</p>
                 <dl class="v2-case-facts">
-                    <dt>Why I built it</dt>
-                    <dd>A left-handed user signed to my model and it failed: I’d built for an imaginary user. Afterwards I mirrored landmarks during training and gathered data from left-handed signers.</dd>
-                    <dt>What I built</dt>
-                    <dd>A full-stack platform: in-browser fingerspelling recognition (MediaPipe + TensorFlow.js), English → ASL translation in a single <strong>Gemini 3.1 Flash-Lite</strong> call that applies 11 documented ASL grammar rules, including the facial grammar a question needs (furrowed brows for who/what/where, raised for yes/no), with a second model as fallback when the first is busy or out of quota; a beta Signs mode that recognizes 250 signs on the device, and a Duolingo-style course of 100 signs over 10 levels with SM-2 spaced repetition. Every sign card is labelled Verified or AI generated, and proper nouns are spelled out letter by letter in code, not generated by the model.</dd>
-                    <dt>Result</dt>
-                    <dd><strong>84%</strong> fingerspelling accuracy on people the model never saw, across 36 classes (<strong>91%</strong> leaving out handshapes a single frame can’t tell apart), with inference in the browser. A 31-phrase automated evaluation picked the model from seven Gemini candidates and showed that one call per translation was as accurate as the earlier two-step pipeline (<strong>31/31</strong>), <strong>2–3× faster</strong> (2.4&nbsp;s vs 7.0&nbsp;s) and used half the requests.</dd>
-                    <dt>Key decision</dt>
-                    <dd>Classification runs in the browser, so camera frames never leave the user’s device and recognition doesn’t wait on a server; the server is only used for translation.</dd>
-                    <dt>Limitations</dt>
-                    <dd>A study aid, not a substitute for fluent signers. Live on Google Cloud Run’s free tier, deployed automatically from GitHub once the tests pass: 10 free translations a day per visitor, or add your own Gemini key.</dd>
+                    <div class="v2-fact v2-fact--deep"><dt>Why I built it</dt>
+                        <dd>A left-handed user signed to my model and it failed: I’d built for an imaginary user. Afterwards I mirrored landmarks during training and gathered data from left-handed signers.</dd></div>
+                    <div class="v2-fact"><dt>What I built</dt>
+                        <dd>A full-stack platform: in-browser fingerspelling recognition (MediaPipe + TensorFlow.js), English → ASL translation in a single <strong>Gemini 3.1 Flash-Lite</strong> call that applies 11 documented ASL grammar rules, including the facial grammar a question needs (furrowed brows for who/what/where, raised for yes/no), with a second model as fallback when the first is busy or out of quota; a beta Signs mode that recognizes 250 signs on the device, and a Duolingo-style course of 100 signs over 10 levels with SM-2 spaced repetition. Every sign card is labelled Verified or AI generated, and proper nouns are spelled out letter by letter in code, not generated by the model.</dd></div>
+                    <div class="v2-fact v2-fact--deep"><dt>Result</dt>
+                        <dd><strong>84%</strong> fingerspelling accuracy on people the model never saw, across 36 classes (<strong>91%</strong> leaving out handshapes a single frame can’t tell apart), with inference in the browser. A 31-phrase automated evaluation picked the model from seven Gemini candidates and showed that one call per translation was as accurate as the earlier two-step pipeline (<strong>31/31</strong>), <strong>2–3× faster</strong> (2.4&nbsp;s vs 7.0&nbsp;s) and used half the requests.</dd></div>
+                    <div class="v2-fact"><dt>Key decision</dt>
+                        <dd>Classification runs in the browser, so camera frames never leave the user’s device and recognition doesn’t wait on a server; the server is only used for translation.</dd></div>
+                    <div class="v2-fact v2-fact--deep"><dt>Limitations</dt>
+                        <dd>A study aid, not a substitute for fluent signers. Live on Google Cloud Run’s free tier, deployed automatically from GitHub once the tests pass: 10 free translations a day per visitor, or add your own Gemini key.</dd></div>
                 </dl>
                 <details class="v2-case-more">
                     <summary>Evaluation details</summary>
@@ -201,5 +213,13 @@
                 </div>
             </details>
         </article>
+
+        <!-- Local only: one step to the full story (js/pace.js keeps the reader's place) -->
+        <div class="v2-transfer-sign v2-sign" data-pace-only="manager">
+            <span class="v2-transfer-txt">Transfer for the full engineering story: problems, decisions, architecture, evaluation.</span>
+            <button type="button" class="v2-btn-primary" data-pace-expand="full" data-m3-press>
+                Transfer to All stops <svg class="icon v2-arrow" aria-hidden="true"><use href="#i-nycta-arrow"/></svg>
+            </button>
+        </div>
     </div>
 </section>

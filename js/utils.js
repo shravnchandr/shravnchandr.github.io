@@ -21,6 +21,35 @@ export function scrollToEl(target, block = 'start') {
     target?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block });
 }
 
+/** Announce a message to screen readers through the page's #copy-status live region. */
+export function announce(message) {
+    const sr = document.getElementById('copy-status');
+    if (!sr) return;
+    sr.textContent = '';
+    requestAnimationFrame(() => { sr.textContent = message; });
+}
+
+/**
+ * Brief "service announcement": a small black sign near the top of the screen.
+ * The visual toast is aria-hidden; screen readers hear it through #copy-status.
+ */
+let _toastTimer = 0;
+export function showToast(message, duration = 2400) {
+    announce(message);
+    let toast = document.getElementById('v2-toast');
+    if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'v2-toast';
+        toast.className = 'v2-toast v2-sign';
+        toast.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(toast);
+    }
+    toast.textContent = message;
+    toast.classList.add('is-visible');
+    clearTimeout(_toastTimer);
+    _toastTimer = setTimeout(() => toast.classList.remove('is-visible'), duration);
+}
+
 /**
  * Create a DOM element with an optional className.
  * Avoids repeating document.createElement + el.className in every module.

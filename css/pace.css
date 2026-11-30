@@ -1,0 +1,221 @@
+/* Reading pace — "Choose your service" (js/pace.js)
+   html[data-pace] is set only by JavaScript (inline script in <head>), never in the HTML,
+   so readers without JS see everything. Every visibility rule sits inside @media screen,
+   so printing always gives the full page.
+
+     quick   = Express · 10 s     manager = Local · 2 min (default)     no attribute = All stops */
+
+/* ── Visibility ───────────────────────────────────────────────── */
+@media screen {
+    /* Express: hero facts, the three results, the career line, contact */
+    html[data-pace="quick"] .v2-hero-right,
+    html[data-pace="quick"] #overview-demo-slot,
+    html[data-pace="quick"] .v2-hero-tagline,
+    html[data-pace="quick"] #story .v2-section-h2,
+    html[data-pace="quick"] #story .v2-legend,
+    html[data-pace="quick"] .v2-tl-bullets,
+    html[data-pace="quick"] .v2-tl-more,
+    html[data-pace="quick"] #education,
+    html[data-pace="quick"] #work,
+    html[data-pace="quick"] #research,
+    html[data-pace="quick"] #demo,
+    html[data-pace="quick"] #stack,
+    html[data-pace="quick"] #now { display: none; }
+
+    html[data-pace="quick"] .v2-hero-inner { grid-template-columns: 1fr; }
+    html[data-pace="quick"] .v2-section { padding-block: 40px; }
+
+    /* Local: no role drawers, demo or Now; compact case studies and research */
+    html[data-pace="manager"] .v2-tl-more,
+    html[data-pace="manager"] #demo,
+    html[data-pace="manager"] #now,
+    html[data-pace="manager"] .v2-fact--deep,
+    html[data-pace="manager"] .v2-case-more,
+    html[data-pace="manager"] .v2-arch-trace,
+    html[data-pace="manager"] .v2-research-contribs-sm,
+    html[data-pace="manager"] .v2-research-line,
+    html[data-pace="manager"] #research .v2-card-desc { display: none; }
+    html[data-pace="manager"] .v2-section { padding-block: 64px; }
+
+    /* Featured research card at Local: title, then the four metrics in two columns */
+    html[data-pace="manager"] #research-sign { grid-template-columns: 1fr; gap: 20px; }
+    html[data-pace="manager"] #research-sign .v2-research-contribs > .v2-right-label { display: none; }
+    html[data-pace="manager"] #research-sign .v2-research-contribs {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 40px;
+    }
+    html[data-pace="manager"] #research-sign .v2-research-contribs > :not(.v2-metric-row) { grid-column: 1 / -1; }
+    @media (max-width: 900px) {
+        html[data-pace="manager"] #research-sign .v2-research-contribs { grid-template-columns: 1fr; }
+    }
+
+    /* Shown at one pace only (the transfer banner at the end of #work) */
+    html:not([data-pace="manager"]) [data-pace-only="manager"] { display: none; }
+}
+
+/* Fact rows are grouped in <div class="v2-fact"> so a whole row can hide;
+   the wrapper must not break the dt | dd grid of .v2-case-facts */
+.v2-case-facts > .v2-fact { display: contents; }
+
+/* ── Service selector (hero, after the hiring board) ──────────── */
+.v2-service {
+    grid-column: 1 / -1;
+    padding: 18px 20px 20px;
+    color: var(--sign-text);
+}
+.v2-service-hdr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 16px;
+    padding: 6px 0 14px;
+}
+.v2-service-kicker {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--sign-dim);
+}
+.v2-service-caption { font-size: 14px; color: var(--sign-dim); }
+
+.v2-service-opts {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+.v2-service-btn {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas: "mark name time" "desc desc desc";
+    align-items: center;
+    gap: 6px 10px;
+    padding: 16px 16px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: var(--radius);
+    background: var(--sign-bg);
+    color: var(--sign-text);
+    font-family: var(--font-sign);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 150ms ease, color 150ms ease;
+}
+.v2-service-btn:hover { border-color: var(--sign-dim); }
+.v2-service-btn:focus-visible { outline: 2px solid var(--v2-focus); outline-offset: 2px; }
+/* Selected: a white line on top and a white border, like a line card's stripe */
+.v2-service-btn[aria-pressed="true"] { border-color: var(--sign-text); }
+.v2-service-btn[aria-pressed="true"]::before {
+    content: "";
+    position: absolute;
+    left: -1px; right: -1px; top: -1px;
+    height: 6px;
+    background: var(--sign-text);
+    border-radius: var(--radius) var(--radius) 0 0;
+}
+.v2-service-btn > .v2-bullet,
+.v2-service-btn > .v2-service-diamond { grid-area: mark; }
+.v2-service-btn > .v2-bullet { --b: 22px; --c: var(--sign-text); }
+.v2-service-name { grid-area: name; font-size: 18px; font-weight: 500; }
+.v2-service-time { grid-area: time; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.v2-service-desc { grid-area: desc; font-size: 13px; line-height: 1.45; color: var(--sign-dim); }
+
+/* Express is drawn as the MTA express diamond, not a circle */
+.v2-service-diamond {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    margin: 3px;
+    background: var(--sign-text);
+    transform: rotate(45deg);
+}
+
+@media (max-width: 1024px) { .v2-service { order: 3; } }
+@media (max-width: 700px) {
+    .v2-service-opts { grid-template-columns: 1fr; gap: 8px; }
+    .v2-service-btn { padding: 12px 14px; }
+    .v2-service-desc { font-size: 12.5px; }
+}
+
+/* ── Floating service switch: bottom-left, docked beside back-to-top (bottom-left on
+      desktop, bottom-right ≤768px); the résumé button holds the bottom-right corner ── */
+.v2-pace-float {
+    position: fixed;
+    bottom: 32px;
+    left: 88px;
+    z-index: 100;
+    display: flex;
+    gap: 4px;
+    padding: 14px 6px 6px;   /* room for the sign's white rule */
+}
+.v2-pace-float[hidden] { display: none; }
+.v2-pace-seg {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+    padding: 0 14px;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--sign-dim);
+    font-family: var(--font-sign);
+    font-size: 14px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition: border-color 150ms ease, color 150ms ease;
+}
+.v2-pace-seg:hover { color: var(--sign-text); }
+.v2-pace-seg:focus-visible { outline: 2px solid var(--v2-focus); outline-offset: 2px; }
+.v2-pace-seg[aria-pressed="true"] { color: var(--sign-text); border-color: var(--sign-text); }
+.v2-pace-seg .v2-service-diamond { width: 9px; height: 9px; margin: 2px; background: currentColor; }
+@media (max-width: 768px) { .v2-pace-float { left: 16px; bottom: 16px; } }
+@media (max-width: 600px) { .v2-pace-float { display: none !important; } }
+
+/* ── Toast: a short "service announcement" sign (showToast in js/utils.js) ── */
+.v2-toast {
+    position: fixed;
+    top: 84px;
+    left: 50%;
+    z-index: 1200;
+    max-width: calc(100vw - 32px);
+    padding: 18px 18px 10px;
+    font-size: 14px;
+    font-weight: 500;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translate(-50%, -8px);
+    transition: opacity 200ms ease, visibility 200ms ease, transform 200ms ease;
+}
+.v2-toast.is-visible { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce) {
+    .v2-toast, .v2-toast.is-visible { transform: translate(-50%, 0); }
+}
+
+/* ── Transfer banner at the end of #work (Local only) ─────────── */
+.v2-transfer-sign {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px 24px;
+    margin-top: 24px;
+    padding: 26px 24px 20px;
+}
+.v2-transfer-txt { font-size: 16px; font-weight: 500; max-width: 60ch; }
+/* Buttons on a black sign: white, in both themes */
+.v2-sign .v2-btn-primary { background: var(--sign-text); color: var(--sign-bg); border-color: var(--sign-text); }
+
+/* ── Case-study filter chips (#work) reuse the Experience line key ── */
+.v2-work-filter { margin: -12px 0 28px; }
+.v2-work-filter .v2-transfer .v2-bullet { --b: 16px; }
+.v2-case[hidden] { display: none; }
+
+@media print {
+    .v2-service, .v2-pace-float, .v2-toast, .v2-transfer-sign, .v2-work-filter { display: none !important; }
+    .v2-case[hidden] { display: grid !important; }
+}

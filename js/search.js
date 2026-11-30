@@ -8,6 +8,7 @@
  */
 
 import { el as _el, makeOverlay, clearEl, createModal, isModalOpen, scrollToEl, sectionsReady, icon } from './utils.js';
+import { ensureVisible } from './pace.js';
 
 /* ── Stop words (filtered before matching) ─────────────────────────── */
 const _STOP = new Set([
@@ -526,7 +527,8 @@ async function _reveal(selector) {
     await sectionsReady;
     const target = document.querySelector(selector);
     if (!target) return;
+    ensureVisible(target);   // never land on a section the current pace hides
     const details = target.matches('.v2-tl-item') && target.querySelector('details');
-    if (details) details.open = true;
+    if (details && details.getClientRects().length) details.open = true;   // hidden below All stops
     scrollToEl(target);
 }

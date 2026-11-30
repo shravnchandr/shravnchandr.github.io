@@ -11,6 +11,7 @@ import { initASL, spellSequence } from './asl.js';
 import { initDemo }     from './demo.js';
 import { initA11yLab }  from './a11y.js';
 import { initHeroDemoPlacement } from './layout.js';
+import { initPace, ensureVisible } from './pace.js';
 import { markSectionsReady, isModalOpen } from './utils.js';
 
 let _searchMod = null;
@@ -185,6 +186,7 @@ function initCore() {
     );
 
     initTheme();
+    initPace();   // the service selector is in the hero, and scrollToHash relies on it
     initNav();
     initScroll();
     initASL();
@@ -206,7 +208,8 @@ window.addEventListener('keydown', e => {
 
 function expandIfTimeline(target) {
     const details = target?.matches('.v2-tl-item') && target.querySelector('details');
-    if (details) details.open = true;
+    // At Local/Express the drawer is hidden (css/pace.css): scroll to the role, leave it closed
+    if (details && details.getClientRects().length) details.open = true;
 }
 
 function scrollToHash() {
@@ -214,6 +217,7 @@ function scrollToHash() {
     let target = null;
     try { target = document.querySelector(decodeURIComponent(location.hash)); } catch (_) { return; }
     if (!target) return;
+    ensureVisible(target, { notify: false });   // /#now or /#demo opens straight into All stops
     expandIfTimeline(target);
     if (target.matches('.animate-on-scroll') && !target.classList.contains('show')) {
         target.style.transition = 'none';
@@ -226,7 +230,12 @@ function scrollToHash() {
 
 window.addEventListener('hashchange', () => {
     if (location.hash.length < 2) return;
-    try { expandIfTimeline(document.querySelector(decodeURIComponent(location.hash))); } catch (_) {}
+    let target = null;
+    try { target = document.querySelector(decodeURIComponent(location.hash)); } catch (_) { return; }
+    if (!target) return;
+    // A hash typed or pasted by hand never went through the click handler in pace.js
+    if (ensureVisible(target)) requestAnimationFrame(() => target.scrollIntoView({ behavior: 'instant', block: 'start' }));
+    expandIfTimeline(target);
 });
 
 function initSections() {

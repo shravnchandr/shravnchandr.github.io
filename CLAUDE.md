@@ -61,6 +61,7 @@ js/
   search.js                 # ⌘K semantic search overlay — keyword index, keyboard nav
   webcam.js                 # Live webcam ASL classifier: MediaPipe Hands + MLP inference
   layout.js                 # Moves the hero's ASL demo card below the project overview on single-column layouts
+  pace.js                   # Reading pace (Express / Local / All stops) + #work case filter; ensureVisible() for every scroll target
 
 .github/workflows/pages.yml # Build (dev/build.py) + deploy to GitHub Pages on push to master
 
@@ -95,6 +96,7 @@ css/
   a11y.css                  # Accessibility Lab toggle btn, side panel, ARIA highlight overlays
   search.css                # ⌘K overlay, modal, results list, nav trigger btn
   webcam.css                # Webcam video overlay, toggle button (.v2-webcam-*), status dot
+  pace.css                  # Reading-pace visibility (all in @media screen), service selector, floating switch, toast, transfer banner, .v2-fact wrappers
   animations.css            # Spring keyframes, [data-m3-press], [data-hover-lift],
                             #   .animate-in, .stagger-2–5 — LOADED LAST
 
@@ -153,17 +155,29 @@ Sections load in this order (matching `js/loader.js` FRAGMENTS array):
 | 9 | now.html | `#now` | Now + OSS (07 · NOW) |
 | 10 | contact.html | `#contact` | Contact (08 · NEXT STOP) |
 
+### Hero CTAs
+`.v2-split` résumé control (View ↗ | ⬇ download, two rectangles with a seam; excluded from the `[data-m3-press]` scale) + Contact me. The ASL overview tile is a stretched-link card (`.v2-tile--stretch`: the title link's `::after` covers the card, `.v2-tile-live` sits above it), because it has a second action (Try it live).
+
 ### Hero hiring snapshot
 Under the name, `.v2-hero-routes` lists the specialties as route bullets (M Production ML · G Applied GenAI · A Accessible AI), matching the banner and social card. The name stays on one line from 390px (`clamp(48px, 6vw, 84px)`, `nowrap` above phones).
 `<dl class="v2-glance v2-sign">` under the hero, an information board: based in / looking for (target roles + availability) / work authorization / strengths. Keep it in sync with `now.html`, `contact.html`, the UBC stop in `story.html` and the meta tags.
 
 ### Selected work (`#work`)
-`<article class="v2-case">` per case study: `#case-maintenance`, `#case-valfred`, `#case-asl-guide`. (Retinopathy lives in Research as `#research-retinopathy`; the sign-recognition research card is `#research-sign`.)
+`<article class="v2-case">` per case study: `#case-maintenance`, `#case-valfred`, `#case-asl-guide`. Filter chips above them (`.v2-work-filter`, `data-work-filter`, single-select, cases hidden with `hidden`) reuse the `.v2-legend` style; each case ends with `.v2-tech-tags`. (Retinopathy lives in Research as `#research-retinopathy`; the sign-recognition research card is `#research-sign`.)
 Each opens with a one-sentence `<p class="v2-case-summary">` (what I owned + the result), then a `<dl class="v2-case-facts">` (Problem / What I owned / Result / Key decision / How it's measured). The `#overview` tiles link here.
 
 ### Experience (`#story`)
 `<ol class="v2-timeline">` drawn as a line map, with `#role-ubc` (current stop, "Now"), `#role-bosch-sr`, `#role-bosch-ml`, `#role-bosch-swe`, `#role-goldman`. Lines: M Production ML (blue), G Applied GenAI (purple), D Data infrastructure (orange), S Software (green); track columns M 0 · G 1 · D 2 · S 3. The key also lists A Accessible AI & sign language (yellow: ASL Guide, sign-language research) and R Research & coursework (teal `#00a1de`, distinct from S green: retinopathy, PES and the student projects on LinkedIn) — neither has a track column. In Stack, Languages uses a grey **L** (the L train's colour) so it doesn't share Infrastructure's green S. **M is only for production ML**; academic and student work uses R. The same meanings apply to the LinkedIn thumbnails, where a card's badge and its coloured bar always match.
 Each stop has a `.v2-tl-station` spanning the columns it serves (`--from`/`--to`) and a `.v2-tl-stripe` (`--i`) for each line shared with the **next** stop — update both when roles change. The senior role shows an outcome + 3 short bullets, with the full versions in `<details class="v2-tl-more">`; earlier roles show only the outcome. Bullets lead with the result in `<strong>`. `#education` holds earlier education (PES).
+
+### Reading pace ("Choose your service", `js/pace.js` + `css/pace.css`)
+Visitors choose how deep the page goes. `html[data-pace]`: `quick` = **Express** (10 s, diamond), `manager` = **Local** (2 min, default), no attribute = **All stops** (10 min). `?pace=quick|manager|full` and `sessionStorage['pace']` pick it; the inline `<head>` script applies it before first paint.
+- **No-JS rule:** never hard-code `data-pace` in HTML. Only JavaScript sets it, so ATS scrapers, AI summarisers and no-JS readers get everything. All visibility rules sit inside `@media screen`, so print is always the full page.
+- **Express hides:** the hero ASL card (also in `#overview-demo-slot`), the tagline, `#story` h2 + legend, `.v2-tl-bullets`, `.v2-tl-more`, `#education`, `#work`, `#research`, `#demo`, `#stack`, `#now`.
+- **Local hides:** `.v2-tl-more`, `#demo`, `#now`, and compacts cases and research: `.v2-fact--deep` (Problem / Why I built it / Result / Limitations), `.v2-case-more`, `.v2-arch-trace`, `.v2-research-contribs-sm`, `.v2-research-line`, `#research .v2-card-desc`. "What I owned/built" and "Key decision" stay. Each case fact is `<div class="v2-fact">` (`display: contents`, so the `dt | dd` grid holds); add `v2-fact--deep` for rows that are All stops only. `[data-pace-only="manager"]` (the transfer banner at the end of `#work`) shows at Local only.
+- **API:** `initPace()` (called first in `initCore`), `setPace(pace, {notify, control})` (persists, keeps the reader's place, toasts "Now running: … service"), `ensureVisible(target)` (resets the `#work` filter and upgrades the pace if the target is hidden). The delegated click handler runs it for every in-page link; `scrollToHash()`, the `hashchange` handler and search's `_reveal` call it before scrolling. When adding a hidden-at-some-pace element, add its selector to `FULL_ONLY` / `LOCAL_UP` in `pace.js` too.
+- **Controls:** `.v2-service` (hero, after the hiring board; `aria-pressed` drives the selected style), `#pace-float` (bottom-left beside back-to-top, after 420px of scroll; hidden ≤600px), `[data-pace-expand]` buttons. Nav links to hidden sections get a `title` ("Opens in All stops (10 min)").
+- **Toast:** `showToast()` / `announce()` in `utils.js`, a black sign; screen readers hear it via `#copy-status`.
 
 ### Deep links (`/#work`, `/#case-valfred`, …)
 Sections are injected after load, so the browser's own jump to `location.hash` usually misses. `scrollToHash()` in `js/main.js` jumps once sections are ready and again after fonts/load settle (skipped if the visitor has already scrolled), opens a collapsed experience entry, and reveals a scroll-reveal card first so it lands on its final position. Every target has `scroll-margin-top: 88px`.
@@ -231,6 +245,7 @@ Exports `initASL`, `SIGNS`, `CONNECTIONS`, `spellSequence`, `pauseASL`, `resumeA
 
 ### `js/nav.js`
 - `initMobileMenu`: hamburger toggle, close on link click or outside click. The compact menu only applies under `html.js-nav` (set by the inline script in `<head>`); without JavaScript the links wrap onto their own row and the hamburger stays hidden. Compact menu at ≤1280px (`MOBILE_MQ`, matching `css/nav.css`); nav stays `position: sticky` at every viewport width
+- Links: 2 Experience … 7 Now; `8 Contact` (`.v2-nav-contact`) shows only in the compact menu, since "Hire me" covers it on wide screens
 - `initActiveNav`: IntersectionObserver highlights the active nav link
 - `initLogoEasterEgg`: clicking `.v2-logo` calls `spellSequence(['S','H','R','A','V','A','N'])` and smooth-scrolls to top; `preventDefault` suppresses the `href="/"` reload
 

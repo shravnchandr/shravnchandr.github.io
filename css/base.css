@@ -308,7 +308,7 @@ body, .v2-nav, .v2-asl-card, .v2-tech-tags span {
     }
     .v2-nav, .skip-link, .resume-fab, .back-to-top, #a11y-panel,
     .v2-modal-overlay, .v2-hero-right, .v2-overview-demo, #demo,
-    .v2-hero-cta, .v2-hero-download, .v2-link-copy, .v2-copy-btn,
+    .v2-hero-cta, .v2-link-copy, .v2-copy-btn,
     .v2-legend, .v2-access { display: none !important; }
     .v2-section, .v2-impact, .v2-hero, .v2-contact { padding: 20px 0 !important; }
     .v2-inner, .v2-hero-inner, .v2-contact-inner { padding: 0 !important; max-width: none !important; }
