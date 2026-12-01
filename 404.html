@@ -8,7 +8,8 @@
     <link rel="icon" href="/favicon.ico?v=2" sizes="48x48">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
     <!-- GitHub Pages serves this for any missing path (including nested ones),
-         so links are absolute and the styles are inline: no fragments, no JS. -->
+         so links are absolute and the styles are inline: no fragments. The only JS shows the
+         requested path and, for a guessable one (/resume, /projects …), a direct reroute. -->
     <style>
         :root {
             color-scheme: dark;
@@ -36,11 +37,20 @@
         .notice { position: relative; background: var(--sign-bg); color: var(--sign-text); border-radius: 4px; padding: 40px 32px 32px; }
         .notice::before { content: ""; position: absolute; left: 0; right: 0; top: 10px; height: 3px; background: var(--sign-text); }
         .kicker { display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--sign-dim); }
-        .kicker b { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 4px; background: #fccc0a; color: #0a0a0a; font-size: 18px; }
+        .kicker svg { width: 32px; height: 28px; flex: none; }   /* service-notice triangle */
         h1 { margin-top: 18px; font-size: clamp(34px, 6vw, 54px); font-weight: 700; letter-spacing: -.03em; line-height: 1.05; }
         .notice p { margin-top: 14px; font-size: 18px; color: var(--sign-dim); max-width: 46ch; }
         .notice code { font-family: ui-monospace, Menlo, monospace; font-size: 15px; color: var(--sign-text); overflow-wrap: anywhere; }
-        .home { display: inline-block; margin-top: 26px; padding: 14px 22px; border-radius: 4px; background: var(--sign-text); color: var(--sign-bg); font-weight: 700; text-decoration: none; }
+        .home { display: inline-flex; align-items: center; gap: 10px; margin-top: 26px; padding: 14px 22px; border-radius: 4px; background: var(--sign-text); color: var(--sign-bg); font-weight: 700; text-decoration: none; }
+
+        .home svg { width: 16px; height: 16px; fill: currentColor; }
+
+        /* "Alternate service": shown when the mistyped path looks like a known stop */
+        .reroute { margin-top: 26px; padding-top: 18px; border-top: 1px solid #3a3a3a; }
+        .reroute[hidden] { display: none; }
+        .reroute-k { font-size: 13px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--sign-dim); }
+        .reroute a { display: inline-flex; align-items: center; gap: 12px; margin-top: 10px; font-size: 22px; font-weight: 500; color: var(--sign-text); text-underline-offset: 5px; }
+        .reroute .b { width: 30px; height: 30px; font-size: 17px; }
 
         /* The line map back to every section */
         h2 { margin: 44px 0 18px; font-size: 15px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
@@ -68,10 +78,14 @@
         <a class="logo" href="/"><img src="/assets/img/memoji-128.jpg" alt="" width="36" height="36">Shravan Chandra</a>
 
         <section class="notice" aria-labelledby="h">
-            <div class="kicker"><b aria-hidden="true">!</b>Service notice</div>
+            <div class="kicker"><svg viewBox="0 0 32 28" aria-hidden="true"><path d="M16 1 31 27H1z" fill="#fccc0a"/><path d="M14.4 9h3.2l-.6 9.5h-2zM14.3 20.5h3.4v3.3h-3.4z" fill="#0a0a0a"/></svg>Service notice</div>
             <h1 id="h">This station is closed.</h1>
             <p>There's no page at <code id="path">this address</code>. Trains are running on every other line.</p>
-            <a class="home" href="/">Back to the main line →</a>
+            <div class="reroute" id="reroute" hidden>
+                <div class="reroute-k">Alternate service</div>
+                <a id="reroute-link" href="/"></a>
+            </div>
+            <a class="home" href="/">Back to the main line <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10.2h14.4L11.6 5.4l2.5-2.5L23.2 12l-9.1 9.1-2.5-2.5 4.8-4.8H2z"/></svg></a>
         </section>
 
         <h2>Or transfer to</h2>
@@ -97,6 +111,41 @@
             if (i > 1) pathEl.appendChild(document.createElement('wbr'));   // not after the leading "/"
             pathEl.appendChild(document.createTextNode(part));
         });
+
+        // Mistyped or guessed paths (/resume, /cv, /projects, /asl …) get a direct reroute
+        const STOPS = [
+            [/^(resume|résumé|cv|shravan_chandra_resume)$/, 'Shravan_Chandra_Resume.pdf', 'Résumé (PDF)'],
+            [/^(work|projects?|portfolio|case-?stud(y|ies)|cases?)$/, '/#work', 'Selected Work', '3', 'orange'],
+            [/^(asl|asl-?guide|asl-?app)$/, '/#case-asl-guide', 'ASL Guide case study', '3', 'orange'],
+            [/^valfred$/, '/#case-valfred', 'Valfred case study', '3', 'orange'],
+            [/^(experience|about|story|career|jobs?)$/, '/#story', 'Experience', '2', 'blue'],
+            [/^(research|papers?|publications?|ieee)$/, '/#research', 'Research', '4', 'purple'],
+            [/^(demo|live|try)$/, '/#demo', 'Pipeline Replay', '5', 'yellow'],
+            [/^(stack|skills|tools)$/, '/#stack', 'Stack', '6', 'green'],
+            [/^now$/, '/#now', 'Now', '7', 'brown'],
+            [/^(contact|hire|email|connect)$/, '/#contact', 'Contact', '8', 'grey'],
+            [/^github$/, 'https://github.com/shravnchandr', 'GitHub'],
+            [/^linkedin$/, 'https://linkedin.com/in/shravnchandr', 'LinkedIn'],
+        ];
+        const parts = location.pathname.toLowerCase().split('/')
+            .map(p => { try { return decodeURIComponent(p); } catch (_) { return p; } })
+            .map(p => p.replace(/\.(html?|pdf)$/, ''))
+            .filter(Boolean);
+        const hit = parts.map(p => STOPS.find(([re]) => re.test(p))).find(Boolean);
+        if (hit) {
+            const [, href, label, num, colour] = hit;
+            const link = document.getElementById('reroute-link');
+            link.href = href.startsWith('http') || href.startsWith('/') ? href : '/' + href;
+            if (num) {
+                const b = document.createElement('span');
+                b.className = 'b ' + colour;
+                b.setAttribute('aria-hidden', 'true');
+                b.textContent = num;
+                link.appendChild(b);
+            }
+            link.appendChild(document.createTextNode(label));
+            document.getElementById('reroute').hidden = false;
+        }
     </script>
 </body>
 </html>

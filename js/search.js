@@ -8,7 +8,7 @@
  */
 
 import { el as _el, makeOverlay, clearEl, createModal, isModalOpen, scrollToEl, sectionsReady, icon } from './utils.js';
-import { ensureVisible } from './pace.js';
+import { ensureVisible, paceFor } from './pace.js';
 
 /* ── Stop words (filtered before matching) ─────────────────────────── */
 const _STOP = new Set([
@@ -43,7 +43,7 @@ const RAW_INDEX = [
             'llm','llms','large','model','models','genai','generative','ai',
             'generation','prompt','prompting',
         ],
-        action() { _reveal('#case-asl-guide'); },
+        target: '#case-asl-guide',
     },
     {
         type:  'project',
@@ -57,7 +57,7 @@ const RAW_INDEX = [
             'telemetry','sensor','databricks','pyspark','spark','40tb','40',
             'savings','300k','testing','cycles','production','months',
         ],
-        action() { _reveal('#case-maintenance'); },
+        target: '#case-maintenance',
     },
     {
         type:  'project',
@@ -74,7 +74,7 @@ const RAW_INDEX = [
             'mlflow','unity','catalog','databricks','leepa','webdvp','81','65',
             'assistant',
         ],
-        action() { _reveal('#case-valfred'); },
+        target: '#case-valfred',
     },
     {
         type:  'project',
@@ -91,7 +91,7 @@ const RAW_INDEX = [
             'vision','computer','cv','imaging','classification','lesion',
             'kaggle','dataset','benchmark','92.95',
         ],
-        action() { _reveal('#research-retinopathy'); },
+        target: '#research-retinopathy',
     },
     {
         type:  'project',
@@ -109,7 +109,7 @@ const RAW_INDEX = [
             'onnx','fp16','int8','quantization','browser','device','pytorch','mediapipe','landmark','landmarks',
             'asl','sign','language','recognition','2024','2026',
         ],
-        action() { _reveal('#research-sign'); },
+        target: '#research-sign',
     },
     {
         type:  'project',
@@ -125,7 +125,7 @@ const RAW_INDEX = [
             '90','15','phrases','gesture',
             'computer','vision','cv',
         ],
-        action() { _reveal('#research'); },
+        target: '#research',
     },
     {
         type:  'story',
@@ -152,7 +152,7 @@ const RAW_INDEX = [
             'vector','schema','retrieval','self','healing',
             'mlflow','unity','catalog','leepa','webdvp','81','65',
         ],
-        action() { _reveal('#role-bosch-sr'); },
+        target: '#role-bosch-sr',
     },
     {
         type:  'story',
@@ -175,7 +175,7 @@ const RAW_INDEX = [
             'ecu','ecus','100','engineering','teams',
             'machine','learning','engineer',
         ],
-        action() { _reveal('#role-bosch-ml'); },
+        target: '#role-bosch-ml',
     },
     {
         type:  'story',
@@ -192,7 +192,7 @@ const RAW_INDEX = [
             'flask','apps','application','automotive',
             'test','visualization','visualize',
         ],
-        action() { _reveal('#role-bosch-swe'); },
+        target: '#role-bosch-swe',
     },
     {
         type:  'story',
@@ -208,7 +208,7 @@ const RAW_INDEX = [
             '65','faster','automated','automation',
             'python','script','2021',
         ],
-        action() { _reveal('#role-goldman'); },
+        target: '#role-goldman',
     },
     {
         type:  'story',
@@ -224,7 +224,7 @@ const RAW_INDEX = [
             '2017','2021','graduation','undergraduate','college',
             'bengaluru','bangalore',
         ],
-        action() { _reveal('#education'); },
+        target: '#education',
     },
     {
         type:  'story',
@@ -238,7 +238,7 @@ const RAW_INDEX = [
             'data','science','degree','grad','graduate',
             '2026','2027','vancouver','canada','current','now',
         ],
-        action() { _reveal('#role-ubc'); },
+        target: '#role-ubc',
     },
     {
         type:  'more',
@@ -254,7 +254,7 @@ const RAW_INDEX = [
             'docker','kubernetes','k8s','cloud','run','cloudrun','gcp','git','fastapi','postgresql','postgres','redis','flask','jupyter',
             'python','javascript','js','typescript','ts','sql','html','css',
         ],
-        action() { _reveal('#stack'); },
+        target: '#stack',
     },
     {
         type:  'more',
@@ -268,9 +268,51 @@ const RAW_INDEX = [
             'hiring','roles','availability','july','2027','full','time','remote','relocate','relocation','pgwp','visa',
             'phrase','device','unseen',
         ],
-        action() { _reveal('#now'); },
+        target: '#now',
+    },
+    {
+        type:  'more',
+        id:    'demo',
+        label: 'Pipeline Replay · Live demo',
+        sub:   'HELLO WORLD signed, recognised and passed through a prototype grammar step',
+        route: ['5', 'yellow'],
+        tokens: [
+            'demo','live','replay','pipeline','concept','hello','world','grammar','try','webcam','camera',
+        ],
+        target: '#demo',
+    },
+    {
+        type:  'more',
+        id:    'contact',
+        label: 'Contact · Next Stop',
+        sub:   'Email, LinkedIn and GitHub · open to full-time roles from July 2027',
+        route: ['8', 'grey'],
+        tokens: [
+            'contact','email','mail','reach','hire','hiring','linkedin','github','message','connect','next','stop',
+        ],
+        target: '#contact',
+    },
+    {
+        type:  'more',
+        id:    'resume',
+        label: 'Résumé (PDF)',
+        sub:   'One page · opens in a new tab',
+        icon:  'file-arrow-down',
+        tokens: [
+            'resume','cv','pdf','download','curriculum','vitae',
+        ],
+        href:  'Shravan_Chandra_Resume.pdf',
     },
 ];
+
+// Entries that serve more than one line show them all, as on the page (a transfer pill)
+const LINES = {
+    'asl-guide':     [['A', 'yellow'], ['G', 'purple']],
+    'bosch-sr':      [['M', 'blue'], ['G', 'purple'], ['D', 'orange']],
+    'bosch-ml':      [['M', 'blue'], ['D', 'orange']],
+    'bosch-swe':     [['D', 'orange'], ['S', 'green']],
+    'education-ubc': [['M', 'blue'], ['G', 'purple'], ['D', 'orange']],
+};
 
 // Deduplicate tokens per item at module init so no token can double-count scores
 const INDEX = RAW_INDEX.map(item => ({ ...item, tokens: [...new Set(item.tokens)] }));
@@ -393,6 +435,7 @@ function _setActive(idx) {
 function _query(raw) {
     // Keep decimal numbers intact (e.g. "95.5", "0.92", "8.5") while splitting words on whitespace/hyphens/slashes
     const words = raw.toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')   // résumé → resume
         .replace(/[€$£]/g, '')
         .replace(/[+%,!?]/g, ' ')
         .split(/[\s\-\/]+/)
@@ -431,11 +474,24 @@ function _singular(w) {
 /* ── Rendering ─────────────────────────────────────────────────────── */
 function _renderResults(hits, query) {
     clearEl(_results);
+    _optSeq = 0;
 
     if (!hits.length) {
+        // A small service notice, with the stops most people are after
         const empty = _el('div', 'v2-search-empty');
-        empty.textContent = `No matches for "${query}". Try "autoencoder", "drift detection", "Kubernetes", or "ieee"`;
+        const head  = _el('div', 'v2-search-empty-head');
+        const warn  = _el('span', 'v2-search-warn');
+        warn.setAttribute('aria-hidden', 'true');
+        warn.textContent = '!';
+        const msg = _el('span');
+        msg.textContent = `No station matches “${query}”`;
+        head.append(warn, msg);
+        const alt = _el('div', 'v2-search-empty-alt');
+        alt.textContent = 'Try one of these instead:';
+        empty.append(head, alt);
         _results.appendChild(empty);
+        ['case-maintenance', 'case-valfred', 'asl-guide', 'resume', 'contact']
+            .forEach(id => _results.appendChild(_option(INDEX.find(i => i.id === id), optCounter())));
         return;
     }
 
@@ -446,7 +502,7 @@ function _renderResults(hits, query) {
     [
         ['project', 'Projects & Research'],
         ['story',   'Experience & Education'],
-        ['more',    'Stack & Now'],
+        ['more',    'More stops'],
     ].forEach(([type, label]) => {
         if (!groups[type].length) return;
 
@@ -455,29 +511,66 @@ function _renderResults(hits, query) {
         _results.appendChild(hdr);
 
         groups[type].forEach(item => {
-            const el = _el('div', 'v2-search-item');
-            el.id = `search-opt-${optIdx++}`;
-            el.setAttribute('role', 'option');
-            el.setAttribute('aria-selected', 'false');
-
-            const ico = _el('span', 'v2-bullet v2-search-item-ico');
-            ico.textContent = item.route[0];
-            ico.dataset.r   = item.route[1];
-            ico.setAttribute('aria-hidden', 'true');
-
-            const body = _el('div', 'v2-search-item-body');
-            const lbl  = _el('div', 'v2-search-item-label');
-            lbl.textContent = item.label;
-            const sub  = _el('div', 'v2-search-item-sub');
-            sub.textContent = item.sub;
-            body.append(lbl, sub);
-
-            el.append(ico, body);
-            el.addEventListener('click', () => { _close(); item.action(); });
-            el.addEventListener('mousedown', e => e.preventDefault());
-            _results.appendChild(el);
+            _results.appendChild(_option(item, optIdx++));
         });
     });
+}
+
+let _optSeq = 0;
+function optCounter() { return _optSeq++; }
+
+/** One result row: its line bullet(s), label, sub-line and, if the current reading pace
+    hides the target, a tag saying which service it opens in. */
+function _option(item, idx) {
+    const el = _el('div', 'v2-search-item');
+    el.id = `search-opt-${idx}`;
+    el.setAttribute('role', 'option');
+    el.setAttribute('aria-selected', 'false');
+
+    let mark;
+    const lines = LINES[item.id];
+    if (item.icon) {
+        mark = _el('span', 'v2-search-item-ico v2-search-item-file');
+        mark.appendChild(icon(item.icon));
+    } else if (lines) {
+        mark = _el('span', 'v2-transfer v2-search-item-ico');
+        lines.forEach(([letter, r]) => {
+            const b = _el('span', 'v2-bullet');
+            b.textContent = letter;
+            b.dataset.r = r;
+            mark.appendChild(b);
+        });
+    } else {
+        mark = _el('span', 'v2-bullet v2-search-item-ico');
+        mark.textContent = item.route[0];
+        mark.dataset.r   = item.route[1];
+    }
+    mark.setAttribute('aria-hidden', 'true');
+
+    const body = _el('div', 'v2-search-item-body');
+    const lbl  = _el('div', 'v2-search-item-label');
+    lbl.textContent = item.label;
+    const sub  = _el('div', 'v2-search-item-sub');
+    sub.textContent = item.sub;
+    body.append(lbl, sub);
+    const col = _el('span', 'v2-search-item-mark');   // fixed column, so labels line up
+    col.appendChild(mark);
+    el.append(col, body);
+
+    const need = item.target && paceFor(document.querySelector(item.target));
+    if (need) {
+        const tag = _el('span', 'v2-search-item-pace');
+        tag.textContent = `Opens in ${need.name}`;
+        el.appendChild(tag);
+    }
+
+    el.addEventListener('click', () => {
+        _close();
+        if (item.href) window.open(item.href, '_blank', 'noopener');
+        else _reveal(item.target);
+    });
+    el.addEventListener('mousedown', e => e.preventDefault());
+    return el;
 }
 
 function _showTips() {
@@ -499,7 +592,7 @@ function _showTips() {
     queries.forEach(q => {
         const btn = _el('button', 'v2-search-tip-btn');
         btn.type = 'button';
-        btn.textContent = q;
+        btn.append(icon('nycta-arrow', 'v2-search-tip-arrow'), document.createTextNode(q));
         btn.addEventListener('click', () => {
             _input.value = q;
             _onInput();

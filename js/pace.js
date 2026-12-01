@@ -52,6 +52,12 @@ function neededPace(target) {
     return null;
 }
 
+/** For other UI (search): the service a target opens in, or null if it's visible now. */
+export function paceFor(target) {
+    const need = neededPace(target);
+    return need ? { pace: need, name: NAME[need], time: TIME[need] } : null;
+}
+
 /* ── Scroll anchoring: keep the reader's place when sections above them open or close ── */
 const NAV_OFFSET = 100;
 function findAnchor(control) {

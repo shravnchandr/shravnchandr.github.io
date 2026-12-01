@@ -188,7 +188,7 @@ On single-column layouts (≤1024px) `js/layout.js` moves `.v2-hero-right` (the 
 
 ### Easter eggs (opt-in only — nothing triggers on its own, moves the layout or plays sound)
 - **Fingerspell H-I** in "Try live" (`js/webcam.js`, `SECRET`): two letters that hold steady (the same ones announced to screen readers) within 6s show a small "Next stop: a conversation" sign over the canvas, with the email. The hint "psst: try signing H-I" appears only once the camera runs.
-- **404 page** (`404.html`, root): a service notice with the line map back to each section. Self-contained (inline CSS, absolute links) because GitHub Pages serves it for any missing path.
+- **404 page** (`404.html`, root): a service notice with the line map back to each section. Self-contained (inline CSS, absolute links) because GitHub Pages serves it for any missing path. A small inline script shows the requested path and, when a segment looks like a known stop (`/resume`, `/cv`, `/projects`, `/asl`, `/contact`, `/github` …, table `STOPS`), an "Alternate service" link straight to it.
 - **Console note** in `js/main.js` for engineers who open DevTools.
 
 ### Draft placeholders
@@ -258,7 +258,8 @@ Exports `initASL`, `SIGNS`, `CONNECTIONS`, `spellSequence`, `pauseASL`, `resumeA
 
 ### `js/search.js`
 - `initSearch()` — builds the search overlay via DOM, binds `⌘K`/`Ctrl+K`, wires `#search-trigger` in the nav
-- `INDEX`: 12 entries (4 projects/case studies + 2 research + 4 experience + 2 education), each with `tokens[]`, `label`, `sub`, `route` (`[letter, colour]`, shown as a route bullet in results), `action()`. The UBC entry jumps to `#role-ubc`, PES to `#education`
+- `INDEX`: 17 entries (projects/case studies, research, experience, education, Stack, Now, Demo, Contact, Résumé), each with `tokens[]`, `label`, `sub`, `route` (`[letter, colour]`) and either `target` (a selector) or `href` (the Résumé opens the PDF in a new tab; it shows a file icon, not a bullet). `LINES` lists entries that serve several lines; they render as a `.v2-transfer` pill, as on the page. The UBC entry jumps to `#role-ubc`, PES to `#education`
+- Each result whose target is hidden at the current reading pace carries an "Opens in All stops" tag (`paceFor()` from `pace.js`). The input row is a black sign (no route colour); no match shows a small service notice plus five fallback stops
 - `_query(raw)` — tokenises query (strips stop words, normalises), scores against `INDEX`:
   - Exact match: `+5` (len ≥ 5), `+3` (len ≥ 3), `+1` (short)
   - Prefix match (query is prefix of token, len ≥ 3): `+2`
@@ -267,7 +268,7 @@ Exports `initASL`, `SIGNS`, `CONNECTIONS`, `spellSequence`, `pauseASL`, `resumeA
   - Every entry carries section words (`project`/`work`, `research`/`paper`, `experience`/`job`, `education`) so category queries return the whole group
   - **No `w.includes(t)` direction** — avoids false positives (e.g. token `"ecu"` inside query `"because"`)
 - Results grouped into Projects / Experience & Education; keyboard nav (↑↓ Enter Escape)
-- `action()` on project/experience entries and research entries call `_reveal(selector)`: waits for `sectionsReady`, expands a collapsed timeline entry, scrolls to the target
+- Choosing a `target` entry calls `_reveal(selector)`: waits for `sectionsReady`, expands a collapsed timeline entry, scrolls to the target
 
 ### `js/demo.js`
 Imports `SIGNS`, `CONNECTIONS` from `./asl.js`.
