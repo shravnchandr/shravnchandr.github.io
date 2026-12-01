@@ -1,16 +1,18 @@
 /**
  * js/webcam.js — Live webcam ASL classifier.
  *
- * Dynamically loads MediaPipe Hands from CDN and asl_model.js (packed Float32
- * MLP weights) when the user activates webcam mode.
- *
- * Classification uses the trained 3-layer MLP (63→128→64→28) with
- * StandardScaler normalisation, running entirely in-browser on Float32Arrays.
- * Input: multiHandWorldLandmarks (21 × {x,y,z} in metres).
+ * The same recognition as the ASL Guide app: MediaPipe Tasks HandLandmarker
+ * (@mediapipe/tasks-vision, same version and settings as the app) and ASL Guide's
+ * fingerspelling classifier (63 → 256 → 128 → 36, A–Z and 0–9; 84% on people it
+ * never saw). Both load from CDN / js/asl_model.js only when "Try live" is clicked.
+ * js/asl_model.js is packed from the app's TF.js model by dev/import_asl_model.py;
+ * the three dense layers run here on Float32Arrays, so no TensorFlow.js.
+ * Input: worldLandmarks (21 × {x,y,z} in metres) → StandardScaler → MLP.
  *
  * Draws live landmarks on the existing #asl-svg via drawHandPose(), updates
- * the shared prediction panel, and feeds committed signs (A–Z, SPC, DEL) into
- * an in-card fingerspell buffer.
+ * the shared prediction panel, and feeds committed signs into an in-card
+ * fingerspell buffer (Space / Delete / Clear are buttons: the model has no
+ * gesture for them).
  *
  * Public API:
  *   initWebcam()   — wires #webcam-toggle button
@@ -20,9 +22,11 @@
 import { pauseASL, resumeASL, drawHandPose, hideHandPose } from './asl.js';
 import { updateLetterDisplay, renderTop3, clearEl } from './utils.js';
 
-const MP_HANDS_VERSION  = '@mediapipe/hands@0.4.1675469240';
-const MP_HANDS_CDN      = `https://cdn.jsdelivr.net/npm/${MP_HANDS_VERSION}/hands.js`;
-const MP_HANDS_BASE     = `https://cdn.jsdelivr.net/npm/${MP_HANDS_VERSION}/`;
+// Pinned to the ASL Guide app's versions, so landmarks match what the model was tested on
+const MP_TASKS_VERSION  = '0.10.32';
+const MP_TASKS_BUNDLE   = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_TASKS_VERSION}/vision_bundle.mjs`;
+const MP_TASKS_WASM     = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_TASKS_VERSION}/wasm`;
+const MP_HAND_MODEL     = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
 const MODEL_SRC         = './js/asl_model.js';
 const SCRIPT_TIMEOUT_MS = 15000;
 
@@ -45,22 +49,14 @@ const BTN_STATE_IDLE    = 'idle';
 const CLS_BTN_ACTIVE    = 'v2-webcam-btn--active';
 const CLS_VIDEO_ACTIVE  = 'v2-webcam-video--active';
 
-// Decoded Float32Array model views + reusable inference buffers
+// Decoded Float32Array model views + reusable inference buffers (sized from the model)
 let _model = null;
-const _scaled = new Float32Array(63);
-const _h1     = new Float32Array(128);
-const _h2     = new Float32Array(64);
-const _logits = new Float32Array(28);
-const _probs  = new Float32Array(28);
+let _scaled, _h1, _h2, _logits, _probs;
 const _top3   = [
     { key: '', conf: 0 },
     { key: '', conf: 0 },
     { key: '', conf: 0 },
 ];
-
-const LABELS = Array.from({ length: 28 }, (_, i) =>
-    i < 26 ? String.fromCharCode(65 + i) : i === 26 ? 'DEL' : 'SPC'
-);
 
 function _decodePackedModel(packed) {
     const bin = atob(packed.b64);
@@ -70,7 +66,15 @@ function _decodePackedModel(packed) {
     let off = 0;
     const take = n => { const s = f.subarray(off, off + n); off += n; return s; };
     const [d0, d1, d2, d3] = packed.shapes;
+    if (!Array.isArray(packed.labels) || packed.labels.length !== d3) throw new Error('ASL model labels missing');
+    _scaled = new Float32Array(d0);
+    _h1     = new Float32Array(d1);
+    _h2     = new Float32Array(d2);
+    _logits = new Float32Array(d3);
+    _probs  = new Float32Array(d3);
     return {
+        dims:   [d0, d1, d2, d3],
+        labels: packed.labels,
         mean:  take(d0),
         scale: take(d0),
         w1:    take(d1 * d0),
@@ -99,7 +103,7 @@ function _dense(input, W, bias, out, inF, outF, relu) {
 function _classify(worldLandmarks) {
     if (!_model) return null;
 
-    const { mean, scale, w1, b1, w2, b2, w3, b3 } = _model;
+    const { mean, scale, w1, b1, w2, b2, w3, b3, dims: [d0, d1, d2, d3], labels } = _model;
     for (let i = 0; i < 21; i++) {
         const lm = worldLandmarks[i];
         const k = i * 3;
@@ -108,15 +112,15 @@ function _classify(worldLandmarks) {
         _scaled[k + 2] = scale[k + 2] !== 0 ? (lm.z - mean[k + 2]) / scale[k + 2] : 0;
     }
 
-    _dense(_scaled, w1, b1, _h1,     63,  128, true);
-    _dense(_h1,     w2, b2, _h2,     128, 64,  true);
-    _dense(_h2,     w3, b3, _logits, 64,  28,  false);
+    _dense(_scaled, w1, b1, _h1,     d0, d1, true);
+    _dense(_h1,     w2, b2, _h2,     d1, d2, true);
+    _dense(_h2,     w3, b3, _logits, d2, d3, false);
 
     // Softmax
     let maxLogit = -Infinity;
-    for (let i = 0; i < 28; i++) if (_logits[i] > maxLogit) maxLogit = _logits[i];
+    for (let i = 0; i < d3; i++) if (_logits[i] > maxLogit) maxLogit = _logits[i];
     let sum = 0;
-    for (let i = 0; i < 28; i++) {
+    for (let i = 0; i < d3; i++) {
         const e = Math.exp(_logits[i] - maxLogit);
         _probs[i] = e;
         sum += e;
@@ -126,7 +130,7 @@ function _classify(worldLandmarks) {
     // Allocation-free top-3 selection
     let i0 = -1, i1 = -1, i2 = -1;
     let p0 = -1, p1 = -1, p2 = -1;
-    for (let i = 0; i < 28; i++) {
+    for (let i = 0; i < d3; i++) {
         const p = _probs[i] * invSum;
         if (p > p0) {
             p2 = p1; i2 = i1;
@@ -140,9 +144,9 @@ function _classify(worldLandmarks) {
         }
     }
 
-    _top3[0].key = LABELS[i0]; _top3[0].conf = p0;
-    _top3[1].key = LABELS[i1]; _top3[1].conf = p1;
-    _top3[2].key = LABELS[i2]; _top3[2].conf = p2;
+    _top3[0].key = labels[i0]; _top3[0].conf = p0;
+    _top3[1].key = labels[i1]; _top3[1].conf = p1;
+    _top3[2].key = labels[i2]; _top3[2].conf = p2;
     return _top3;
 }
 
@@ -150,7 +154,7 @@ let _active      = false;
 let _loading     = false;
 let _session     = 0;        // bumped on every start/stop; stale async work checks it
 let _btn         = null;
-let _hands       = null;
+let _landmarker  = null;
 let _stream      = null;
 let _video       = null;
 let _rafId       = null;
@@ -189,9 +193,22 @@ function _cacheEls() {
         bufferBar:  document.getElementById('webcam-buffer-bar'),
         bufferOut:  document.getElementById('webcam-buffer-text'),
         bufferClr:  document.getElementById('webcam-buffer-clear'),
+        bufferSpc:  document.getElementById('webcam-buffer-space'),
+        bufferDel:  document.getElementById('webcam-buffer-del'),
     };
     _els.bufferClr?.addEventListener('click', () => {
         _bufferText = '';
+        _announced = null;
+        _renderBuffer();
+    });
+    // Space and Delete are buttons: the classifier has no gesture for them
+    _els.bufferSpc?.addEventListener('click', () => {
+        if (_bufferText && !_bufferText.endsWith(' ') && _bufferText.length < MAX_BUFFER_LEN) _bufferText += ' ';
+        _announced = null;   // the same letter can follow a space
+        _renderBuffer();
+    });
+    _els.bufferDel?.addEventListener('click', () => {
+        _bufferText = _bufferText.slice(0, -1);
         _announced = null;
         _renderBuffer();
     });
@@ -199,17 +216,12 @@ function _cacheEls() {
 }
 
 function _renderBuffer() {
-    const { bufferOut, bufferClr } = _cacheEls();
+    const { bufferOut, bufferClr, bufferSpc, bufferDel } = _cacheEls();
     if (!bufferOut) return;
-    if (_bufferText) {
-        bufferOut.textContent = _bufferText;
-        bufferOut.classList.remove('is-empty');
-        if (bufferClr) bufferClr.hidden = false;
-    } else {
-        bufferOut.textContent = 'Hold a sign to spell · try A, B, C, L, V, or H-I';
-        bufferOut.classList.add('is-empty');
-        if (bufferClr) bufferClr.hidden = true;
-    }
+    const has = Boolean(_bufferText);
+    bufferOut.textContent = has ? _bufferText : 'Hold a sign to spell · try A, B, C, L, V, or H-I';
+    bufferOut.classList.toggle('is-empty', !has);
+    [bufferSpc, bufferDel, bufferClr].forEach(b => { if (b) b.hidden = !has; });
 }
 
 /**
@@ -249,14 +261,14 @@ function _projectLandmarks(lms) {
 
 function _onResults(results) {
     if (!_active) return;
-    if (!results.multiHandLandmarks?.length) {
+    if (!results?.landmarks?.length) {
         if (_handVisible) _showNoHand();
         return;
     }
     _handVisible = true;
 
-    const lms      = results.multiHandLandmarks[0];
-    const worldLms = results.multiHandWorldLandmarks?.[0];
+    const lms      = results.landmarks[0];
+    const worldLms = results.worldLandmarks?.[0];
 
     drawHandPose(_projectLandmarks(lms));
 
@@ -279,15 +291,7 @@ function _showNoHand() {
 }
 
 function _commitSign(key) {
-    if (key === 'DEL') {
-        _bufferText = _bufferText.slice(0, -1);
-    } else if (key === 'SPC') {
-        if (_bufferText && !_bufferText.endsWith(' ') && _bufferText.length < MAX_BUFFER_LEN) {
-            _bufferText += ' ';
-        }
-    } else if (_bufferText.length < MAX_BUFFER_LEN) {
-        _bufferText += key;
-    }
+    if (_bufferText.length < MAX_BUFFER_LEN) _bufferText += key;
     _renderBuffer();
 }
 
@@ -405,7 +409,7 @@ async function _sendFrame(session) {
         _lastVidTime = _video.currentTime;
         const t0 = performance.now();
         try {
-            await _hands.send({ image: _video });
+            _onResults(_landmarker.detectForVideo(_video, t0));
         } catch (err) {
             if (session !== _session) return;
             console.error('[webcam] Hand tracking failed:', err);
@@ -432,23 +436,36 @@ function _cameraErrorMessage(err) {
     }
 }
 
-async function _ensureHands() {
-    if (_hands) return;
-    const hands = new window.Hands({ locateFile: f => `${MP_HANDS_BASE}${f}` });
+function _webglAvailable() {
     try {
-        hands.setOptions({
-            maxNumHands:            1,
-            modelComplexity:        1,
-            minDetectionConfidence: 0.7,
-            minTrackingConfidence:  0.6,
-        });
-        hands.onResults(_onResults);
-        await hands.initialize();
-    } catch (err) {
-        try { await hands.close?.(); } catch (_) { /* already broken */ }
-        throw err;
+        const canvas = document.createElement('canvas');
+        const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
+        gl?.getExtension('WEBGL_lose_context')?.loseContext();   // free the probe context
+        return Boolean(gl);
+    } catch (_) {
+        return false;
     }
-    _hands = hands;
+}
+
+// The same HandLandmarker settings as the ASL Guide app (useHandDetection.ts)
+async function _ensureLandmarker() {
+    if (_landmarker) return;
+    const { FilesetResolver, HandLandmarker } = await import(MP_TASKS_BUNDLE);
+    const vision = await FilesetResolver.forVisionTasks(MP_TASKS_WASM);
+    const make = delegate => HandLandmarker.createFromOptions(vision, {
+        baseOptions: { modelAssetPath: MP_HAND_MODEL, delegate },
+        runningMode: 'VIDEO',
+        numHands: 1,
+        minHandDetectionConfidence: 0.7,
+        minHandPresenceConfidence: 0.7,
+        minTrackingConfidence: 0.5,
+    });
+    try {
+        _landmarker = await make(_webglAvailable() ? 'GPU' : 'CPU');
+    } catch (err) {
+        console.warn('[webcam] GPU hand tracking unavailable, using CPU:', err);
+        _landmarker = await make('CPU');
+    }
 }
 
 function _attachObservers(session) {
@@ -492,12 +509,11 @@ async function _start() {
 
     try {
         userMessage = 'Couldn’t load the classifier. Try again';
-        await Promise.all([_loadScript(MODEL_SRC), _loadScript(MP_HANDS_CDN)]);
+        await Promise.all([_loadScript(MODEL_SRC), _ensureLandmarker()]);
         if (!_model) {
             if (!window.ASL_MODEL_PACKED) throw new Error('ASL_MODEL_PACKED missing');
             _model = _decodePackedModel(window.ASL_MODEL_PACKED);
         }
-        await _ensureHands();
         if (session !== _session) return;
 
         _setHint('Waiting for camera…');
@@ -584,7 +600,7 @@ function _stop(message) {
     document.querySelector('.v2-secret')?.remove();
     document.querySelector('.v2-asl-canvas-wrap')?.classList.remove('has-secret');
     _setMeta('procedural demo cycle', '—');
-    _setHint(message || 'in-browser MLP · A–Z + DEL/SPC');
+    _setHint(message || 'ASL Guide’s classifier · A–Z, 0–9 · in-browser');
     if (_btn) _setBtnState(_btn, BTN_STATE_IDLE);
 }
 

@@ -23,6 +23,7 @@ desktop.ini
 # Python dev scripts (model training/export — dev/ only, not part of the site)
 *.py
 !dev/build.py
+!dev/import_asl_model.py
 
 # Build output (dev/build.py → deployed by .github/workflows/pages.yml)
 _site/

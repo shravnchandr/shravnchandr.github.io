@@ -99,6 +99,8 @@
                 <div id="webcam-buffer-bar" class="v2-webcam-buffer" hidden>
                     <span class="v2-webcam-buffer-lbl">BUFFER</span>
                     <span id="webcam-buffer-text" class="v2-webcam-buffer-text is-empty" aria-live="polite">Hold a sign to spell · try A, B, C, L, V, or H-I</span>
+                    <button id="webcam-buffer-space" class="v2-webcam-buffer-clr" type="button" hidden>Space</button>
+                    <button id="webcam-buffer-del" class="v2-webcam-buffer-clr" type="button" aria-label="Delete last letter" hidden>Delete</button>
                     <button id="webcam-buffer-clear" class="v2-webcam-buffer-clr" type="button" hidden>Clear</button>
                 </div>
 
@@ -110,7 +112,7 @@
                         <span class="v2-webcam-label">Try live</span>
                         <svg class="icon v2-arrow" aria-hidden="true"><use href="#i-nycta-arrow"/></svg>
                     </button>
-                    <span class="v2-webcam-hint" id="webcam-hint" role="status">in-browser MLP · A–Z + DEL/SPC</span>
+                    <span class="v2-webcam-hint" id="webcam-hint" role="status">ASL Guide’s classifier · A–Z, 0–9 · in-browser</span>
                 </div>
 
                 <form id="asl-spell-form" class="v2-asl-spell" autocomplete="off">
@@ -122,7 +124,7 @@
             </div>
             <p class="v2-asl-caption">
                 Procedural animation of the 36 fingerspelling handshapes (A–Z, 0–9), not a camera feed.
-                “Try live” runs a small classifier on your own camera, entirely in the browser.
+                “Try live” runs ASL Guide’s own classifier on your camera, entirely in the browser.
             </p>
         </div>
 

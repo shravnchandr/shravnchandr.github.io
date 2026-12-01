@@ -50,7 +50,7 @@ assets/img/
 js/
   loader.js                 # Plain <script>: fetches html/*.html fragments in parallel, sets __sectionsReady
   main.js                   # ES module entry point — imports the other js/* modules and boots the app
-  asl_model.js              # Trained MLP weights + StandardScaler packed as Float32 base64 (window.ASL_MODEL_PACKED, row-major [out][in]); loaded lazily by webcam.js
+  asl_model.js              # ASL Guide's classifier (A–Z, 0–9) + StandardScaler packed as Float32 base64 by dev/import_asl_model.py (window.ASL_MODEL_PACKED, row-major [out][in]); loaded lazily by webcam.js
   utils.js                  # Shared DOM helpers: el(), makeOverlay(), makeTop3Row(), updateLetterDisplay()
   theme.js                  # Theme toggle; follows OS by default (localStorage 'theme-v2' = explicit choice)
   nav.js                    # Mobile hamburger + active-section highlight + logo Easter egg
@@ -59,7 +59,7 @@ js/
   demo.js                   # Scripted concept replay (HELLO WORLD → prototype grammar pass → output); pausable
   a11y.js                   # Accessibility Lab toggle + side panel (ARIA overlays)
   search.js                 # ⌘K semantic search overlay — keyword index, keyboard nav
-  webcam.js                 # Live webcam ASL classifier: MediaPipe Hands + MLP inference
+  webcam.js                 # Live webcam ASL classifier: MediaPipe Tasks HandLandmarker + ASL Guide's MLP (same as the app)
   layout.js                 # Moves the hero's ASL demo card below the project overview on single-column layouts
   pace.js                   # Reading pace (Express / Local / All stops) + #work case filter; ensureVisible() for every scroll target
 
@@ -103,7 +103,8 @@ css/
 dev/
   build.py                  # Writes the html/ partials into index.html and bundles the CSS → _site/ (run by the deploy workflow)
   social-card.html          # Source of assets/img/social-card.jpg
-  export_model.py           # PyTorch → JSON export (weights for js/asl_model.js; gitignored)
+  import_asl_model.py       # Packs ASL Guide's TF.js classifier into js/asl_model.js (re-run when the app's model changes)
+  export_model.py           # Old PyTorch → JSON export for the previous 28-class model (gitignored, unused)
   linkedin-banner.html      # LinkedIn banner source (gitignored)
 ```
 
@@ -281,16 +282,12 @@ Imports `SIGNS`, `CONNECTIONS` from `./asl.js`.
 - No innerHTML — all DOM updates via `createElement` / `textContent` / `appendChild`
 
 ### `js/webcam.js`
-- `initWebcam()` — wires `#webcam-toggle`, hides button if `getUserMedia` unavailable
-- On button click: loads `js/asl_model.js` and `@mediapipe/hands` CDN **in parallel** via `_loadScript`, then initialises MediaPipe Hands and starts `getUserMedia`
-- `_classify(worldLandmarks)` — runs the MLP forward pass:
-  1. Flatten 21 × `{x,y,z}` world landmarks → 63 floats
-  2. StandardScaler: `(val − mean[i]) / scale[i]` (from `ASL_MODEL_DATA.scaler`)
-  3. Forward: `_matMul` (transposed weights `[in][out]`) + ReLU × 2, then logits
-  4. Softmax → top-3 `{key, conf}` (keys: A–Z, DEL, SPC)
-- `_matMul(input, W, bias)` — correct transposed-weight multiply: `out[j] = Σ_i(input[i] × W[i][j]) + bias[j]`
-- `_onResults` uses `multiHandLandmarks[0]` for SVG drawing (`drawHandPose`) and `multiHandWorldLandmarks[0]` for MLP inference
-- **Critical**: `js/asl_model.js` weights are transposed (`[in_features][out_features]`) — `_matMul` must iterate outer index over `in` and inner index over `out`, NOT the reverse (the original pre-v2 script had this swapped)
+"Try live" runs **the same recognition as the ASL Guide app**, so the card's "84% on new signers · 36 classes" describes what the visitor is actually using:
+- **Model:** ASL Guide's fingerspelling classifier (trained in `~/Projects/asl-basics`, shipped in ASL-App `public/models/asl-classifier/`): MLP 63 → 256 → 128 → 36, labels A–Z and 0–9; 84.4% mean over 5 datasets on unseen signers, 91.0% leaving out look-alike handshapes, trained with mirroring (82.1% on simulated left hands). `dev/import_asl_model.py` packs it into `js/asl_model.js` (`window.ASL_MODEL_PACKED = {shapes, labels, b64}`: mean, scale, then each layer's weights row-major `[out][in]` — the TF.js `[in][out]` kernels transposed — and bias). Re-run it whenever the app's model changes. No TensorFlow.js: `_dense()` runs the three layers on Float32Arrays sized from `shapes`; it matches TF.js top-1 on 500/500 inputs (max probability difference 2e-7)
+- **Hand tracking:** `@mediapipe/tasks-vision` HandLandmarker, **pinned to the app's version (0.10.32), model file and thresholds** (VIDEO mode, 1 hand, 0.7 / 0.7 / 0.5; GPU delegate with CPU fallback), dynamic-imported from jsDelivr on first click alongside `js/asl_model.js`. Keep these in step with ASL-App `src/hooks/useHandDetection.ts`, because the accuracy was measured on its landmarks
+- `_sendFrame` calls `detectForVideo(video, now)` once per new video frame; `_onResults` draws `landmarks[0]` (`drawHandPose`) and classifies `worldLandmarks[0]` → StandardScaler → MLP → softmax → top-3
+- Letters that hold steady (`STABLE_FRAMES`, ≥ `ANNOUNCE_MIN_CONF`) are announced and appended to the buffer. The model has no gesture for space or delete, so the buffer bar has **Space / Delete / Clear** buttons (shown once there is text)
+- `initWebcam()` wires `#webcam-toggle` and hides it if `getUserMedia` is unavailable
 
 ### `js/scroll.js`
 - `initScrollReveal`: adds `.show` to `.animate-on-scroll` on intersection (threshold 0.12)
