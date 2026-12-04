@@ -167,7 +167,7 @@ const RAW_INDEX = [
             'failure','predictive','early','warning','30','seconds',
             'migration','tf','tf1','tf1x','tensorflow','pytorch',
             '48','faster','training','train','speed','throughput',
-            'azure','gpu','cloud','multi','distributed',
+            'azure','gpu','cloud','multi','distributed','ddp','distributeddataparallel','dataloader','loading',
             'drift','detection','kl','divergence','distribution','hypothesis','testing',
             'online','shift','sensor','sensors','precision','99.8','98',
             'retraining','retrain','debugging','decline',
