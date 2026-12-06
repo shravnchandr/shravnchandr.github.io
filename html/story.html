@@ -31,26 +31,6 @@
              continue (.v2-tl-stripe, column --i: M 0 · G 1 · D 2 · S 3).
              Current stop first; earlier roles expandable. -->
         <ol class="v2-timeline">
-            <!-- Next stop: availability. Track not yet run is dashed (.v2-tl-stripe--future), as on the research line. -->
-            <li class="v2-tl-item v2-tl-item--next" id="service-full" data-routes="M G D">
-                <div class="v2-tl-dates">From July 2027</div>
-                <div class="v2-tl-track" aria-hidden="true">
-                    <span class="v2-tl-stripe v2-tl-stripe--future" data-r="blue" style="--i:0"></span>
-                    <span class="v2-tl-stripe v2-tl-stripe--future" data-r="purple" style="--i:1"></span>
-                    <span class="v2-tl-stripe v2-tl-stripe--future" data-r="orange" style="--i:2"></span>
-                    <span class="v2-tl-stripe v2-tl-stripe--up v2-tl-stripe--future" data-r="blue" style="--i:0"></span>
-                    <span class="v2-tl-stripe v2-tl-stripe--up v2-tl-stripe--future" data-r="purple" style="--i:1"></span>
-                    <span class="v2-tl-stripe v2-tl-stripe--up v2-tl-stripe--future" data-r="orange" style="--i:2"></span>
-                    <span class="v2-tl-station" style="--from:0;--to:2"></span>
-                </div>
-                <div class="v2-tl-main">
-                    <div class="v2-tl-head">
-                        <span class="v2-tl-next">Next stop</span>
-                        <h3 class="v2-tl-title">Full-time service</h3>
-                    </div>
-                    <div class="v2-tl-org">ML Engineer or Data Scientist · after graduating · Canada &amp; US, or remote</div>
-                </div>
-            </li>
             <li class="v2-tl-item v2-tl-item--now" id="role-ubc" data-routes="M G D R">
                 <div class="v2-tl-dates">Aug 2026 – Jun 2027</div>
                 <div class="v2-tl-track" aria-hidden="true">
@@ -86,15 +66,15 @@
                     <div class="v2-tl-org">Bosch Global Software Technologies · Bengaluru</div>
                     <p class="v2-tl-outcome">Shortened component testing cycles by 4 months with a production anomaly-detection pipeline, an estimated €300K+ in annualized savings <a class="v2-inline-transfer" href="#case-maintenance"><span class="v2-bullet" data-r="blue" aria-hidden="true">M</span>Case study</a>.</p>
                     <ul class="v2-tl-bullets">
-                        <li><strong>Cut data lookups from 10–15 minutes to a 1–2 minute lookup</strong> with Valfred, a multi-agent GenAI assistant <a class="v2-inline-transfer" href="#case-valfred"><span class="v2-bullet" data-r="purple" aria-hidden="true">G</span>Case study</a>.</li>
-                        <li><strong>Cut per-partition processing time by over 50%</strong> on a 40+ TB Databricks/PySpark telemetry pipeline.</li>
+                        <li><strong>Let engineers answer their own data questions in 1–2 minutes</strong>, instead of requests to data engineers that took an hour to a few days, with Valfred, a multi-agent GenAI assistant <a class="v2-inline-transfer" href="#case-valfred"><span class="v2-bullet" data-r="purple" aria-hidden="true">G</span>Case study</a>.</li>
+                        <li><strong>Halved processing time and Databricks compute</strong> for a 40+ TB PySpark telemetry pipeline.</li>
                         <li><strong>Technical point of contact for 5+ initiatives</strong> across India, Germany and China; mentored 3 interns into full-time roles.</li>
                     </ul>
                     <details class="v2-tl-more">
                         <summary>More about this role</summary>
                         <ul class="v2-tl-bullets">
-                            <li><strong>Cut data lookups from 10–15 minutes of manual work to a 1–2 minute natural-language request.</strong> Orchestrated Valfred, a multi-agent GenAI assistant for natural-language querying of Bosch’s LEEPA/WebDVP testing platforms: vector-based schema retrieval and self-healing SQL agents, ~81% of test queries answered correctly within three attempts, deployed via MLflow and Unity Catalog on Databricks (beta, ~30 users).</li>
-                            <li><strong>Reduced per-partition telemetry processing time by over 50%.</strong> Architected a Databricks/PySpark batch pipeline ingesting 40+ TB of high-frequency sensor data, using query optimizations and broadcast joins.</li>
+                            <li><strong>Turned data requests that took an hour to a few days into 1–2 minute self-serve answers.</strong> Orchestrated Valfred, a multi-agent GenAI assistant for natural-language querying of Bosch’s LEEPA/WebDVP testing platforms: vector-based schema retrieval and self-healing SQL agents, ~81% of test queries answered correctly within three attempts, deployed via MLflow and Unity Catalog on Databricks. Beta-tested with ~30 engineers and ready for production rollout, waiting on a platform migration when I left.</li>
+                            <li><strong>Halved processing time and Databricks compute for a 40+ TB telemetry pipeline.</strong> Architected the Databricks/PySpark batch pipeline that preprocesses high-frequency sensor data for anomaly detection and other projects, using query optimizations and broadcast joins (one project: 2–3 hours down to under 1).</li>
                             <li><strong>Shortened component testing cycles by 4 months, saving an estimated €300K+ a year.</strong> Engineered autoencoder-based anomaly detection that flags deviations in real time, and took it to production.</li>
                             <li><strong>Technical point of contact for 5+ concurrent initiatives across India, Germany and China.</strong> Drove ML architecture and deployment decisions, mentored 3 interns into full-time roles, and wrote onboarding guides and infrastructure standards adopted team-wide.</li>
                         </ul>
@@ -120,7 +100,7 @@
                         <ul class="v2-tl-bullets">
                             <li><strong>Predicted system errors 30 seconds in advance at 0.92 recall.</strong> Built a failure-prediction pipeline using Elastic Net regression on vehicle diagnostic signals (AUTOSAR DEM), evaluated on recorded data.</li>
                             <li><strong>Flagged sensor anomalies across 100+ vehicle control units (ECUs) at 98% precision and 99.8% recall.</strong> Implemented online distribution-shift detection (KL divergence + hypothesis testing) on continuous high-frequency data, and later adapted it to trace a production model’s decline over time to data drift and trigger retraining.</li>
-                            <li><strong>Cut training time by 48% and unblocked distributed training.</strong> Led the TensorFlow 1.x → PyTorch migration across a multi-GPU Azure environment, with DistributedDataParallel and tuned data loading.</li>
+                            <li><strong>Roughly halved training time across projects and unblocked distributed training.</strong> Led the TensorFlow 1.x → PyTorch migration across a multi-GPU Azure environment, with DistributedDataParallel and tuned data loading (30–70% faster depending on the model).</li>
                             <li><strong>Sped up test validation for distributed engineering teams</strong> with Power BI dashboards giving real-time model insight across 100+ ECUs.</li>
                         </ul>
                     </details>

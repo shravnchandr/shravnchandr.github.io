@@ -17,32 +17,6 @@
 .v2-hero-inner > * { min-width: 0; }
 
 /* ── Left column ── */
-/* Availability as a small sign */
-.v2-status-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    padding: 14px 16px 8px;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    margin-bottom: 24px;
-}
-.v2-status-badge.v2-sign::before { top: 5px; }
-
-.v2-status-tag {
-    display: inline-block;
-    padding: 2px 7px;
-    border-radius: 2px;
-    background: var(--r-green);
-    color: #ffffff;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    line-height: 1.3;
-    flex: none;
-}
-
 @keyframes v2-pulse {
     0%, 100% { opacity: 1;   transform: scale(1); }
     50%       { opacity: 0.6; transform: scale(0.8); }
@@ -389,7 +363,6 @@
 @media (max-width: 600px) {
     .v2-hero { padding: 28px 0 48px; }
     .v2-hero-inner { padding: 0 16px; }
-    .v2-status-badge { margin-bottom: 18px; font-size: 11px; }
     .v2-hero-h1 { font-size: clamp(40px, 12vw, 52px); white-space: normal; }
     .v2-hero-role { font-size: 17px; margin-top: 10px; }
     .v2-hero-routes { font-size: 17px; gap: 8px 16px; margin-top: 12px; }

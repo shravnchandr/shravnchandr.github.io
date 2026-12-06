@@ -49,7 +49,7 @@
                 <div class="v2-right-label">Key results</div>
                 <div class="v2-metric-row"><span class="v2-mv">4 mo</span><span class="v2-ml">shorter testing cycles</span></div>
                 <div class="v2-metric-row"><span class="v2-mv">€300K+</span><span class="v2-ml">estimated annualized savings</span></div>
-                <div class="v2-metric-row"><span class="v2-mv">&gt;50%</span><span class="v2-ml">faster per-partition processing</span></div>
+                <div class="v2-metric-row"><span class="v2-mv">½</span><span class="v2-ml">the processing time and Databricks compute on the 40+ TB pipeline</span></div>
                 <div class="v2-code-block">
                     <div class="v2-cb-header">Public-safe overview</div>
                     <div class="v2-cb-line">sensor telemetry · 40+ TB</div>
@@ -71,14 +71,14 @@
                 </div>
                 <h3 id="case-valfred-h" class="v2-card-h3">Valfred: GenAI data assistant</h3>
                 <div class="v2-card-tagline">Natural-language queries over Bosch testing platforms</div>
-                <p class="v2-case-summary">I wrote the design doc, then orchestrated the multi-agent assistant and deployed it on Databricks; for about 30 beta users, a 10–15 minute data lookup became a 1–2 minute question.</p>
+                <p class="v2-case-summary">I wrote the design doc, then orchestrated the multi-agent assistant and deployed it on Databricks; engineers who used to wait an hour to a few days on a data request got an answer in 1–2 minutes.</p>
                 <dl class="v2-case-facts">
                     <div class="v2-fact v2-fact--deep"><dt>Problem</dt>
-                        <dd>Finding data in Bosch’s LEEPA/WebDVP testing platforms took engineers 10–15 minutes of manual lookup per question.</dd></div>
+                        <dd>To get data from Bosch’s LEEPA/WebDVP testing platforms, engineers had to message or meet a data engineer, explain the requirement, wait for the query, and often go round again when a column was missing. Depending on who was free, that took an hour to a few days.</dd></div>
                     <div class="v2-fact v2-fact--deep"><dt>What I owned</dt>
-                        <dd>Wrote the design doc, then orchestrated a multi-agent assistant on GPT-4o with optional vector schema retrieval and self-healing SQL agents, deployed via MLflow and Unity Catalog on Databricks. Used by the hardware team in my department to pull measurement details from tests. About 30 users, in beta when I left.</dd></div>
+                        <dd>Wrote the design doc, then orchestrated a multi-agent assistant on GPT-4o with optional vector schema retrieval and self-healing SQL agents, deployed via MLflow and Unity Catalog on Databricks. Used by the hardware team in my department to pull measurement details from tests. Beta-tested with about 30 engineers and ready for production rollout, waiting on a platform migration when I left.</dd></div>
                     <div class="v2-fact v2-fact--deep"><dt>Result</dt>
-                        <dd>A 10–15-minute manual lookup became a natural-language request answered in <strong>about 1–2 minutes</strong>, most of it data retrieval, not the agent. On ~500 internal test queries: <strong>65%</strong> answered correctly on the first pass, <strong>~81%</strong> within three attempts.</dd></div>
+                        <dd>A request that took an hour to a few days became a self-serve question answered in <strong>about 1–2 minutes</strong>, most of it data retrieval, not the agent. On ~500 internal test queries: <strong>65%</strong> answered correctly on the first pass, <strong>~81%</strong> within three attempts.</dd></div>
                     <div class="v2-fact"><dt>Key decision</dt>
                         <dd>Self-healing SQL: a query that fails is repaired from its own error message, with up to two retries before the error is reported.</dd></div>
                 </dl>
@@ -99,8 +99,7 @@
             </div>
             <div>
                 <div class="v2-right-label">Key results</div>
-                <div class="v2-metric-row"><span class="v2-mv">1–2 min</span><span class="v2-ml">per answer, vs. 10–15 min manual lookup</span></div>
-                <div class="v2-metric-row"><span class="v2-mv">65%</span><span class="v2-ml">correct on the first pass</span></div>
+                <div class="v2-metric-row"><span class="v2-mv">1–2 min</span><span class="v2-ml">self-serve answer, vs. an hour to a few days through data engineers</span></div>
                 <div class="v2-metric-row"><span class="v2-mv">~81%</span><span class="v2-ml">correct within 3 attempts · ~500 test queries</span></div>
                 <div class="v2-code-block">
                     <div class="v2-cb-header">Public-safe overview</div>

@@ -1,7 +1,7 @@
 # Shravan Chandra — Portfolio
 
 Machine Learning Engineer · Production ML, Applied GenAI, Accessible AI.
-Former Senior ML Engineer at Bosch; Master of Data Science at UBC (June 2027). Open to full-time roles from July 2027.
+Former Senior ML Engineer at Bosch; Master of Data Science at UBC (June 2027).
 
 **Live:** [shravnchandr.github.io](https://shravnchandr.github.io)
 
@@ -10,7 +10,7 @@ Former Senior ML Engineer at Bosch; Master of Data Science at UBC (June 2027). O
 ## What's on the site
 
 - **At a glance** — three projects, one measured result each, linking to the full case studies
-- **Experience** — the career drawn as a subway line map: next stop (full-time from July 2027, dashed track not yet run) → UBC now → Bosch (Senior ML, ML, Software) → Goldman Sachs
+- **Experience** — the career drawn as a subway line map: UBC now → Bosch (Senior ML, ML, Software) → Goldman Sachs
 - **Selected work** — case studies (problem → what I owned → result → key decision): predictive maintenance, Valfred (multi-agent GenAI data assistant), ASL Guide
 - **Research** — signer-independent sign recognition (from isolated signs toward continuous signing, tested on signers the model never saw, with its own line of stations from 2022 to now), an IEEE ICCAR 2022 paper, a retinopathy classifier
 - **Pipeline replay** — a scripted concept replay: recognition as in ASL Guide, then a prototype grammar pass into English
@@ -33,7 +33,7 @@ An NYC Subway signage system, after the 1970 NYCTA Graphics Standards Manual: bl
 | **A** yellow | Accessible AI & sign language |
 | **R** teal | Research & coursework |
 
-Sections are numbered stations (1 At a Glance … 8 Next Stop). Colour only ever means a route; dashed track means service not yet running. Full rules: [`CLAUDE.md`](CLAUDE.md).
+Sections are numbered stations (1 At a Glance … 8 Next Stop). Colour only ever means a route. Full rules: [`CLAUDE.md`](CLAUDE.md).
 
 ## How it's built
 
