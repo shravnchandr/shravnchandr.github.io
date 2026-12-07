@@ -20,7 +20,16 @@ export function ensureVisible(target) {
     for (let d = target.closest('details'); d; d = d.parentElement?.closest('details')) {
         if (!d.open) { d.open = true; changed = true; }
     }
-    if (changed) target.closest('.animate-on-scroll')?.classList.add('show');
+    // A card that hasn't scrolled into view yet is still offset by its reveal animation;
+    // finish the reveal instantly, so the scroll lands on the card's final position
+    // (otherwise it ends ~36px high, under the nav)
+    const reveal = target.closest('.animate-on-scroll');
+    if (reveal && !reveal.classList.contains('show')) {
+        reveal.style.transition = 'none';
+        reveal.classList.add('show');
+        void reveal.offsetWidth;
+        reveal.style.transition = '';
+    }
     return changed;
 }
 

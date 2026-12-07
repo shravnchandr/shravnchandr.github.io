@@ -289,7 +289,9 @@ export function initASL() {
             displayKey = curKey;
             if (t >= 1) {
                 curKey = nxtKey;
-                if (_seqActive) emitSign(curKey);   // includes the last letter, shown as the sequence ends
+                // The k-th letter arrives with _seqIdx = k + 1, so this includes the last one
+                // (shown as the sequence ends) but not the random letter after a 1-letter word
+                if (_seqActive && _seqIdx <= _seqQueue.length) emitSign(curKey);
                 if (_seqActive) {
                     if (_seqIdx < _seqQueue.length) {
                         nxtKey = _seqQueue[_seqIdx++];

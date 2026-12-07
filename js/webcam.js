@@ -365,12 +365,18 @@ function _setMeta(engine, latency) {
 }
 
 const CAPTION_LIVE = 'Live: your camera, classified in your browser. Nothing is uploaded.';
-let _captionDemo = null;
+let _captionDemo = null;   // the demo caption's own nodes (one <span> per sentence), kept to restore
 function _setCaption(live) {
     const { captionEl } = _cacheEls();
     if (!captionEl) return;
-    if (_captionDemo === null) _captionDemo = captionEl.textContent;
-    captionEl.textContent = live ? CAPTION_LIVE : _captionDemo;
+    if (_captionDemo === null) _captionDemo = [...captionEl.childNodes].map(n => n.cloneNode(true));
+    if (live) {
+        const line = document.createElement('span');
+        line.textContent = CAPTION_LIVE;
+        captionEl.replaceChildren(line);
+    } else {
+        captionEl.replaceChildren(..._captionDemo.map(n => n.cloneNode(true)));
+    }
 }
 
 function _setHint(text) {

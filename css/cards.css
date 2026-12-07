@@ -196,6 +196,9 @@
     gap: 48px;
 }
 .v2-case + .v2-case { margin-top: 24px; }
+/* Grid items default to min-width: auto, so a wide child (the pipeline replay, the
+   architecture diagram) would stretch the column past a 320px screen */
+.v2-case > * { min-width: 0; }
 .v2-case .v2-arch-trace { grid-column: 1 / -1; }
 
 .v2-case-facts {
@@ -366,14 +369,9 @@
 
 .v2-arch-connector-label { white-space: nowrap; }
 
-/* Single column (≤900px): the "At a glance" tiles above already show each
-   project's numbers, and the Result row states them with context, so the
-   case-study Key results block would only repeat them. Research cards keep theirs. */
-@media (max-width: 900px) {
-    .v2-case .v2-right-label,
-    .v2-case .v2-metric-row { display: none; }
-    .v2-case .v2-code-block { margin-top: 0; }
-}
+/* Single column keeps each case's Key results: the Result row that used to repeat
+   them now sits in the closed "full case" drawer, so without them a phone reader
+   would see a case study with no numbers */
 @media (max-width: 600px) {
     .v2-code-block { font-size: 11.5px; padding: 14px 14px; }
 }

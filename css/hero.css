@@ -206,10 +206,18 @@
     color: var(--sign-dim);
 }
 .v2-asl-live-link {
+    /* Only as wide as its text (the shared .v2-asl-url flex: 1 made the whole empty
+       header row a link), with a taller hit area that doesn't move the layout;
+       margin-right: auto keeps DEMO and Pause on the right */
+    flex: 0 1 auto;
+    margin-right: auto;
+    padding-block: 12px;
+    margin-block: -12px;
     text-decoration: underline;
     text-underline-offset: 3px;
 }
 .v2-asl-live-link:hover { color: var(--sign-text); }
+.v2-asl-live-link ~ .v2-asl-motion { margin-left: 0; }   /* the link's auto margin already pushes DEMO + Pause right */
 
 .v2-rec-badge {
     font-size: 11px;

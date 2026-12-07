@@ -260,6 +260,10 @@ body.light-theme .v2-stop:not(.v2-stop--last)::before { box-shadow: 0 0 0 1px rg
 }
 
 @media (max-width: 600px) {
+    /* Narrow: drop the "pipeline replay" label and let Step / Replay wrap, so they
+       never run off the card at 320px */
+    .v2-demo-card .v2-asl-url { display: none; }
+    .v2-demo-card .v2-asl-chrome { flex-wrap: wrap; row-gap: 8px; }
     .v2-demo-pipeline { padding: 16px; }
     .v2-demo-sign-letter { width: 64px; height: 64px; font-size: 38px; }
 }

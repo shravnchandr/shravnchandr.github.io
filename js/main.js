@@ -227,12 +227,8 @@ function scrollToHash() {
     try { target = document.querySelector(decodeURIComponent(location.hash)); } catch (_) { return; }
     if (!target) return;
     ensureVisible(target);   // /#demo opens the replay drawer; a filtered-out case shows again
-    if (target.matches('.animate-on-scroll') && !target.classList.contains('show')) {
-        target.style.transition = 'none';
-        target.classList.add('show');
-        void target.offsetWidth;
-        target.style.transition = '';
-    }
+    // A link to a role (/#role-bosch-ml) opens its "More about this role" drawer, as search does
+    if (target.matches('.v2-tl-item')) { const d = target.querySelector('details'); if (d) d.open = true; }
     target.scrollIntoView({ behavior: 'instant', block: 'start' });
 }
 

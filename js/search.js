@@ -125,7 +125,7 @@ const RAW_INDEX = [
             '90','15','phrases','gesture',
             'computer','vision','cv',
         ],
-        target: '#research',
+        target: '#research-iccar',
     },
     {
         type:  'story',
@@ -420,9 +420,12 @@ function _onKeyDown(e) {
     } else if (e.key === 'ArrowUp') {
         e.preventDefault();
         _setActive(Math.max(_active - 1, 0));
-    } else if (e.key === 'Enter' && _active >= 0) {
+    } else if (e.key === 'Enter') {
+        // Nothing highlighted yet: Enter opens the top match (not a fallback suggestion
+        // shown under "No station matches")
+        if (_active < 0 && _results.querySelector('.v2-search-empty')) return;
         e.preventDefault();
-        items[_active].click();
+        items[Math.max(_active, 0)].click();
     }
 }
 

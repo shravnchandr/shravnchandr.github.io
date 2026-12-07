@@ -275,3 +275,14 @@
     }
     .v2-search-trigger .icon { font-size: 16px; }
 }
+
+/* Phones: a three-line transfer pill leaves little room, so the result's name wraps
+   instead of ending in "…" (the sub-line keeps its single-line ellipsis) */
+@media (max-width: 600px) {
+    .v2-search-item-label { white-space: normal; overflow: visible; }
+}
+
+/* Touch screens: no keyboard, so no keyboard hints */
+@media (hover: none) and (pointer: coarse) {
+    .v2-search-footer { display: none; }
+}
