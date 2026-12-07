@@ -87,6 +87,9 @@ function initSpellInput() {
                 showToast(on ? 'Side B: sound on. A–G play their notes (spell MUSIC again to stop)'
                              : 'Side B: sound off. Stand clear of the closing doors', 4000);
             });
+            // MUSIC has done its job even if the hand can't spell it (camera on, a word
+            // already playing, reduced motion): don't leave it sitting in the box
+            input.value = '';
         }
         const ok = spellSequence(letters);
         if (ok) {
@@ -226,9 +229,7 @@ function scrollToHash() {
     let target = null;
     try { target = document.querySelector(decodeURIComponent(location.hash)); } catch (_) { return; }
     if (!target) return;
-    ensureVisible(target);   // /#demo opens the replay drawer; a filtered-out case shows again
-    // A link to a role (/#role-bosch-ml) opens its "More about this role" drawer, as search does
-    if (target.matches('.v2-tl-item')) { const d = target.querySelector('details'); if (d) d.open = true; }
+    ensureVisible(target);   // /#demo opens the replay drawer, /#role-… its role drawer; a filtered-out case shows again
     target.scrollIntoView({ behavior: 'instant', block: 'start' });
 }
 

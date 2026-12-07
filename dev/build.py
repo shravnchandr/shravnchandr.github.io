@@ -28,7 +28,7 @@ OUT = ROOT / '_site'
 
 # Not deployed: sources, docs, local-only material
 EXCLUDE = {'.git', '.github', '_site', 'dev', 'html', 'LinkedIn', 'README.md',
-           'CLAUDE.md', '.gitignore', 'resumes', '.DS_Store'}
+           'CLAUDE.md', '.gitignore', 'resumes', 'NYC Maps', '.DS_Store'}
 
 # Modules loaded eagerly by js/main.js (preloaded in <head> to flatten the waterfall)
 EAGER_MODULES = {'theme.js', 'nav.js', 'scroll.js', 'asl.js', 'demo.js',

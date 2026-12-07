@@ -241,16 +241,16 @@ const RAW_INDEX = [
     {
         type:  'more',
         id:    'stack',
-        label: 'Stack · 37 Tools & Languages',
+        label: 'Stack · 33 Tools & Languages',
         sub:   'PyTorch · LangGraph · PySpark · Databricks · Kubernetes · Cloud Run · Docker · Python',
         route: ['S', 'green'],
         tokens: [
             'stack','skills','tools','tech','technologies','languages',
-            'pytorch','tensorflow','keras','scikit','sklearn','transformers','opencv','mediapipe','tfjs','onnx','nltk',
+            'pytorch','tensorflow','scikit','sklearn','transformers','opencv','mediapipe','tfjs','onnx','nltk',
             'langgraph','langchain','rag','prompt','agents','chroma',
-            'pyspark','databricks','pandas','azure','powerbi','mlflow',
-            'docker','kubernetes','k8s','cloud','run','cloudrun','gcp','git','fastapi','postgresql','postgres','redis','flask','jupyter',
-            'python','javascript','js','typescript','ts','sql','html','css',
+            'pyspark','databricks','azure','mlflow','unity','catalog',
+            'docker','kubernetes','k8s','cloud','run','cloudrun','gcp','git','fastapi','postgresql','postgres','redis','flask',
+            'python','javascript','js','typescript','ts','sql',
         ],
         target: '#stack',
     },
@@ -639,9 +639,6 @@ async function _reveal(selector) {
     await sectionsReady;
     const target = document.querySelector(selector);
     if (!target) return;
-    ensureVisible(target);   // opens a drawer around the target (e.g. the replay), resets the case filter
-    // A role opens its own "More about this role" drawer: that's what the search matched
-    const details = target.matches('.v2-tl-item') && target.querySelector('details');
-    if (details) details.open = true;
+    ensureVisible(target);   // opens the drawers around (or of) the target, resets the case filter
     scrollToEl(target);
 }

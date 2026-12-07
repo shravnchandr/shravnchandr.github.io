@@ -11,7 +11,10 @@
 
 import { announce } from './utils.js';
 
-/** Returns true if anything changed (a drawer opened or the filter reset). */
+/**
+ * Returns true if anything changed (a drawer opened, the filter reset, or the card's
+ * reveal finished): the hashchange handler then scrolls again.
+ */
 export function ensureVisible(target) {
     if (!target) return false;
     let changed = false;
@@ -20,6 +23,9 @@ export function ensureVisible(target) {
     for (let d = target.closest('details'); d; d = d.parentElement?.closest('details')) {
         if (!d.open) { d.open = true; changed = true; }
     }
+    // A role (/#role-bosch-ml, a search result) opens its own "More about this role" drawer
+    const roleDrawer = target.matches('.v2-tl-item') && target.querySelector('details');
+    if (roleDrawer && !roleDrawer.open) { roleDrawer.open = true; changed = true; }
     // A card that hasn't scrolled into view yet is still offset by its reveal animation;
     // finish the reveal instantly, so the scroll lands on the card's final position
     // (otherwise it ends ~36px high, under the nav)
@@ -29,6 +35,7 @@ export function ensureVisible(target) {
         reveal.classList.add('show');
         void reveal.offsetWidth;
         reveal.style.transition = '';
+        changed = true;   // the card moved: a scroll that already happened must re-settle
     }
     return changed;
 }
