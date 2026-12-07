@@ -187,7 +187,7 @@ const RAW_INDEX = [
             'bosch','software','developer','2021','2023',
             'automation','automated','tools','gui','guis',
             '45','manual','data','analysis','analysts','engineers','25',
-            'pcb','pricing','accuracy','30','processing','time','90',
+            'pcb','pricing','accuracy','30','processing','time','90','60',
             'flask','apps','application','automotive',
             'test','visualization','visualize',
         ],
