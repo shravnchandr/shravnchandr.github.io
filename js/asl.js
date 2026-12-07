@@ -333,7 +333,10 @@ export function initASL() {
         if (reducedMotion) renderStatic();
         else startLoop();
     };
-    _drawFn   = pose => { hand.removeAttribute('visibility'); drawSVG(pose); };
+    // Live poses reuse one buffer that webcam.js rewrites in place every frame, so the
+    // same-reference skip in drawSVG would freeze the skeleton on the first hand shape:
+    // clear it so every live frame draws
+    _drawFn   = pose => { hand.removeAttribute('visibility'); _lastPose = null; drawSVG(pose); };
     _hideFn   = () => { hand.setAttribute('visibility', 'hidden'); _lastPose = null; };
     _canSpellFn = () => {
         if (paused || reducedMotion) return false;
