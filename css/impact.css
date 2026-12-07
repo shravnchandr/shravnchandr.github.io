@@ -57,6 +57,15 @@
     line-height: 1;
 }
 
+/* A before → after value: the "before" is a smaller, dimmer lead-in, so the result stays the headline */
+.v2-tile-from {
+    font-size: 0.5em;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--v2-text-dim);
+    vertical-align: 0.18em;
+}
+
 .v2-tile-label {
     margin-top: 8px;
     font-size: 15px;

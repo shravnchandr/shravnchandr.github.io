@@ -6,14 +6,6 @@
     line-height: 1.6;
 }
 
-.v2-demo-ctas {
-    display: flex;
-    gap: 12px;
-    margin-bottom: 32px;
-    flex-wrap: wrap;
-    align-items: center;
-}
-
 /* Card: yellow route line, then a full-bleed sign strip; no inner padding */
 .v2-demo-card { padding: 6px 0 0; overflow: hidden; }
 

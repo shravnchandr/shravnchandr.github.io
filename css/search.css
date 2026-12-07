@@ -137,18 +137,6 @@
     color: var(--v2-text-dim);
     font-size: 16px;
 }
-/* The service a result opens in, when the current pace hides it */
-.v2-search-item-pace {
-    flex: none;
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--v2-text-dim);
-    border: 1px solid var(--v2-border);
-    border-radius: var(--radius);
-    padding: 2px 6px;
-    white-space: nowrap;
-}
-
 .v2-search-item-body { flex: 1; min-width: 0; }
 
 .v2-search-item-label {

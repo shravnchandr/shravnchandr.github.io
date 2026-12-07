@@ -32,7 +32,7 @@ EXCLUDE = {'.git', '.github', '_site', 'dev', 'html', 'LinkedIn', 'README.md',
 
 # Modules loaded eagerly by js/main.js (preloaded in <head> to flatten the waterfall)
 EAGER_MODULES = {'theme.js', 'nav.js', 'scroll.js', 'asl.js', 'demo.js',
-                 'a11y.js', 'layout.js', 'pace.js', 'utils.js'}
+                 'a11y.js', 'layout.js', 'reveal.js', 'utils.js'}
 
 
 def fragments():

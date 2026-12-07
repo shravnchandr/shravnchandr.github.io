@@ -11,7 +11,7 @@ import { initASL, spellSequence } from './asl.js';
 import { initDemo }     from './demo.js';
 import { initA11yLab }  from './a11y.js';
 import { initHeroDemoPlacement } from './layout.js';
-import { initPace, ensureVisible } from './pace.js';
+import { initReveal, ensureVisible } from './reveal.js';
 import { markSectionsReady, isModalOpen } from './utils.js';
 
 let _searchMod = null;
@@ -186,7 +186,7 @@ function initCore() {
     );
 
     initTheme();
-    initPace();   // the service selector is in the hero, and scrollToHash relies on it
+    initReveal();   // in-page links and scrollToHash open the drawers around their target
     initNav();
     initScroll();
     initASL();
@@ -206,19 +206,12 @@ window.addEventListener('keydown', e => {
     if (SCROLL_KEYS.has(e.key)) _userScrolled = true;
 }, { passive: true });
 
-function expandIfTimeline(target) {
-    const details = target?.matches('.v2-tl-item') && target.querySelector('details');
-    // At Local/Express the drawer is hidden (css/pace.css): scroll to the role, leave it closed
-    if (details && details.getClientRects().length) details.open = true;
-}
-
 function scrollToHash() {
     if (_userScrolled || location.hash.length < 2) return;
     let target = null;
     try { target = document.querySelector(decodeURIComponent(location.hash)); } catch (_) { return; }
     if (!target) return;
-    ensureVisible(target, { notify: false });   // /#now or /#demo opens straight into All stops
-    expandIfTimeline(target);
+    ensureVisible(target);   // /#demo opens the replay drawer; a filtered-out case shows again
     if (target.matches('.animate-on-scroll') && !target.classList.contains('show')) {
         target.style.transition = 'none';
         target.classList.add('show');
@@ -233,9 +226,8 @@ window.addEventListener('hashchange', () => {
     let target = null;
     try { target = document.querySelector(decodeURIComponent(location.hash)); } catch (_) { return; }
     if (!target) return;
-    // A hash typed or pasted by hand never went through the click handler in pace.js
+    // A hash typed or pasted by hand never went through the click handler in reveal.js
     if (ensureVisible(target)) requestAnimationFrame(() => target.scrollIntoView({ behavior: 'instant', block: 'start' }));
-    expandIfTimeline(target);
 });
 
 function initSections() {

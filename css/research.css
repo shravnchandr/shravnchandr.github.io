@@ -18,8 +18,23 @@
 }
 
 .v2-research-contribs-sm {
-    margin-top: 20px;
+    margin-top: 14px;
+    padding-top: 6px;
+    border-top: 1px solid var(--v2-border);
 }
+
+/* Featured card: title, then the four metrics in two columns; contributions and the
+   project's line sit in a drawer underneath */
+#research-sign { grid-template-columns: 1fr; gap: 20px; }
+#research-sign .v2-research-contribs > .v2-right-label { display: none; }
+#research-sign .v2-research-contribs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 40px;
+}
+#research-sign .v2-research-contribs > :not(.v2-metric-row) { grid-column: 1 / -1; }
+.v2-research-more { margin-top: 0; }
+.v2-research-more .v2-research-line { margin-top: 20px; }
 
 .v2-research-bullet {
     display: flex;
@@ -129,6 +144,7 @@ body:not(.light-theme) .v2-research-line li::before { box-shadow: 0 0 0 2px var(
 
 @media (max-width: 900px) {
     .v2-research-featured { grid-template-columns: 1fr; gap: 28px; }
+    #research-sign .v2-research-contribs { grid-template-columns: 1fr; }
     /* The line runs down the left on narrow cards */
     .v2-research-line { grid-template-columns: 1fr; gap: 14px; }
     .v2-research-line::before { top: 24px; bottom: 0; left: 10px; right: auto; width: 6px; height: auto; }

@@ -1,0 +1,76 @@
+/**
+ * js/reveal.js — make a scroll target visible before anything scrolls to it.
+ *
+ * Deeper content lives in per-card <details> drawers (role details, the full case,
+ * Architecture Trace, the pipeline replay, research contributions), and the #work
+ * filter chips can hide a case study. A link to something inside either would land
+ * on nothing, so every path that scrolls to a target (in-page links, deep links in
+ * main.js, ⌘K search) calls ensureVisible() first: it resets the filter and opens
+ * the drawers around the target (or the target itself, if it is a drawer, e.g. #demo).
+ */
+
+import { announce } from './utils.js';
+
+/** Returns true if anything changed (a drawer opened or the filter reset). */
+export function ensureVisible(target) {
+    if (!target) return false;
+    let changed = false;
+    const card = target.closest('#work .v2-case');
+    if (card && card.hidden) { applyWorkFilter('all', { quiet: true }); changed = true; }
+    for (let d = target.closest('details'); d; d = d.parentElement?.closest('details')) {
+        if (!d.open) { d.open = true; changed = true; }
+    }
+    if (changed) target.closest('.animate-on-scroll')?.classList.add('show');
+    return changed;
+}
+
+/* ── Case-study filter chips (#work, single-select) ── */
+function applyWorkFilter(id, { quiet = false } = {}) {
+    const btns  = document.querySelectorAll('#work [data-work-filter]');
+    const cases = document.querySelectorAll('#work .v2-case');
+    btns.forEach(b => {
+        const on = b.dataset.workFilter === id;
+        b.setAttribute('aria-pressed', String(on));
+        b.classList.toggle('is-active', on);
+    });
+    let label = '';
+    cases.forEach(c => {
+        const show = id === 'all' || c.id === id;
+        c.hidden = !show;
+        if (show) {
+            c.classList.add('show');
+            if (id !== 'all') label = c.querySelector('.v2-card-h3')?.textContent.split(':')[0].trim();
+        }
+    });
+    if (!quiet) announce(id === 'all' ? 'Showing all 3 case studies' : `Showing ${label} case study`);
+}
+
+export function initReveal() {
+    // Delegated, so it covers partials that load after the hero (local mode)
+    document.addEventListener('click', e => {
+        const filter = e.target.closest('[data-work-filter]');
+        if (filter) {
+            applyWorkFilter(filter.dataset.workFilter);
+            return;
+        }
+        // In-page links: open the target's drawers first, then let the browser's own
+        // fragment navigation scroll to it (the layout is already updated)
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        const a = e.target.closest('a[href^="#"]');
+        if (!a || a.getAttribute('href').length < 2) return;
+        let target = null;
+        try { target = document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1))); } catch (_) {}
+        ensureVisible(target);
+    });
+
+    // Print the whole page: open every drawer, and close the ones that were closed afterwards
+    let opened = [];
+    window.addEventListener('beforeprint', () => {
+        opened = [...document.querySelectorAll('details:not([open])')];
+        opened.forEach(d => { d.open = true; });
+    });
+    window.addEventListener('afterprint', () => {
+        opened.forEach(d => { d.open = false; });
+        opened = [];
+    });
+}

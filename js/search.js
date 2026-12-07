@@ -8,7 +8,7 @@
  */
 
 import { el as _el, makeOverlay, clearEl, createModal, isModalOpen, scrollToEl, sectionsReady, icon } from './utils.js';
-import { ensureVisible, paceFor } from './pace.js';
+import { ensureVisible } from './reveal.js';
 
 /* ── Stop words (filtered before matching) ─────────────────────────── */
 const _STOP = new Set([
@@ -131,7 +131,7 @@ const RAW_INDEX = [
         type:  'story',
         id:    'bosch-sr',
         label: 'Senior ML Engineer · Bosch',
-        sub:   'Autoencoder · Anomaly Detection · Azure · Power BI · Mentoring',
+        sub:   'Anomaly detection · Multi-agent GenAI · Databricks · PySpark · Mentoring',
         route: ['M', 'blue'],
         tokens: [
             'experience','career','job','role','employment',
@@ -142,7 +142,6 @@ const RAW_INDEX = [
             'predictive','maintenance','pipeline','production',
             'cycles','testing','saving','savings',
             '300k','300','months',
-            'azure','power','powerbi','bi',
             'spoc','automation','initiatives','india','germany','china',
             'mentor','mentoring','mentored','interns','internship','onboarding',
             'machine','learning','engineer','infrastructure',
@@ -214,13 +213,12 @@ const RAW_INDEX = [
         type:  'story',
         id:    'education',
         label: 'PES University · BTech EEE',
-        sub:   'Electrical & Electronics · CGPA 8.5 · 2017–2021',
+        sub:   'Electrical & Electronics · 2017–2021',
         route: ['R', 'teal'],
         tokens: [
             'education','school',
             'pes','university','btech','degree',
             'electrical','electronics','eee',
-            'cgpa','gpa','8.5','grade',
             '2017','2021','graduation','undergraduate','college',
             'bengaluru','bangalore',
         ],
@@ -259,23 +257,21 @@ const RAW_INDEX = [
     {
         type:  'more',
         id:    'now',
-        label: 'Now & Open Source',
-        sub:   'Phrase recognition on-device · Chip Huyen · GitHub repos',
-        route: ['7', 'brown'],
+        label: 'Now · on the contact sign',
+        sub:   'Testing a 250-sign model on-device in ASL Guide · reading Chip Huyen',
+        route: ['6', 'grey'],
         tokens: [
             'now','currently','reading','book','chip','huyen','designing','systems',
-            'open','source','oss','github','repos','repositories',
-            'remote','relocate','relocation',
-            'phrase','device','unseen',
+            'phrase','device','unseen','signs','mode',
         ],
         target: '#now',
     },
     {
         type:  'more',
         id:    'demo',
-        label: 'Pipeline Replay · Live demo',
+        label: 'Pipeline Replay · ASL Guide case study',
         sub:   'HELLO WORLD signed, recognised and passed through a prototype grammar step',
-        route: ['5', 'yellow'],
+        route: ['A', 'yellow'],
         tokens: [
             'demo','live','replay','pipeline','concept','hello','world','grammar','try','webcam','camera',
         ],
@@ -286,9 +282,10 @@ const RAW_INDEX = [
         id:    'contact',
         label: 'Contact · Next Stop',
         sub:   'Email, LinkedIn and GitHub · ML Engineer or Data Scientist roles',
-        route: ['8', 'grey'],
+        route: ['6', 'grey'],
         tokens: [
             'contact','email','mail','reach','hire','hiring','linkedin','github','message','connect','next','stop',
+            'open','source','oss','repos','repositories','remote','relocate','relocation',
         ],
         target: '#contact',
     },
@@ -519,8 +516,7 @@ function _renderResults(hits, query) {
 let _optSeq = 0;
 function optCounter() { return _optSeq++; }
 
-/** One result row: its line bullet(s), label, sub-line and, if the current reading pace
-    hides the target, a tag saying which service it opens in. */
+/** One result row: its line bullet(s), label and sub-line. */
 function _option(item, idx) {
     const el = _el('div', 'v2-search-item');
     el.id = `search-opt-${idx}`;
@@ -556,13 +552,6 @@ function _option(item, idx) {
     const col = _el('span', 'v2-search-item-mark');   // fixed column, so labels line up
     col.appendChild(mark);
     el.append(col, body);
-
-    const need = item.target && paceFor(document.querySelector(item.target));
-    if (need) {
-        const tag = _el('span', 'v2-search-item-pace');
-        tag.textContent = `Opens in ${need.name}`;
-        el.appendChild(tag);
-    }
 
     el.addEventListener('click', () => {
         _close();
@@ -620,8 +609,9 @@ async function _reveal(selector) {
     await sectionsReady;
     const target = document.querySelector(selector);
     if (!target) return;
-    ensureVisible(target);   // never land on a section the current pace hides
+    ensureVisible(target);   // opens a drawer around the target (e.g. the replay), resets the case filter
+    // A role opens its own "More about this role" drawer: that's what the search matched
     const details = target.matches('.v2-tl-item') && target.querySelector('details');
-    if (details && details.getClientRects().length) details.open = true;   // hidden below All stops
+    if (details) details.open = true;
     scrollToEl(target);
 }

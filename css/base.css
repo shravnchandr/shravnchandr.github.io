@@ -180,7 +180,7 @@ body, .v2-nav, .v2-asl-card, .v2-tech-tags span {
 }
 
 /* Keep in-page targets clear of the sticky nav */
-.v2-section, .v2-impact, .v2-case, .v2-tl-item, #research-sign, #research-retinopathy, #education { scroll-margin-top: 88px; }
+.v2-section, .v2-impact, .v2-case, .v2-tl-item, #research-sign, #research-retinopathy, #education, #demo { scroll-margin-top: 88px; }
 
 .v2-section {
     padding: 96px 0;
@@ -325,3 +325,24 @@ body, .v2-nav, .v2-asl-card, .v2-tech-tags span {
     a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.85em; color: #555555; word-break: break-all; }
 }
 
+/* ── Toast: a short "service announcement" sign (showToast in js/utils.js) ── */
+.v2-toast {
+    position: fixed;
+    top: 84px;
+    left: 50%;
+    z-index: 1200;
+    max-width: calc(100vw - 32px);
+    padding: 18px 18px 10px;
+    font-size: 14px;
+    font-weight: 500;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translate(-50%, -8px);
+    transition: opacity 200ms ease, visibility 200ms ease, transform 200ms ease;
+}
+.v2-toast.is-visible { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce) {
+    .v2-toast, .v2-toast.is-visible { transform: translate(-50%, 0); }
+}
+@media print { .v2-toast { display: none !important; } }

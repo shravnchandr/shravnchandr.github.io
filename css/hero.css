@@ -131,7 +131,7 @@
 
 .v2-glance {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(3, 1fr);
 }
 
 .v2-glance-cell { padding: 18px 20px; }
@@ -354,9 +354,6 @@
     .v2-glance-board { order: 2; }
     /* The demo card moves below the project overview (js/layout.js) */
     .v2-hero .v2-hero-right { display: none; }
-    .v2-glance { grid-template-columns: repeat(2, 1fr); }
-    .v2-glance-cell:nth-child(3) { border-left: none; }
-    .v2-glance-cell:nth-child(n+3) { border-top: 1px solid rgba(255, 255, 255, 0.14); }
 }
 
 /* Phones: role, availability, résumé and contact on the first screen */
@@ -397,7 +394,7 @@
     .v2-signing-label { right: 8px; font-size: 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
 
-@media (max-width: 360px) {
+@media (max-width: 700px) {
     .v2-glance { grid-template-columns: 1fr; }
     .v2-glance-cell + .v2-glance-cell { border-left: none; border-top: 1px solid rgba(255, 255, 255, 0.14); }
 }

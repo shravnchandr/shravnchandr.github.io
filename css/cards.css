@@ -238,6 +238,11 @@
     padding-top: 14px;
     border-top: 1px solid var(--v2-border);
 }
+.v2-case-more > .v2-code-block { margin-top: 18px; }
+
+/* Pipeline replay drawer in the ASL Guide case (styled as an Architecture Trace) */
+.v2-case-replay .v2-demo-desc { margin: 12px 0 20px; font-size: 15px; }
+.v2-arch-trace + .v2-arch-trace { margin-top: 0; }
 
 @media (max-width: 900px) {
     .v2-case { grid-template-columns: 1fr; gap: 28px; }
@@ -377,4 +382,13 @@
 @media (max-width: 1024px) {
     .v2-tech-tags { gap: 5px; }
     .v2-tech-tags span { padding: 4px 7px; font-size: 12px; }
+}
+
+/* ── Case-study filter chips (#work, js/reveal.js) reuse the Experience line key ── */
+.v2-work-filter { margin: -12px 0 28px; }
+.v2-work-filter .v2-transfer .v2-bullet { --b: 16px; }
+.v2-case[hidden] { display: none; }
+@media print {
+    .v2-work-filter { display: none !important; }
+    .v2-case[hidden] { display: grid !important; }
 }

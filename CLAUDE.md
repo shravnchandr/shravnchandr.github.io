@@ -4,7 +4,7 @@ This file provides guidance to Claude Code when working with code in this reposi
 
 ## Project Overview
 
-Personal portfolio website for Shravan Chandra, Machine Learning Engineer (Production ML & Applied GenAI). Single-page application: hero with hiring snapshot, three-project overview, experience line map, three case studies, research, ASL demo.
+Personal portfolio website for Shravan Chandra, Machine Learning Engineer (Production ML & Applied GenAI). Single-page application: hero with hiring snapshot, three-project overview, experience line map, three case studies (the ASL Guide one holds the pipeline replay), research, stack, contact (with a "Now" line). One page for every reader: short by default, with per-card drawers (`<details>`) for depth.
 
 **Deployment target:** GitHub Pages (`shravnchandr.github.io`), auto-deploys on push to `master`.
 
@@ -61,7 +61,7 @@ js/
   search.js                 # ⌘K semantic search overlay — keyword index, keyboard nav
   webcam.js                 # Live webcam ASL classifier: MediaPipe Tasks HandLandmarker + ASL Guide's MLP (same as the app)
   layout.js                 # Moves the hero's ASL demo card below the project overview on single-column layouts
-  pace.js                   # Reading pace (Express / Local / All stops) + #work case filter; ensureVisible() for every scroll target
+  reveal.js                 # ensureVisible(): opens the drawers around a scroll target + resets the #work case filter; filter chips; opens every drawer for print
 
 .github/workflows/pages.yml # Build (dev/build.py) + deploy to GitHub Pages on push to master
 
@@ -70,17 +70,15 @@ html/                       # Section partials — the source; written into inde
   hero.html                 # Hero: headline, live ASL recognition CTA, ASL card (with #asl-motion-btn: Pause/Play for the hand)
   impact.html               # At a glance: 3 project tiles (result + one-line ownership) linking to the case studies, + #overview-demo-slot  (01 · AT A GLANCE)
   story.html                # Experience line map (UBC now → Bosch roles → Goldman) + earlier education  (02 · EXPERIENCE)
-  work.html                 # 3 case studies: maintenance, Valfred, ASL Guide (+ Architecture Trace)  (03 · SELECTED WORK)
-  research.html             # Research & Publications: sign-recognition research (#research-sign, with its own line of stations), IEEE ICCAR paper, Retinopathy  (04 · RESEARCH · PUBLICATIONS)
-  demo.html                 # Live Demo section: scripted concept replay (recognition as in ASL Guide → prototype grammar pass)  (05 · LIVE DEMO)
-  stack.html                # 5-column skills grid  (06 · STACK)
-  now.html                  # "What I'm on" + OSS contributions  (07 · NOW)
-  contact.html              # One large "Next Stop" sign: h2, 3 CTA buttons, accessibility line  (08 · NEXT STOP)
+  work.html                 # 3 case studies: maintenance, Valfred, ASL Guide (+ Architecture Trace and the pipeline replay drawer, #demo)  (03 · SELECTED WORK)
+  research.html             # Research & Publications: sign-recognition research (#research-sign, with its own line of stations in a drawer), IEEE ICCAR paper, Retinopathy  (04 · RESEARCH · PUBLICATIONS)
+  stack.html                # 5-column skills grid  (05 · STACK)
+  contact.html              # One large "Next Stop" sign: h2, CTA buttons, the "Now" line (#now), accessibility line  (06 · NEXT STOP)
 
 css/
   main.css                  # @import entry point (local); bundled into css/site.<hash>.css on deploy
   variables.css             # All design tokens: page palette (dark + light), sign colours, route colours (--r-*)
-  base.css                  # body/reset rules, focus ring, .v2-section, section-header signs, .v2-modal-overlay, .v2-panel-close, FOUC guard
+  base.css                  # body/reset rules, focus ring, .v2-section, section-header signs, .v2-modal-overlay, .v2-panel-close, FOUC guard, toast
   signage.css               # Route bullets (.v2-bullet[data-r]), .v2-sign, .v2-line-card, .v2-legend, .v2-card-badge, .v2-access
   skeleton.css              # Shimmer screens for nav/hero/impact/below-fold (visibility override trick)
   nav.css                   # .v2-nav sticky + mobile responsive
@@ -88,15 +86,13 @@ css/
   impact.css                # At-a-glance project tiles
   demo.css                  # Live demo section: webcam panel, pipeline panel, log
   story.css                 # Experience line map (stripes + stations), earlier education
-  cards.css                 # .v2-panel-chrome, buttons (.v2-btn-*), case-study facts + summary, key-result rows, Architecture Trace
+  cards.css                 # .v2-panel-chrome, buttons (.v2-btn-*), case-study facts + summary + drawers, key-result rows, Architecture Trace, #work filter chips
   research.css              # Research section: featured card, the research line (.v2-research-line), bullet list
   stack.css                 # 5-col route tiles, one per skill category
-  now.css                   # Now + OSS cards
   contact.css               # Contact section gradient bg + icon sizing
   a11y.css                  # Accessibility Lab toggle btn, side panel, ARIA highlight overlays
   search.css                # ⌘K overlay, modal, results list, nav trigger btn
   webcam.css                # Webcam video overlay, toggle button (.v2-webcam-*), status dot
-  pace.css                  # Reading-pace visibility (all in @media screen), service selector, floating switch, toast, transfer banner, .v2-fact wrappers
   animations.css            # Spring keyframes, [data-m3-press], [data-hover-lift],
                             #   .animate-in, .stagger-2–5 — LOADED LAST
 
@@ -151,35 +147,31 @@ Sections load in this order (matching `js/loader.js` FRAGMENTS array):
 | 4 | story.html | `#story` | Experience line map (02 · EXPERIENCE) |
 | 5 | work.html | `#work` | Case studies (03 · SELECTED WORK) |
 | 6 | research.html | `#research` | Research & Publications (04 · RESEARCH) |
-| 7 | demo.html | `#demo` | Concept pipeline replay (05 · LIVE DEMO) |
-| 8 | stack.html | `#stack` | Skills grid (06 · STACK) |
-| 9 | now.html | `#now` | Now + OSS (07 · NOW) |
-| 10 | contact.html | `#contact` | Contact (08 · NEXT STOP) |
+| 7 | stack.html | `#stack` | Skills grid (05 · STACK) |
+| 8 | contact.html | `#contact` | Contact + Now line (06 · NEXT STOP) |
 
 ### Hero CTAs
 `.v2-split` résumé control (View ↗ | ⬇ download, two rectangles with a seam; excluded from the `[data-m3-press]` scale) + Contact me. The ASL overview tile is a stretched-link card (`.v2-tile--stretch`: the title link's `::after` covers the card, `.v2-tile-live` sits above it), because it has a second action (Try it live).
 
 ### Hero hiring snapshot
 Under the name, `.v2-hero-routes` lists the specialties as route bullets (M Production ML · G Applied GenAI · A Accessible AI), matching the banner and social card. The name stays on one line from 390px (`clamp(48px, 6vw, 84px)`, `nowrap` above phones).
-`<dl class="v2-glance v2-sign">` under the hero, an information board: based in / looking for (target roles) / education (MDS, graduating June 2027) / strengths. Keep it in sync with `contact.html`, the UBC stop in `story.html` and the meta tags.
+`<dl class="v2-glance v2-sign">` under the hero, an information board: based in / looking for (target roles) / education (MDS, graduating June 2027): three cells, no more (the route bullets above already name the strengths). Keep it in sync with `contact.html`, the UBC stop in `story.html` and the meta tags.
 
 ### Selected work (`#work`)
 `<article class="v2-case">` per case study: `#case-maintenance`, `#case-valfred`, `#case-asl-guide`. Filter chips above them (`.v2-work-filter`, `data-work-filter`, single-select, cases hidden with `hidden`) reuse the `.v2-legend` style; each case ends with `.v2-tech-tags`. (Retinopathy lives in Research as `#research-retinopathy`; the sign-recognition research card is `#research-sign`.)
-Each opens with a one-sentence `<p class="v2-case-summary">` (what I owned + the result), then a `<dl class="v2-case-facts">` (Problem / What I owned / Result / Key decision / How it's measured). The `#overview` tiles link here.
+Each opens with a one-sentence `<p class="v2-case-summary">` (what I owned + the result), then **Key decision** (`<dl class="v2-case-facts">`), key results and tags. Everything else (Problem / What I owned or built / Result / Why… / Limitations / How it's measured, and the "Public-safe overview" diagram) sits in one `<details class="v2-case-more">` ("The full case: …"). The ASL Guide case also ends with two full-width drawers styled as `.v2-arch-trace`: System architecture, and the pipeline replay (`<details id="demo" class="v2-arch-trace v2-case-replay">`; it used to be section 5, and `#demo` still deep-links to it). The `#overview` tiles link here.
 
 ### Experience (`#story`)
 `<ol class="v2-timeline">` drawn as a line map, with `#role-ubc` (current stop, "Now"), `#role-bosch-sr`, `#role-bosch-ml`, `#role-bosch-swe`, `#role-goldman`. Lines: M Production ML (blue), G Applied GenAI (purple), D Data infrastructure (orange), S Software (green); track columns M 0 · G 1 · D 2 · S 3. The key also lists A Accessible AI & sign language (yellow: ASL Guide, sign-language research) and R Research & coursework (teal `#00a1de`, distinct from S green: retinopathy, PES and the student projects on LinkedIn) — neither has a track column. In Stack, Languages uses a grey **L** (the L train's colour) so it doesn't share Infrastructure's green S. **M is only for production ML**; academic and student work uses R. The same meanings apply to the LinkedIn thumbnails, where a card's badge and its coloured bar always match.
 **No availability, work-authorization, PGWP or sponsorship lines anywhere** (hero, hiring board, Now, Contact, meta, social card, search, GitHub profile, résumé) — mentor feedback, Dec 2026: it reads as eager and recruiters ask on forms. The UBC stop and the hiring board's Education cell give the graduation date (June 2027); that is the only timing on the site.
-Each stop has a `.v2-tl-station` spanning the columns it serves (`--from`/`--to`) and a `.v2-tl-stripe` (`--i`) for each line shared with the **next** stop — update both when roles change. The senior role shows an outcome + 3 short bullets, with the full versions in `<details class="v2-tl-more">`; earlier roles show only the outcome. Bullets lead with the result in `<strong>`. `#education` holds earlier education (PES).
+Each stop has a `.v2-tl-station` spanning the columns it serves (`--from`/`--to`) and a `.v2-tl-stripe` (`--i`) for each line shared with the **next** stop — update both when roles change. Every role shows its one-line outcome, with the full bullets in `<details class="v2-tl-more">` ("More about this role"). Bullets lead with the result in `<strong>`. `#education` holds earlier education (PES).
 
-### Reading pace ("Choose your service", `js/pace.js` + `css/pace.css`)
-Visitors choose how deep the page goes. `html[data-pace]`: `quick` = **Express** (30 s, diamond), `manager` = **Local** (3 min, default), no attribute = **All stops** (10 min). `?pace=quick|manager|full` and `sessionStorage['pace']` pick it; the inline `<head>` script applies it before first paint.
-- **No-JS rule:** never hard-code `data-pace` in HTML. Only JavaScript sets it, so ATS scrapers, AI summarisers and no-JS readers get everything. All visibility rules sit inside `@media screen`, so print is always the full page.
-- **Express hides:** the hero ASL card (also in `#overview-demo-slot`), the tagline, `#story` h2 + legend, `.v2-tl-bullets`, `.v2-tl-more`, `#education`, `#work`, `#research`, `#demo`, `#stack`, `#now`.
-- **Local hides:** `.v2-tl-more`, `.v2-tl-bullets` (each role shows only its one-line outcome), `#demo`, `#now`, and compacts cases and research: `.v2-fact--deep` (Problem / Why I built it / What I owned or built / Result / Limitations; the summary already says what I owned), `.v2-case-more`, `.v2-arch-trace`, `#work .v2-code-block`, `.v2-research-contribs-sm`, `.v2-research-line`, `#research .v2-card-desc`, and the tech tags on the secondary research cards. Each case keeps its summary, "Key decision", key results and tags. Measured at 1440px: Express ~530 words, Local ~1,300, All stops ~2,400. Each case fact is `<div class="v2-fact">` (`display: contents`, so the `dt | dd` grid holds); add `v2-fact--deep` for rows that are All stops only. `[data-pace-only="manager"]` (the transfer banner at the end of `#work`) shows at Local only.
-- **API:** `initPace()` (called first in `initCore`), `setPace(pace, {notify, control})` (persists, keeps the reader's place, toasts "Now running: … service"), `ensureVisible(target)` (resets the `#work` filter and upgrades the pace if the target is hidden). The delegated click handler runs it for every in-page link; `scrollToHash()`, the `hashchange` handler and search's `_reveal` call it before scrolling. When adding a hidden-at-some-pace element, add its selector to `FULL_ONLY` / `LOCAL_UP` in `pace.js` too.
-- **Controls:** `.v2-service` (hero, after the hiring board; `aria-pressed` drives the selected style; each button ends with `.v2-service-stops`, a strip map of sections 1–8 where skipped ones are hollow `.v2-stop--skip` rings — keep it in step with the visibility rules), `#pace-float` (bottom-left beside back-to-top, after 420px of scroll; hidden ≤600px), `[data-pace-expand]` buttons. Nav links to hidden sections get a `title` ("Opens in All stops (10 min)").
-- **Toast:** `showToast()` / `announce()` in `utils.js`, a black sign; screen readers hear it via `#copy-status`.
+### One page, per-card drawers (mentor feedback, Dec 2026)
+There are no global reading depths any more (the Express / Local / All stops selector, `js/pace.js`, was removed: Express hid the case studies, and the machinery cost more than it gave). The page is short by default and depth lives in `<details>` on each card: role details (`.v2-tl-more`), the full case (`.v2-case-more`), System architecture and the pipeline replay (`.v2-arch-trace`), and the research contributions + line (`.v2-research-more`). Old `?pace=` links still load the page; the parameter is ignored.
+- Drawer content is in the HTML, so crawlers, ATS scrapers and AI summarisers read all of it; Chrome's find-in-page opens a drawer on a match; `js/reveal.js` opens every drawer for printing (`beforeprint`) and closes them again after.
+- **`ensureVisible(target)`** (`js/reveal.js`): opens every `<details>` around the target (or the target itself, e.g. `#demo`) and resets the `#work` filter if it hides the target. The delegated click handler runs it for every in-page link; `scrollToHash()`, the `hashchange` handler and search's `_reveal` call it before scrolling. Anything new that can be linked to inside a drawer works without registration.
+- Measured at 1440px with every drawer closed: ~1,330 words visible (hero ~200, Work ~390, Research ~260).
+- **Toast:** `showToast()` / `announce()` in `utils.js` (styles in `css/base.css`), a black sign; used by the theme toggle; screen readers hear it via `#copy-status`.
 
 ### Deep links (`/#work`, `/#case-valfred`, …)
 Sections are injected after load, so the browser's own jump to `location.hash` usually misses. `scrollToHash()` in `js/main.js` jumps once sections are ready and again after fonts/load settle (skipped if the visitor has already scrolled), opens a collapsed experience entry, and reveals a scroll-reveal card first so it lands on its final position. Every target has `scroll-margin-top: 88px`.
@@ -247,7 +239,7 @@ Exports `initASL`, `SIGNS`, `CONNECTIONS`, `spellSequence`, `pauseASL`, `resumeA
 
 ### `js/nav.js`
 - `initMobileMenu`: hamburger toggle, close on link click or outside click. The compact menu only applies under `html.js-nav` (set by the inline script in `<head>`); without JavaScript the links wrap onto their own row and the hamburger stays hidden. Compact menu at ≤1280px (`MOBILE_MQ`, matching `css/nav.css`); nav stays `position: sticky` at every viewport width
-- Links: 2 Experience … 7 Now; `8 Contact` (`.v2-nav-contact`) shows only in the compact menu, since "Hire me" covers it on wide screens
+- Links: 2 Experience · 3 Work · 4 Research · 5 Stack; `6 Contact` (`.v2-nav-contact`) shows only in the compact menu, since the "Contact" button (`.v2-hire-btn`) covers it on wide screens
 - `initActiveNav`: IntersectionObserver highlights the active nav link
 - `initLogoEasterEgg`: clicking `.v2-logo` calls `spellSequence(['S','H','R','A','V','A','N'])` and smooth-scrolls to top; `preventDefault` suppresses the `href="/"` reload
 
@@ -260,7 +252,7 @@ Exports `initASL`, `SIGNS`, `CONNECTIONS`, `spellSequence`, `pauseASL`, `resumeA
 ### `js/search.js`
 - `initSearch()` — builds the search overlay via DOM, binds `⌘K`/`Ctrl+K`, wires `#search-trigger` in the nav
 - `INDEX`: 17 entries (projects/case studies, research, experience, education, Stack, Now, Demo, Contact, Résumé), each with `tokens[]`, `label`, `sub`, `route` (`[letter, colour]`) and either `target` (a selector) or `href` (the Résumé opens the PDF in a new tab; it shows a file icon, not a bullet). `LINES` lists entries that serve several lines; they render as a `.v2-transfer` pill, as on the page. The UBC entry jumps to `#role-ubc`, PES to `#education`
-- Each result whose target is hidden at the current reading pace carries an "Opens in All stops" tag (`paceFor()` from `pace.js`). The input row is a black sign (no route colour); no match shows a small service notice plus five fallback stops
+- Choosing a result inside a drawer opens it (`ensureVisible`). The input row is a black sign (no route colour); no match shows a small service notice plus five fallback stops
 - `_query(raw)` — tokenises query (strips stop words, normalises), scores against `INDEX`:
   - Exact match: `+5` (len ≥ 5), `+3` (len ≥ 3), `+1` (short)
   - Prefix match (query is prefix of token, len ≥ 3): `+2`
@@ -276,7 +268,7 @@ Imports `SIGNS`, `CONNECTIONS` from `./asl.js`.
 
 - Scripted sequence: `H E L L O · W O R L D`
 - Updates `#demo-asl-svg`, `#demo-buffer`, `#demo-grammar`, `#demo-output`, `#demo-log`
-- Fires when `#demo` section scrolls into view (IntersectionObserver, threshold 0.25)
+- Lives in the `#demo` drawer of the ASL Guide case; fires the first time `.v2-demo-card` is on screen (IntersectionObserver, threshold 0.25), which a closed drawer never is, so it plays when the reader opens it
 - `#demo-replay-btn` pauses/resumes while the replay plays (WCAG 2.2.2) and replays once it has finished; turning reduced motion on mid-replay jumps to the finished state
 - It's a **concept**: recognition matches ASL Guide, but the app's grammar agent runs English → ASL gloss, so the copy calls the grammar pass a prototype
 - No innerHTML — all DOM updates via `createElement` / `textContent` / `appendChild`
@@ -307,7 +299,7 @@ Based on the 1970 NYCTA Graphics Standards Manual (Vignelli/Noorda, Unimark). Ke
 - **Transfers:** a project where two lines meet shows both bullets in a `.v2-transfer` pill (white, black ring, like a line-map station) in its badge, with `role="img"` and an `aria-label` naming both lines. Used only on ASL Guide (A + G), in its overview tile and case study.
 - **Circles are reserved for route bullets**; everything else is a rectangle (`--radius: 4px`). Work in progress is labelled in words ("In progress"), not with a different bullet shape.
 - **No gradients, glows or tinted shadows.**
-- Sections and their routes: 1 At a Glance (red) · 2 Experience (blue) · 3 Selected Work (orange) · 4 Research (purple) · 5 Pipeline Replay (yellow) · 6 Stack (green) · 7 Now (brown) · 8 Next Stop (grey). Nav links carry the same bullets.
+- Sections and their routes: 1 At a Glance (red) · 2 Experience (blue) · 3 Selected Work (orange) · 4 Research (purple) · 5 Stack (green) · 6 Next Stop (grey). (Pipeline Replay and Now were folded into the ASL Guide case and the contact sign; `#demo` and `#now` still resolve.) Nav links carry the same bullets.
 - Bullet letters reach ≥4.5:1 on their fill. On the light theme, bullets and lines get a thin outline, because yellow and lime are under 3:1 on white.
 
 Section header markup:

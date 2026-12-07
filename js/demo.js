@@ -5,7 +5,7 @@
  * classifier → sign buffer (as in ASL Guide) → a prototype grammar pass →
  * spoken output.
  *
- * Fires when the demo section scrolls into view. Supports Pause/Resume/Replay,
+ * Fires when the replay (a drawer in the ASL Guide case study) is opened and on screen. Supports Pause/Resume/Replay,
  * single-step advance (#demo-step-btn), and jumping directly to stages 1–3.
  * Safe DOM updates only — no innerHTML anywhere.
  */
@@ -323,10 +323,12 @@ export function initDemo() {
         if (e.matches && (state === 'running' || state === 'paused')) finish();
     });
 
-    const section = svg.closest('section');
-    if (!section) return;
+    // The replay sits in a collapsed <details> in the ASL Guide case study: a closed
+    // drawer has no box, so the card first intersects when the reader opens it
+    const card = svg.closest('.v2-demo-card');
+    if (!card) return;
     const io = new IntersectionObserver(entries => {
         if (entries[0].isIntersecting) { io.disconnect(); run(); }
     }, { threshold: 0.25 });
-    io.observe(section);
+    io.observe(card);
 }

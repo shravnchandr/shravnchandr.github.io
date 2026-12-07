@@ -17,21 +17,6 @@
                     </div>
                     <h3 class="v2-card-h3">Signer-Independent Sign Recognition</h3>
                     <div class="v2-card-tagline">From 250 isolated signs toward continuous signing, tested on people and cameras the model has never seen</div>
-                    <div class="v2-research-contribs-sm">
-                        <div class="v2-right-label">Key contributions</div>
-                        <div class="v2-research-bullet">
-                            <span class="v2-research-num">01</span>
-                            <span><strong>Found why sign models fail on new people.</strong> The model scored 97% on people it trained on but 68% on new ones (7 folds grouped by signer), a 29-point gap that a bigger model and longer training didn’t close. The limit was the variety of signers in the training data, not the model, and that shaped everything after.</span>
-                        </div>
-                        <div class="v2-research-bullet">
-                            <span class="v2-research-num">02</span>
-                            <span><strong>Extended it toward phrases.</strong> A CTC model over 250 signs learns from phrases stitched together from single-sign clips in three public datasets. On single signs from 11 Deaf signers in a dataset it never saw (ASL Citizen), it is right 73.2% of the time; real continuous signing isn’t validated yet. It runs on the user’s device, exported to ONNX with outputs checked against PyTorch; a half-precision (fp16) export halves its size with no measurable loss, while an int8 one was rejected for a small but statistically significant drop.</span>
-                        </div>
-                        <div class="v2-research-bullet">
-                            <span class="v2-research-num">03</span>
-                            <span><strong>Checked the data before trusting the numbers.</strong> An audit found hand-tracking errors in 22% of clips and a dataset that counted the same hand twice. I rebuilt every dataset under one validated data contract and compared models against criteria set before the results, rejecting two candidates that failed them (one doubled each signer’s recordings, with no measurable gain).</span>
-                        </div>
-                    </div>
                 </div>
                 <div class="v2-research-contribs">
                     <div class="v2-right-label">Key metrics</div>
@@ -47,14 +32,32 @@
                         <a href="https://github.com/shravnchandr/Sign-Language-Translation/tree/main/docs/experiments" target="_blank" rel="noopener" class="v2-btn-secondary" data-m3-press>Experiment log <svg class="icon v2-arrow" aria-hidden="true"><use href="#i-nycta-arrow-ne"/></svg></a>
                     </div>
                 </div>
-                <ol class="v2-research-line" aria-label="The line so far">
-                    <li><span class="v2-rl-when">2022</span><span class="v2-rl-what">IEEE paper: real-time recognition of 15 phrases</span></li>
-                    <li><span class="v2-rl-when">2024</span><span class="v2-rl-what">Baselines on hand landmarks; surveyed public sign datasets</span></li>
-                    <li><span class="v2-rl-when">2025–2026</span><span class="v2-rl-what">Deeper models: CNNs, Vision Transformers, Conformer and more</span></li>
-                    <li><span class="v2-rl-when">Oct 2026</span><span class="v2-rl-what">Found why models fail on new people</span></li>
-                    <li><span class="v2-rl-when">Nov 2026</span><span class="v2-rl-what">Toward phrases: three datasets, audited data</span></li>
-                    <li class="v2-rl-next"><span class="v2-rl-when">Next</span><span class="v2-rl-what">On-device in the live ASL Guide app, in beta</span></li>
-                </ol>
+                <details class="v2-case-more v2-research-more">
+                    <summary>Key contributions and the line so far</summary>
+                    <div class="v2-research-contribs-sm">
+                        <div class="v2-right-label">Key contributions</div>
+                        <div class="v2-research-bullet">
+                            <span class="v2-research-num">01</span>
+                            <span><strong>Found why sign models fail on new people.</strong> The model scored 97% on people it trained on but 68% on new ones (7 folds grouped by signer), a 29-point gap that a bigger model and longer training didn’t close. The limit was the variety of signers in the training data, not the model, and that shaped everything after.</span>
+                        </div>
+                        <div class="v2-research-bullet">
+                            <span class="v2-research-num">02</span>
+                            <span><strong>Extended it toward phrases.</strong> A CTC model over 250 signs learns from phrases stitched together from single-sign clips in three public datasets. On single signs from 11 Deaf signers in a dataset it never saw (ASL Citizen), it is right 73.2% of the time; real continuous signing isn’t validated yet. It runs on the user’s device, exported to ONNX with outputs checked against PyTorch; a half-precision (fp16) export halves its size with no measurable loss, while an int8 one was rejected for a small but statistically significant drop.</span>
+                        </div>
+                        <div class="v2-research-bullet">
+                            <span class="v2-research-num">03</span>
+                            <span><strong>Checked the data before trusting the numbers.</strong> An audit found hand-tracking errors in 22% of clips and a dataset that counted the same hand twice. I rebuilt every dataset under one validated data contract and compared models against criteria set before the results, rejecting two candidates that failed them (one doubled each signer’s recordings, with no measurable gain).</span>
+                        </div>
+                    </div>
+                    <ol class="v2-research-line" aria-label="The line so far">
+                        <li><span class="v2-rl-when">2022</span><span class="v2-rl-what">IEEE paper: real-time recognition of 15 phrases</span></li>
+                        <li><span class="v2-rl-when">2024</span><span class="v2-rl-what">Baselines on hand landmarks; surveyed public sign datasets</span></li>
+                        <li><span class="v2-rl-when">2025–2026</span><span class="v2-rl-what">Deeper models: CNNs, Vision Transformers, Conformer and more</span></li>
+                        <li><span class="v2-rl-when">Oct 2026</span><span class="v2-rl-what">Found why models fail on new people</span></li>
+                        <li><span class="v2-rl-when">Nov 2026</span><span class="v2-rl-what">Toward phrases: three datasets, audited data</span></li>
+                        <li class="v2-rl-next"><span class="v2-rl-when">Next</span><span class="v2-rl-what">On-device in the live ASL Guide app, in beta</span></li>
+                    </ol>
+                </details>
             </div>
 
             <!-- IEEE ICCAR 2022 -->

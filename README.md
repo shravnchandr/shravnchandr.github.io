@@ -11,12 +11,12 @@ Former Senior ML Engineer at Bosch; Master of Data Science at UBC (June 2027).
 
 - **At a glance** — three projects, one measured result each, linking to the full case studies
 - **Experience** — the career drawn as a subway line map: UBC now → Bosch (Senior ML, ML, Software) → Goldman Sachs
-- **Selected work** — case studies (problem → what I owned → result → key decision): predictive maintenance, Valfred (multi-agent GenAI data assistant), ASL Guide
+- **Selected work** — three case studies (summary, key decision, results; the full case in a drawer): predictive maintenance, Valfred (multi-agent GenAI data assistant), ASL Guide, whose case also holds the architecture and a scripted pipeline replay (recognition as in ASL Guide, then a prototype grammar pass into English)
 - **Research** — signer-independent sign recognition (from isolated signs toward continuous signing, tested on signers the model never saw, with its own line of stations from 2022 to now), an IEEE ICCAR 2022 paper, a retinopathy classifier
-- **Pipeline replay** — a scripted concept replay: recognition as in ASL Guide, then a prototype grammar pass into English
+- **Stack** and **Next stop** (contact, with a one-line "Now")
 - **Try live** — the same fingerspelling recognition as ASL Guide (A–Z and 0–9; 84% on people it never saw) reads your webcam entirely in the browser: MediaPipe hand landmarks → 63 values → a small MLP, no TensorFlow.js; nothing is uploaded
-- **Choose your service** — three reading depths: Express (30 s, `?pace=quick`), Local (3 min, the default, `?pace=manager`) and All stops (everything, `?pace=full`). Each option shows a strip of sections 1–8, with skipped stops as hollow rings. Without JavaScript, or when printed, the whole page shows
-- ⌘K search across projects, roles, research, contact and the résumé (each result shows its lines, and says when it opens a deeper reading depth)
+- **Short by default** — each card shows its result and key decision; the detail is one click away in a drawer (role details, the full case, architecture, research contributions). Links and search open the right drawer, and printing opens them all
+- ⌘K search across projects, roles, research, contact and the résumé (each result shows its lines; choosing one inside a drawer opens it)
 - An Accessibility Lab that outlines the page's ARIA structure, pause controls for every animation (reduced motion honoured live), and two themes named after the MTA maps — the charcoal **Late Nights** map (dark) and the **daytime** map (light) — that follow the OS
 - A 404 "service notice" that reroutes guessable addresses (`/resume`, `/projects`, `/asl` …) to the right stop
 
@@ -33,7 +33,7 @@ An NYC Subway signage system, after the 1970 NYCTA Graphics Standards Manual: bl
 | **A** yellow | Accessible AI & sign language |
 | **R** teal | Research & coursework |
 
-Sections are numbered stations (1 At a Glance … 8 Next Stop). Colour only ever means a route. Full rules: [`CLAUDE.md`](CLAUDE.md).
+Sections are numbered stations (1 At a Glance … 6 Next Stop). Colour only ever means a route. Full rules: [`CLAUDE.md`](CLAUDE.md).
 
 ## How it's built
 
