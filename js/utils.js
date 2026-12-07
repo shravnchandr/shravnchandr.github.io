@@ -272,3 +272,17 @@ export function updateLetterDisplay(letterEl, key, prevKey) {
     }
     return prevKey;
 }
+
+/**
+ * A new, started AudioContext, or null without Web Audio. Call it synchronously inside
+ * a click or submit handler, before awaiting the music module's import: Safari (iOS
+ * especially) can let the gesture expire while the module loads, and a context created
+ * after that starts suspended. Pass the result to toggleMusic().
+ */
+export function audioContextNow() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    const c = new AC();
+    c.resume?.();
+    return c;
+}

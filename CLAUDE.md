@@ -51,7 +51,7 @@ js/
   loader.js                 # Plain <script>: fetches html/*.html fragments in parallel, sets __sectionsReady
   main.js                   # ES module entry point — imports the other js/* modules and boots the app
   asl_model.js              # ASL Guide's classifier (A–Z, 0–9) + StandardScaler packed as Float32 base64 by dev/import_asl_model.py (window.ASL_MODEL_PACKED, row-major [out][in]); loaded lazily by webcam.js
-  utils.js                  # Shared DOM helpers: el(), makeOverlay(), makeTop3Row(), updateLetterDisplay()
+  utils.js                  # Shared helpers: el(), makeOverlay(), makeTop3Row(), updateLetterDisplay(), showToast(), audioContextNow()
   theme.js                  # Theme toggle; follows OS by default (localStorage 'theme-v2' = explicit choice)
   nav.js                    # Mobile hamburger + active-section highlight + logo Easter egg
   scroll.js                 # Scroll-reveal, CountUp, back-to-top, smooth scroll
@@ -60,14 +60,15 @@ js/
   a11y.js                   # Accessibility Lab toggle + side panel (ARIA overlays)
   search.js                 # ⌘K semantic search overlay — keyword index, keyboard nav
   webcam.js                 # Live webcam ASL classifier: MediaPipe Tasks HandLandmarker + ASL Guide's MLP (same as the app)
+  music.js                  # "Side B" Easter egg: spell MUSIC → A–G play their notes (Web Audio; lazy-loaded)
   layout.js                 # Moves the hero's ASL demo card below the project overview on single-column layouts
   reveal.js                 # ensureVisible(): opens the drawers around a scroll target + resets the #work case filter; filter chips; opens every drawer for print
 
 .github/workflows/pages.yml # Build (dev/build.py) + deploy to GitHub Pages on push to master
 
 html/                       # Section partials — the source; written into index.html at deploy time
-  nav.html                  # <nav>: logo (memoji avatar + "Shravan Chandra"), links with section bullets, search, theme, a11y btn, hire-me
-  hero.html                 # Hero: headline, live ASL recognition CTA, ASL card (with #asl-motion-btn: Pause/Play for the hand)
+  nav.html                  # <nav>: logo (memoji avatar + "Shravan Chandra"), links with section bullets, search, theme, a11y btn, "Contact" button (.v2-hire-btn)
+  hero.html                 # Hero: headline, hiring board, ASL card (with #asl-motion-btn: Pause/Play for the hand, Try live, the "Spell a word" box) + a two-sentence caption
   impact.html               # At a glance: 3 project tiles (result + one-line ownership) linking to the case studies, + #overview-demo-slot  (01 · AT A GLANCE)
   story.html                # Experience line map (UBC now → Bosch roles → Goldman) + earlier education  (02 · EXPERIENCE)
   work.html                 # 3 case studies: maintenance, Valfred, ASL Guide (+ Architecture Trace and the pipeline replay drawer, #demo)  (03 · SELECTED WORK)
@@ -82,14 +83,14 @@ css/
   signage.css               # Route bullets (.v2-bullet[data-r]), .v2-sign, .v2-line-card, .v2-legend, .v2-card-badge, .v2-access
   skeleton.css              # Shimmer screens for nav/hero/impact/below-fold (visibility override trick)
   nav.css                   # .v2-nav sticky + mobile responsive
-  hero.css                  # Hero layout, ASL card, status badge, wavy underline SVG
+  hero.css                  # Hero layout, hiring board, ASL card + caption, wavy underline SVG
   impact.css                # At-a-glance project tiles
-  demo.css                  # Live demo section: webcam panel, pipeline panel, log
+  demo.css                  # Pipeline replay (in the ASL Guide case's #demo drawer): webcam panel, pipeline panel, log
   story.css                 # Experience line map (stripes + stations), earlier education
   cards.css                 # .v2-panel-chrome, buttons (.v2-btn-*), case-study facts + summary + drawers, key-result rows, Architecture Trace, #work filter chips
   research.css              # Research section: featured card, the research line (.v2-research-line), bullet list
   stack.css                 # 5-col route tiles, one per skill category
-  contact.css               # Contact section gradient bg + icon sizing
+  contact.css               # Contact sign, its buttons and the "Now" row
   a11y.css                  # Accessibility Lab toggle btn, side panel, ARIA highlight overlays
   search.css                # ⌘K overlay, modal, results list, nav trigger btn
   webcam.css                # Webcam video overlay, toggle button (.v2-webcam-*), status dot
@@ -156,6 +157,7 @@ Sections load in this order (matching `js/loader.js` FRAGMENTS array):
 ### Hero hiring snapshot
 Under the name, `.v2-hero-routes` lists the specialties as route bullets (M Production ML · G Applied GenAI · A Accessible AI), matching the banner and social card. The name stays on one line from 390px (`clamp(48px, 6vw, 84px)`, `nowrap` above phones).
 `<dl class="v2-glance v2-sign">` under the hero, an information board: based in / looking for (target roles) / education (MDS, graduating June 2027): three cells, no more (the route bullets above already name the strengths). Keep it in sync with `contact.html`, the UBC stop in `story.html` and the meta tags.
+The caption under the ASL card is two short sentences, one `<span>` per line (`display: block; text-wrap: balance`), so no word sits on a line of its own; keep each sentence to one line at ≥1100px.
 
 ### Selected work (`#work`)
 `<article class="v2-case">` per case study: `#case-maintenance`, `#case-valfred`, `#case-asl-guide`. Filter chips above them (`.v2-work-filter`, `data-work-filter`, single-select, cases hidden with `hidden`) reuse the `.v2-legend` style; each case ends with `.v2-tech-tags`. (Retinopathy lives in Research as `#research-retinopathy`; the sign-recognition research card is `#research-sign`.)
@@ -179,9 +181,10 @@ Sections are injected after load, so the browser's own jump to `location.hash` u
 ### Responsive demo placement
 On single-column layouts (≤1024px) `js/layout.js` moves `.v2-hero-right` (the ASL demo card) into `#overview-demo-slot`, after the three project tiles, and back when the layout widens; `hero.css` hides it inside the hero at that width so it never flashes there first.
 
-### Easter eggs (opt-in only — nothing triggers on its own, moves the layout or plays sound)
+### Easter eggs (opt-in only — nothing triggers on its own or moves the layout; sound only after the visitor spells MUSIC)
 - **Fingerspell H-I** in "Try live" (`js/webcam.js`, `SECRET`): two letters that hold steady (the same ones announced to screen readers) within 6s show a small "Next stop: a conversation" sign over the canvas, with the email. The hint "psst: try signing H-I" appears only once the camera runs.
-- **404 page** (`404.html`, root): a service notice with the line map back to each section. Self-contained (inline CSS, absolute links) because GitHub Pages serves it for any missing path. A small inline script shows the requested path and, when a segment looks like a known stop (`/resume`, `/cv`, `/projects`, `/asl`, `/contact`, `/github` …, table `STOPS`), an "Alternate service" link straight to it.
+- **404 page** (`404.html`, root): a service notice with the line map back to each section. Self-contained (inline CSS, absolute links) because GitHub Pages serves it for any missing path. A small inline script shows the requested path and, when a segment looks like a known stop (`/resume`, `/cv`, `/projects`, `/asl`, `/contact`, `/github` …, table `STOPS`), an "Alternate service" link straight to it. The main button is "Board the next train" (home).
+- **Side B** (`js/music.js`): on the subway A–G are routes, in music they're notes. Spelling **MUSIC** in the hero's "Spell a word" box, or picking the hidden **Side B** result in ⌘K ("music", "jam", "busker", "sound", "chime"…; not "side" or "notes", which other searches use), toggles sound (toast). On plays the blue line as a chord (A3–C4–E4, A minor, rising); off plays the R142/R160 **door-closing chime**, a descending major third C♯5 → A4 in a marimba-like tone (`CHIME` in `music.js`; tune by ear). While on, every A–G the hand shows plays its note (octave 4, soft electric-piano sine, low-passed, quiet), from typed words and from letters fingerspelled in Try live. Letters reach it as `asl:sign` window events (`asl.js` for spelled sequences, `webcam.js` for steady live letters). The module is imported only on that opt-in; the AudioContext is created synchronously in the click or submit handler (`audioContextNow()` in `utils.js`) and passed to `toggleMusic(pre)`, because Safari can expire the gesture while the module loads (a still-suspended context wakes on the next click or key). No audio files. The choice lasts for the tab (`sessionStorage['side-b']`): after a reload `main.js` calls `restoreMusic()`, and audio wakes on the next click or key press. On the 404 page, "Board the next train" plays the same chime (an inline copy of `CHIME`; keep the two in step) before navigating, only if Side B is on; `/music`, `/side-b`, `/busker` and `/jam` reroute to the hero. Hinted only in the console note.
 - **Console note** in `js/main.js` for engineers who open DevTools.
 
 ### Draft placeholders
@@ -221,6 +224,8 @@ Shared DOM/UI helpers imported by `a11y.js`, `search.js`, `asl.js`, `webcam.js`,
 - `renderTop3(container, rows)` — renders Top-3 rows, reusing existing nodes
 - `prefersReducedMotion()` / `scrollToEl(el)` — motion-aware helpers
 - `clearEl(element)` — removes all child nodes from a DOM element; replaces the repeated `while (el.firstChild) el.removeChild(el.firstChild)` idiom
+- `showToast(msg, ms)` / `announce(msg)` — the toast sign, and the screen-reader announcement it also makes
+- `audioContextNow()` — a started AudioContext, created synchronously in a click/submit handler before awaiting `import('./music.js')` (Safari can expire the gesture during the import)
 - `routeFor(key)` — subway route colour for a sign key (the site's own lines first — M blue, G purple, D orange, S green, A yellow, R teal — then MTA colours for other letters, e.g. C/E blue, N/Q/W yellow, L grey; no route → `none`). `updateLetterDisplay` sets it as `data-r`, so the prediction letter is a route bullet; `demo.js` does the same for its overlay letter
 
 ### `js/asl.js`
@@ -236,6 +241,7 @@ Exports `initASL`, `SIGNS`, `CONNECTIONS`, `spellSequence`, `pauseASL`, `resumeA
 - Reduced motion: SVG infrastructure + `drawHandPose` still built; a static pose is shown instead of the cycle. The preference is watched live (`matchMedia` change), and `#asl-motion-btn` in the card header pauses/plays the cycle (WCAG 2.2.2; hidden when reduced motion is on)
 - `spellSequence(letters, onDone?)`: module-level override — sets `_seqQueue`; on the next `tick()` frame the state machine hijacks to the sequence at 2× speed (hold 550ms / morph 280ms) then resumes random cycle. Silently ignored if a sequence is already playing.
 - `pauseASL()` / `resumeASL()` / `drawHandPose(pose)` / `hideHandPose()`: refs wired inside `initASL`; called by `webcam.js` to pause the random cycle and draw live MediaPipe landmarks instead.
+- Each letter a spelled sequence shows (including the last) is dispatched as a `window` `asl:sign` event (`{key, source: 'spell'}`); `webcam.js` does the same for steady live letters (`source: 'live'`). `js/music.js` listens. The random idle cycle sends nothing.
 
 ### `js/nav.js`
 - `initMobileMenu`: hamburger toggle, close on link click or outside click. The compact menu only applies under `html.js-nav` (set by the inline script in `<head>`); without JavaScript the links wrap onto their own row and the hamburger stays hidden. Compact menu at ≤1280px (`MOBILE_MQ`, matching `css/nav.css`); nav stays `position: sticky` at every viewport width
@@ -251,7 +257,7 @@ Exports `initASL`, `SIGNS`, `CONNECTIONS`, `spellSequence`, `pauseASL`, `resumeA
 
 ### `js/search.js`
 - `initSearch()` — builds the search overlay via DOM, binds `⌘K`/`Ctrl+K`, wires `#search-trigger` in the nav
-- `INDEX`: 17 entries (projects/case studies, research, experience, education, Stack, Now, Demo, Contact, Résumé), each with `tokens[]`, `label`, `sub`, `route` (`[letter, colour]`) and either `target` (a selector) or `href` (the Résumé opens the PDF in a new tab; it shows a file icon, not a bullet). `LINES` lists entries that serve several lines; they render as a `.v2-transfer` pill, as on the page. The UBC entry jumps to `#role-ubc`, PES to `#education`
+- `INDEX`: 18 entries (projects/case studies, research, experience, education, Stack, Now, Demo, Contact, Résumé, and the hidden Side B, which toggles `js/music.js` instead of scrolling), each with `tokens[]`, `label`, `sub`, `route` (`[letter, colour]`) and either `target` (a selector) or `href` (the Résumé opens the PDF in a new tab; it shows a file icon, not a bullet). `LINES` lists entries that serve several lines; they render as a `.v2-transfer` pill, as on the page. The UBC entry jumps to `#role-ubc`, PES to `#education`
 - Choosing a result inside a drawer opens it (`ensureVisible`). The input row is a black sign (no route colour); no match shows a small service notice plus five fallback stops
 - `_query(raw)` — tokenises query (strips stop words, normalises), scores against `INDEX`:
   - Exact match: `+5` (len ≥ 5), `+3` (len ≥ 3), `+1` (short)
@@ -400,7 +406,7 @@ When updating bio copy, keep all four in sync: hero text, `<meta name="descripti
 
 Push to `master` → `.github/workflows/pages.yml` runs `dev/build.py`, checks that no placeholder is left and that the page links the bundled stylesheet, and deploys `_site/` to GitHub Pages (repo Settings → Pages → Source: **GitHub Actions**). About a minute. `_site/` is gitignored — never commit it.
 
-**CSS & JS caching:** nothing to bump. `dev/build.py` concatenates and minifies `css/main.css`'s `@import`s (excluding `skeleton.css`, which is unneeded once sections are inlined) into `css/site.<hash>.css`, strips `js/loader.js`, content-hashes every `js/*.js` module (rewriting internal relative imports), and injects `<link rel="modulepreload">` for eager modules. `search.js` and `webcam.js` are lazy-loaded on first interaction. Source files carry no `?v=` strings (the `?v=` on the favicons and social card are separate, for crawler caches). Keep CSS free of nested `@import` and relative `url()`s that would break when bundled; the build fails on a nested `@import`.
+**CSS & JS caching:** nothing to bump. `dev/build.py` concatenates and minifies `css/main.css`'s `@import`s (excluding `skeleton.css`, which is unneeded once sections are inlined) into `css/site.<hash>.css`, strips `js/loader.js`, content-hashes every `js/*.js` module (rewriting internal relative imports), and injects `<link rel="modulepreload">` for eager modules. `search.js`, `webcam.js` and `music.js` are lazy-loaded on first interaction. The build finds dependencies with a regex, so an `import('./x.js')` written inside a **comment** still counts as an import (and can create a cycle that breaks the hashed file names): describe imports in comments without that exact syntax. Source files carry no `?v=` strings (the `?v=` on the favicons and social card are separate, for crawler caches). Keep CSS free of nested `@import` and relative `url()`s that would break when bundled; the build fails on a nested `@import`.
 
 ```bash
 git add -p          # stage selectively — never commit .env or credentials

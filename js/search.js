@@ -7,7 +7,7 @@
  * research, experience, education, stack, and now.
  */
 
-import { el as _el, makeOverlay, clearEl, createModal, isModalOpen, scrollToEl, sectionsReady, icon } from './utils.js';
+import { el as _el, makeOverlay, clearEl, createModal, isModalOpen, scrollToEl, sectionsReady, icon, showToast, audioContextNow } from './utils.js';
 import { ensureVisible } from './reveal.js';
 
 /* ── Stop words (filtered before matching) ─────────────────────────── */
@@ -300,6 +300,19 @@ const RAW_INDEX = [
         ],
         href:  'Shravan_Chandra_Resume.pdf',
     },
+    {
+        // Hidden: only these words find it, and it's never a fallback stop. Picking it
+        // toggles Side B (js/music.js), the same as spelling MUSIC in the hero
+        type:  'more',
+        id:    'side-b',
+        label: 'Side B',
+        sub:   'On the subway A–G are routes; in music they’re notes',
+        route: ['B', 'orange'],
+        tokens: [
+            'music','musical','jam','busker','buskers','sound','melody','chime','doors',
+        ],
+        action: 'side-b',
+    },
 ];
 
 // Entries that serve more than one line show them all, as on the page (a transfer pill)
@@ -545,7 +558,7 @@ function _option(item, idx) {
 
     const body = _el('div', 'v2-search-item-body');
     const lbl  = _el('div', 'v2-search-item-label');
-    lbl.textContent = item.label;
+    lbl.textContent = item.id === 'side-b' ? `Side B · turn sound ${_sideBOn() ? 'off' : 'on'}` : item.label;
     const sub  = _el('div', 'v2-search-item-sub');
     sub.textContent = item.sub;
     body.append(lbl, sub);
@@ -555,7 +568,8 @@ function _option(item, idx) {
 
     el.addEventListener('click', () => {
         _close();
-        if (item.href) window.open(item.href, '_blank', 'noopener');
+        if (item.action === 'side-b') _toggleSideB();
+        else if (item.href) window.open(item.href, '_blank', 'noopener');
         else _reveal(item.target);
     });
     el.addEventListener('mousedown', e => e.preventDefault());
@@ -605,6 +619,19 @@ function _close() {
 }
 
 /* ── Helpers ───────────────────────────────────────────────────────── */
+function _sideBOn() {
+    try { return sessionStorage.getItem('side-b') === '1'; } catch (_) { return false; }
+}
+
+/** Runs inside the click (a user gesture), so the browser lets audio start. */
+async function _toggleSideB() {
+    const pre = audioContextNow();   // before the await, while the click still counts as a gesture
+    const { toggleMusic } = await import('./music.js');
+    const on = toggleMusic(pre);
+    showToast(on ? 'Side B: sound on. A–G play their notes (search “music” again to stop)'
+                 : 'Side B: sound off. Stand clear of the closing doors', 4000);
+}
+
 async function _reveal(selector) {
     await sectionsReady;
     const target = document.querySelector(selector);

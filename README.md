@@ -18,7 +18,8 @@ Former Senior ML Engineer at Bosch; Master of Data Science at UBC (June 2027).
 - **Short by default** — each card shows its result and key decision; the detail is one click away in a drawer (role details, the full case, architecture, research contributions). Links and search open the right drawer, and printing opens them all
 - ⌘K search across projects, roles, research, contact and the résumé (each result shows its lines; choosing one inside a drawer opens it)
 - An Accessibility Lab that outlines the page's ARIA structure, pause controls for every animation (reduced motion honoured live), and two themes named after the MTA maps — the charcoal **Late Nights** map (dark) and the **daytime** map (light) — that follow the OS
-- A 404 "service notice" that reroutes guessable addresses (`/resume`, `/projects`, `/asl` …) to the right stop
+- A 404 "service notice" that reroutes guessable addresses (`/resume`, `/projects`, `/asl` …) to the right stop, with a "Board the next train" button home
+- A few opt-in Easter eggs. Nothing plays or moves on its own; one of them is musical (on the subway, A–G are routes; in music, they're notes). Open DevTools for a hint
 
 ## Design
 
@@ -42,6 +43,7 @@ Fully static — no framework, no package manager; the only build is a small sta
 - Sections live in `html/*.html`. On deploy, `dev/build.py` writes them into `index.html`, so the live page is complete HTML that any reader or crawler can read; locally, `js/loader.js` fetches them at runtime, so you edit and refresh with no build
 - `js/main.js` is the ES-module entry point; styles are `css/*`, imported by `css/main.css`
 - `js/asl_model.js` holds ASL Guide's classifier weights, packed by `dev/import_asl_model.py` and loaded only when "Try live" is clicked
+- Sound, where there is any, is synthesised with the Web Audio API: no audio files
 - Icons are an inline SVG sprite (Font Awesome Free paths) — no icon font or CDN
 - On deploy the CSS is bundled into one file named by a hash of its contents (`css/site.<hash>.css`), so a deploy never mixes new HTML with cached CSS and there are no version strings to bump
 

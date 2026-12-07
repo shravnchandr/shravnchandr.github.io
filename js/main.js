@@ -12,7 +12,7 @@ import { initDemo }     from './demo.js';
 import { initA11yLab }  from './a11y.js';
 import { initHeroDemoPlacement } from './layout.js';
 import { initReveal, ensureVisible } from './reveal.js';
-import { markSectionsReady, isModalOpen } from './utils.js';
+import { markSectionsReady, isModalOpen, showToast, audioContextNow } from './utils.js';
 
 let _searchMod = null;
 async function openSearch() {
@@ -78,6 +78,16 @@ function initSpellInput() {
         e.preventDefault();
         const letters = input.value.toUpperCase().replace(/[^A-Z0-9]/g, '').split('');
         if (!letters.length) return;
+        // Side B (js/music.js): MUSIC toggles sound, so A–G play their notes. Loaded only now,
+        // and the AudioContext starts inside this submit, a user gesture
+        if (letters.join('') === 'MUSIC') {
+            const pre = audioContextNow();   // now, inside the submit: Safari may not count it as a gesture after the import
+            import('./music.js').then(({ toggleMusic }) => {
+                const on = toggleMusic(pre);
+                showToast(on ? 'Side B: sound on. A–G play their notes (spell MUSIC again to stop)'
+                             : 'Side B: sound off. Stand clear of the closing doors', 4000);
+            });
+        }
         const ok = spellSequence(letters);
         if (ok) {
             input.value = '';
@@ -178,7 +188,8 @@ function initCore() {
         '%cHow this page works:\n' +
         '  · plain HTML partials, written into the page by a small Python build; no framework or bundler\n' +
         '  · the ASL classifier (“Try live”) is a small MLP running in your browser: MediaPipe landmarks → softmax\n' +
-        '  · the design is a subway signage system: route bullets, line map, one CSS token file\n\n' +
+        '  · the design is a subway signage system: route bullets, line map, one CSS token file\n' +
+        '  · on the subway A–G are routes; in music they’re notes. Spell MUSIC in the hero’s box for Side B\n\n' +
         'Source: github.com/shravnchandr/shravnchandr.github.io · Say hi: schandra.nyc@gmail.com',
         'background:#6d6e71;color:#fff;border-radius:50%;padding:2px 7px;font-weight:700',
         'color:inherit;font-weight:700;font-size:13px',
@@ -194,6 +205,10 @@ function initCore() {
     initLazySearch();
     initLazyWebcam();
     initSpellInput();
+    // Side B was switched on earlier in this tab (js/music.js): keep it on after a reload
+    try {
+        if (sessionStorage.getItem('side-b') === '1') import('./music.js').then(m => m.restoreMusic());
+    } catch (_) {}
 }
 
 // Deep links (/#work, links from the 404 page or LinkedIn): jump once sections

@@ -345,6 +345,8 @@
     color: var(--v2-text-muted);
     margin-top: 12px;
 }
+/* One sentence per line, so nothing is left on a line of its own */
+.v2-asl-caption > span { display: block; text-wrap: balance; }
 
 @media (max-width: 1024px) {
     .v2-hero { padding: 40px 0 56px; }

@@ -305,6 +305,7 @@ function _announce(key, conf) {
     if (announceEl) announceEl.textContent = `Detected ${key}`;
     _commitSign(key);
     _checkSecret(key);
+    window.dispatchEvent(new CustomEvent('asl:sign', { detail: { key, source: 'live' } }));   // js/music.js
 }
 
 // Letters that held steady (the same ones announced), newest last

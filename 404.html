@@ -85,7 +85,7 @@
                 <div class="reroute-k">Alternate service</div>
                 <a id="reroute-link" href="/"></a>
             </div>
-            <a class="home" href="/">Back to the main line <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10.2h14.4L11.6 5.4l2.5-2.5L23.2 12l-9.1 9.1-2.5-2.5 4.8-4.8H2z"/></svg></a>
+            <a class="home" href="/">Board the next train <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10.2h14.4L11.6 5.4l2.5-2.5L23.2 12l-9.1 9.1-2.5-2.5 4.8-4.8H2z"/></svg></a>
         </section>
 
         <h2>Or transfer to</h2>
@@ -122,6 +122,7 @@
             [/^(stack|skills|tools)$/, '/#stack', 'Stack', '5', 'green'],
             [/^now$/, '/#now', 'Now (on the contact sign)', '6', 'grey'],
             [/^(contact|hire|email|connect)$/, '/#contact', 'Contact', '6', 'grey'],
+            [/^(music|side-?b|busker|jam)$/, '/', 'Side B · spell MUSIC in the “Spell a word” box'],
             [/^github$/, 'https://github.com/shravnchandr', 'GitHub'],
             [/^linkedin$/, 'https://linkedin.com/in/shravnchandr', 'LinkedIn'],
         ];
@@ -144,6 +145,47 @@
             link.appendChild(document.createTextNode(label));
             document.getElementById('reroute').hidden = false;
         }
+
+        // "Board the next train": if Side B is on in this tab (js/music.js keeps it in
+        // sessionStorage), the doors chime before the train leaves. No sound otherwise.
+        // Same chime as js/music.js: C♯5 → A4, marimba-like (keep the two in step).
+        const CHIME = { hi: 554.37, lo: 440.0, gap: 0.42 };
+        const home = document.querySelector('.home');
+        let leaving = false;   // a second click during the chime mustn't layer another one
+        home.addEventListener('click', e => {
+            if (leaving) { e.preventDefault(); return; }
+            let on = false;
+            try { on = sessionStorage.getItem('side-b') === '1'; } catch (_) {}
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!on || !AC || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+            e.preventDefault();
+            leaving = true;
+            const ctx = new AC();
+            const lp = ctx.createBiquadFilter();
+            lp.type = 'lowpass';
+            lp.frequency.value = 2200;
+            const master = ctx.createGain();
+            master.gain.value = 0.22;
+            lp.connect(master).connect(ctx.destination);
+            [[CHIME.hi, 0, 0.9], [CHIME.lo, CHIME.gap, 1.2]].forEach(([freq, at, dur]) => {
+                const t0 = ctx.currentTime + at;
+                const env = ctx.createGain();
+                env.gain.setValueAtTime(0.0001, t0);
+                env.gain.exponentialRampToValueAtTime(0.45, t0 + 0.012);
+                env.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+                env.connect(lp);
+                [[1, 1], [4, 0.22], [9.9, 0.04]].forEach(([mult, gain]) => {
+                    const osc = ctx.createOscillator();
+                    const g = ctx.createGain();
+                    osc.frequency.value = freq * mult;
+                    g.gain.value = gain;
+                    osc.connect(g).connect(env);
+                    osc.start(t0);
+                    osc.stop(t0 + dur + 0.05);
+                });
+            });
+            setTimeout(() => { location.href = home.href; }, 1100);
+        });
     </script>
 </body>
 </html>

@@ -195,6 +195,11 @@ export function spellSequence(letters, onDone) {
 
 export { SIGNS, CONNECTIONS };
 
+/** Each letter a spelled sequence shows, as an `asl:sign` event (js/music.js plays A–G when sound is on). */
+function emitSign(key) {
+    window.dispatchEvent(new CustomEvent('asl:sign', { detail: { key, source: 'spell' } }));
+}
+
 export function initASL() {
     const svg        = document.getElementById('asl-svg');
     const letterEl   = document.getElementById('asl-pred-letter');
@@ -264,6 +269,7 @@ export function initASL() {
             _seqIdx    = 2;
             phase      = 'hold';
             phaseStart = now;
+            emitSign(curKey);
         }
 
         const holdMs  = _seqActive ? SEQ_HOLD_MS  : HOLD_MS;
@@ -283,6 +289,7 @@ export function initASL() {
             displayKey = curKey;
             if (t >= 1) {
                 curKey = nxtKey;
+                if (_seqActive) emitSign(curKey);   // includes the last letter, shown as the sequence ends
                 if (_seqActive) {
                     if (_seqIdx < _seqQueue.length) {
                         nxtKey = _seqQueue[_seqIdx++];
