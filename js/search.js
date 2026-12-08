@@ -70,7 +70,7 @@ const RAW_INDEX = [
             'valfred','genai','generative','llm','agent','agents','multiagent','multi',
             'gpt','gpt4o','openai','design','doc',
             'sql','text2sql','nlq','natural','language','query','querying',
-            'vector','schema','retrieval','rag','self','healing',
+            'vector','embedding','embeddings','schema','retrieval','rag','self','healing',
             'mlflow','unity','catalog','databricks','leepa','webdvp','81','65',
             'assistant',
         ],

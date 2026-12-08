@@ -74,7 +74,7 @@
                 <p class="v2-case-summary">I wrote the design doc, then orchestrated the multi-agent assistant and deployed it on Databricks; engineers who used to wait an hour to a few days on a data request got an answer in 1–2 minutes.</p>
                 <dl class="v2-case-facts">
                     <dt>Key decision</dt>
-                    <dd>Self-healing SQL: a query that fails is repaired from its own error message, with up to two retries before the error is reported.</dd>
+                    <dd>Embedding retrieval over the full schema: both gave similar accuracy, and retrieval keeps prompts small as more tables are added.</dd>
                 </dl>
                 <details class="v2-case-more">
                     <summary>The full case: problem, ownership, evaluation</summary>
@@ -82,11 +82,11 @@
                         <dt>Problem</dt>
                         <dd>To get data from Bosch’s LEEPA/WebDVP testing platforms, engineers had to message or meet a data engineer, explain the requirement, wait for the query, and often go round again when a column was missing. Depending on who was free, that took an hour to a few days.</dd>
                         <dt>What I owned</dt>
-                        <dd>Wrote the design doc, then orchestrated a multi-agent assistant on GPT-4o with optional vector schema retrieval and self-healing SQL agents, deployed via MLflow and Unity Catalog on Databricks. Used by the hardware team in my department to pull measurement details from tests. Beta-tested with about 30 engineers and ready for production rollout, waiting on a platform migration when I left.</dd>
+                        <dd>Wrote the design doc, then orchestrated a multi-agent assistant on GPT-4o with embedding-based schema retrieval and self-healing SQL agents, deployed via MLflow and Unity Catalog on Databricks. Used by the hardware team in my department to pull measurement details from tests. Beta-tested with about 30 engineers and ready for production rollout, waiting on a platform migration when I left.</dd>
                         <dt>Result</dt>
                         <dd>A request that took an hour to a few days became a self-serve question answered in <strong>about 1–2 minutes</strong>, most of it data retrieval, not the agent. On ~500 internal test queries: <strong>65%</strong> answered correctly on the first pass, <strong>~81%</strong> within three attempts.</dd>
-                        <dt>Schema in the prompt</dt>
-                        <dd>By default the whole schema goes into the prompt. A vector mode sends only the columns closest to the question, shrinking the schema text about 4× in local tests and keeping prompts manageable as schemas grow. The trade-off: it can leave out a table the query needs.</dd>
+                        <dt>Schema retrieval</dt>
+                        <dd>The model needs to know which tables and columns exist. I tested two ways to tell it: send the whole documented schema with every question, or embed the table and column descriptions and send only those closest to the question. Accuracy was similar, so I chose retrieval: it shrank the schema text about 4× in local tests, and the full schema would only grow as more tables were documented. The trade-off: it can leave out a table the query needs.</dd>
                         <dt>Self-healing</dt>
                         <dd>When generated SQL fails to execute, a repair step sends the failing query and its error back to the model and runs the rewrite; after two retries (three attempts) it stops and reports the error to the user.</dd>
                         <dt>How it’s measured</dt>
@@ -95,14 +95,14 @@
                     <div class="v2-code-block">
                         <div class="v2-cb-header">Public-safe overview</div>
                         <div class="v2-cb-line">engineer’s question</div>
-                        <div class="v2-cb-line v2-cb-sub">↓ schema: full, or nearest columns</div>
+                        <div class="v2-cb-line v2-cb-sub">↓ schema: nearest tables &amp; columns (embeddings)</div>
                         <div class="v2-cb-line">SQL agent → query testing data</div>
                         <div class="v2-cb-line v2-cb-sub">↺ SQL error: repair &amp; retry (max 2)</div>
                         <div class="v2-cb-line">answer · MLflow + Unity Catalog</div>
                     </div>
                 </details>
                 <div class="v2-tech-tags">
-                    <span>GPT-4o</span><span>Multi-agent SQL</span><span>Vector retrieval</span><span>Databricks</span><span>MLflow</span><span>Unity Catalog</span>
+                    <span>GPT-4o</span><span>Multi-agent SQL</span><span>Embedding retrieval</span><span>Databricks</span><span>MLflow</span><span>Unity Catalog</span>
                 </div>
             </div>
             <div>
