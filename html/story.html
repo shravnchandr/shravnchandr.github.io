@@ -93,7 +93,7 @@
                     <details class="v2-tl-more">
                         <summary>More about this role</summary>
                         <ul class="v2-tl-bullets">
-                            <li><strong>Predicted system errors 30 seconds in advance at 0.92 recall.</strong> Built a failure-prediction pipeline using Elastic Net regression on vehicle diagnostic signals (AUTOSAR DEM), evaluated on recorded data.</li>
+                            <li><strong>Predicted system errors 30 seconds in advance at 0.92 recall.</strong> Built a failure-prediction pipeline using Elastic Net regression, benchmarked against XGBoost, on vehicle diagnostic signals (AUTOSAR DEM), evaluated on recorded data.</li>
                             <li><strong>Flagged sensor anomalies across 100+ vehicle control units (ECUs) at 98% precision and 99.8% recall.</strong> Implemented online distribution-shift detection (KL divergence + hypothesis testing) on continuous high-frequency data, and later adapted it to trace a production model’s decline over time to data drift and trigger retraining.</li>
                             <li><strong>Roughly halved training time across projects and unblocked distributed training.</strong> Led the TensorFlow 1.x → PyTorch migration across a multi-GPU Azure environment, with DistributedDataParallel and tuned data loading (30–70% faster depending on the model).</li>
                             <li><strong>Sped up test validation for distributed engineering teams</strong> with Power BI dashboards giving real-time model insight across 100+ ECUs.</li>
