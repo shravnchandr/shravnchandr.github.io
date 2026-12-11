@@ -241,13 +241,13 @@ const RAW_INDEX = [
     {
         type:  'more',
         id:    'stack',
-        label: 'Stack · 34 Tools & Languages',
+        label: 'Stack · 37 Tools & Languages',
         sub:   'PyTorch · LangGraph · PySpark · Databricks · Kubernetes · Cloud Run · Docker · Python',
         route: ['S', 'green'],
         tokens: [
             'stack','skills','tools','tech','technologies','languages',
             'pytorch','tensorflow','scikit','sklearn','xgboost','boosting','transformers','opencv','mediapipe','tfjs','onnx','nltk',
-            'langgraph','langchain','rag','prompt','agents','chroma',
+            'gemini','gpt','gpt4o','openai','langgraph','langchain','rag','prompt','agents','evaluation','eval','chroma',
             'pyspark','databricks','azure','mlflow','unity','catalog',
             'docker','kubernetes','k8s','cloud','run','cloudrun','gcp','git','fastapi','postgresql','postgres','redis','flask',
             'python','javascript','js','typescript','ts','sql',
