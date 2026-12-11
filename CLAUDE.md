@@ -40,7 +40,7 @@ index.html                  # Shell: head, icon sprite, skeleton screens, persis
 robots.txt · sitemap.xml    # Crawl rules + URL index
 favicon.ico · favicon.svg · apple-touch-icon.png   # Icons (crawlers request /favicon.ico directly)
 Shravan_Chandra_Resume.pdf  # Downloadable résumé — public URL, keep at root (built from resumes/resume.tex; keeps the phone number on purpose)
-resumes/                    # Résumé sources + per-role copies (resume.tex, resume-<company>-<role>.tex/.pdf); submitted applications move to applied/<company-role>/ with their cover letter; .latexmkrc sends build files to .build/ — gitignored, local only
+resumes/                    # Résumé sources, one per role type: resume.tex (master: ML Engineer / Applied Scientist), resume-genai-engineer.tex, resume-data-scientist.tex; resume-full.tex holds the longer bullets; ats/ has a keyword-match check against Greenhouse postings; submitted applications move to applied/<company-role>/ with their cover letter; .latexmkrc sends build files to .build/ — gitignored, local only
 
 assets/img/
   memoji-128.jpg            # Logo avatar (nav, 404, social card, LinkedIn thumbnails)
