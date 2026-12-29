@@ -65,7 +65,7 @@ const RAW = [
       tokens: 'ieee iccar 2022 paper publication published doi article conference' },
     { type: M, code: 'PDF', label: 'Résumé (PDF)', sub: 'One page · opens in a new tab', go: { href: 'Shravan_Chandra_Resume.pdf' },
       tokens: 'resume cv pdf download curriculum vitae' },
-    { type: M, code: '▶', label: 'Play Side A', sub: playSub(), go: { play: 'A' },
+    { type: M, code: '▶︎', label: 'Play Side A', sub: playSub(), go: { play: 'A' },
       tokens: 'play music sound listen audio song songs side player record vinyl' },
 ];
 // Each entry is also found by its code (a1, ubc, pdf …)

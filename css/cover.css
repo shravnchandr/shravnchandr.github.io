@@ -80,4 +80,4 @@ html.js .disc { cursor: pointer; }            /* a click drops (or lifts) the ne
 @media (min-width: 901px) and (max-width: 1250px) { .hype { right: calc(18% - 10px); } }   /* the sleeve is 82% of the wrap: hang just past its edge */
 /* Below 900 the record is hidden and the sleeve stops at 520px: keep the wrap to the sleeve, so the sticker stays on it */
 @media (max-width: 900px) { .sleeve-wrap { max-width: 520px; } .hype { right: 2%; } }
-@media (max-width: 340px) { .hype { top: 25%; width: 206px; padding: 6px 9px 4px; } .hype-k { font-size: 9px; padding-bottom: 4px; } .hype a { padding: 2px 0; } .hype b { font-size: 18px; } .hype span { font-size: 12px; } }
+@media (max-width: 340px) { .hype { top: 25%; width: 206px; padding: 6px 9px 4px; } .hype-k { font-size: 10px; letter-spacing: .1em; padding-bottom: 4px; } .hype a { padding: 2px 0; } .hype b { font-size: 18px; } .hype span { font-size: 12px; } }

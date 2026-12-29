@@ -79,6 +79,8 @@ html:has(> body.single) { scroll-padding-top: 0; }
     .spread::after { display: none; }
     .page.r { border-top: 2px solid var(--ink); }
     .page { padding: 28px 22px; }
+    /* Long single words ("MAINTENANCE", "INDEPENDENT") fit a 320px phone: the title scales below ~360px */
+    .page h1, .page h2 { font-size: clamp(28px, 9.4vw, 34px); }
     .results { grid-template-columns: 1fr; }
     dialog.gate { width: 100vw; max-width: 100vw; max-height: 100dvh; height: 100dvh; margin: 0; }
     .gate-in { max-height: 100dvh; height: 100dvh; border: 0; }

@@ -104,4 +104,5 @@ body.has-player .back { padding-bottom: 96px; }   /* room for the player, in the
     .credits p { font-size: 18px; }
     .liner div { grid-template-columns: 1fr; gap: 0; }
     .back .cta { flex-wrap: wrap; }
+    .back .cta.solid .to { white-space: normal; }   /* the email breaks after its @ rather than being cut off */
 }

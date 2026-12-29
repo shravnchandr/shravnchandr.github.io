@@ -12,6 +12,7 @@ body.locked { overflow: hidden; }
 a { color: var(--ink); }
 a:hover { color: var(--link); }
 button { font: inherit; cursor: pointer; color: inherit; }
+[hidden] { display: none !important; }   /* a class's display must never un-hide it */
 :focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
 img, svg { max-width: 100%; }
 
