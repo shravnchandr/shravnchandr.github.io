@@ -231,7 +231,7 @@
         <div class="results" id="b3-c1">
           <div><p class="v">+38%</p><p class="c">loved discoveries vs. a simple mix · 140,891 listeners</p></div>
           <div><p class="v">2.5×</p><p class="c">as many by smaller artists</p></div>
-          <div><p class="v">3×</p><p class="c">as likely to return to a skipped song as an unheard one</p></div>
+          <div><p class="v">3×</p><p class="c">as likely to be finished later as a similar unheard song</p></div>
         </div>
             <section class="sec" id="b3-c2"><h3>The question</h3><p>40 seconds into a song by someone new, you skip it. Should your music app ever show you that artist again? I tested that on Yambda: ten months of anonymised listening from Yandex Music.</p></section>
             <section class="sec" id="b3-c3"><h3>What I measured</h3><p>Not whether people play what they’re shown, but whether they keep it. A <b>loved discovery</b>: someone chooses a song by an artist they had never finished one by, then comes back by choice on two more days within a month. <b>Smaller artists</b>, outside the group that takes 80% of plays, made up 29% of them.</p></section>
@@ -239,7 +239,7 @@
       </div>
       <div class="page r">
             <div class="pull" id="b3-c5"><p class="k mono">PRODUCER’S NOTE · THE KEY DECISION</p><p class="q">Judge it on the artists people keep coming back to, and count smaller artists separately. The standard model found 9.7% of loved discoveries, but only 0.6% of those by smaller artists.</p></div>
-            <section class="sec" id="b3-c6"><h3>The model</h3><p>An XGBoost ranking model picks 20 artists per listener from what similar listeners play, artist size and growth, sound, and how the listener skipped: how long ago, how far, how often, and who chose the song. Smaller artists get a fixed boost, a stated choice of values: about 3% fewer overall, 43% more by them.</p></section>
+            <section class="sec" id="b3-c6"><h3>The model</h3><p>An XGBoost ranking model picks 20 artists per listener from what similar listeners play, artist size and growth, sound, and how the listener skipped: how long ago, how far, how often, and who chose the song. Smaller artists get a fixed boost, a stated choice of values: in early tests, about 3% fewer overall and 43% more by them.</p></section>
             <section class="sec" id="b3-c7"><h3>How it’s measured</h3><p>540,054 listeners were set aside before any model was built; the final test was planned in advance and ran once, on a later period. In a list of 20 it found 15.4% of loved discoveries (10.6% for smaller artists) against 11.2% (4.2%) for a simple mix of two baselines. Without the boost: 42% and 58% more. How people skipped, not only when, added 6%.</p></section>
             <section class="sec" id="b3-c8"><h3>What it doesn’t show</h3><p>It looks back at past listening: only a live test could show the lists cause discoveries. One service, not compared with Yandex’s own recommender. The lists are more alike than the mix’s, the smallest artists are still hard to reach, and sound alone didn’t help brand-new ones. Every experiment, failures included, is in the repo.</p></section>
             <section class="sec" id="b3-c9"><h3>Signal chain · public-safe overview</h3>

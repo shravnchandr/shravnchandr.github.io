@@ -89,7 +89,9 @@ body.has-player .back { padding-bottom: 96px; }   /* room for the player, in the
 .colophon { padding-bottom: 28px; margin: 0 auto; font-size: 12px; opacity: .7; }
 
 @media (max-width: 900px) {
-    .dg-grid, .pe-grid, .credits, .back-grid { grid-template-columns: 1fr; }
+    /* minmax(0, …): a column may shrink below its longest unbreakable line, so the page never gets wider than a phone */
+    .dg-grid, .pe-grid, .credits, .back-grid { grid-template-columns: minmax(0, 1fr); }
+    .credits .tool { white-space: normal; }   /* "Python A1 A2 … B5" is ~360px: let a credit wrap on a phone */
     .dg-grid, .pe-grid { gap: 28px; }
     .dg-head { position: static; }
     .disco > li, .disco > li.compact { grid-template-columns: 64px minmax(0, 1fr); gap: 16px; }
