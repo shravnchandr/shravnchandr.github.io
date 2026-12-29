@@ -1,351 +1,68 @@
-/* ── Reset ───────────────────────────────────────────────────── */
-*, *::before, *::after { box-sizing: border-box; }
-* { margin: 0; padding: 0; }
-html { scroll-behavior: smooth; }
-ul { list-style: none; }
-a { text-decoration: none; color: inherit; }
-
-/* Skip link — visible on focus; always visible in a11y-lab mode (see a11y.css) */
-.skip-link {
-    position: absolute;
-    top: -100%;
-    left: 16px;
-    background: var(--sign-bg);
-    color: var(--sign-text);
-    padding: 10px 16px;
-    border-radius: var(--radius);
-    font-size: 14px;
-    font-weight: 700;
-    z-index: 9999;
-    transition: top 200ms ease;
-}
-.skip-link:focus { top: 16px; outline: none; }
-
-/* UI icons (inline SVG sprite in index.html): sized and coloured like text, as the icon font was */
-.icon {
-    display: inline-block;
-    width: 1em;
-    height: 1em;
-    fill: currentColor;
-    vertical-align: -0.125em;
-    flex: none;
-}
-
-/* Screen-reader-only text */
-.v2-sr-only {
-    position: absolute;
-    width: 1px; height: 1px;
-    padding: 0; margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-}
-
-/* Draft placeholder — facts still to be supplied. grep "v2-todo" before publishing. */
-.v2-todo {
-    display: inline;
-    padding: 1px 6px;
-    border: 1px dashed var(--v2-inference);
-    border-radius: var(--radius);
-    color: var(--v2-inference);
-    font-family: var(--font-mono);
-    font-size: 0.85em;
-}
-
-/* Focus ring — yellow on dark, blue on light (both ≥3:1 against the page) */
-:focus-visible {
-    outline: 3px solid var(--v2-focus);
-    outline-offset: 2px;
-}
-input:focus-visible,
-textarea:focus-visible { outline: none; }
-/* Programmatic focus targets (skip link → <main>) don't need a ring */
-[tabindex="-1"]:focus { outline: none; }
-
-/* Resume FAB */
-.resume-fab {
-    position: fixed;
-    bottom: 32px;
-    right: 32px;
-    width: 52px;
-    height: 52px;
-    border-radius: var(--radius);
-    background: var(--v2-text);
-    color: var(--v2-bg);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 20px;
-    z-index: 100;
-    cursor: pointer;
-    transition: transform 200ms ease;
-}
-.resume-fab:hover { transform: translateY(-3px); }
-
-/* Back to Top */
-.back-to-top {
-    position: fixed;
-    bottom: 32px;
-    left: 32px;
-    width: 44px;
-    height: 44px;
-    border-radius: var(--radius);
-    background: var(--v2-surface-hi);
-    color: var(--v2-text-dim);
-    border: 1px solid var(--v2-border);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1rem;
-    cursor: pointer;
-    z-index: 100;
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(20px);
-    transition: opacity 300ms ease,
-                visibility 300ms ease,
-                transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-.back-to-top.visible {
-    opacity: 1;
-    visibility: visible;
-    transform: translateY(0);
-}
-.back-to-top:hover {
-    background: var(--v2-surface-hi2);
-    color: var(--v2-text);
-    transform: translateY(-4px);
-}
-/* Phones: the hero's résumé button is enough — drop the floating duplicate,
-   and keep back-to-top clear of the footer text */
-@media (max-width: 768px) {
-    .back-to-top { bottom: 16px; right: 16px; left: auto; width: 44px; height: 44px; }
-    .resume-fab  { display: none; }
-    body > footer { padding-bottom: 76px; }   /* more specific than the footer rule below */
-    .back-to-top.over-footer { opacity: 0; visibility: hidden; }   /* js/scroll.js */
-}
-
-/* Footer — "End of the line" colophon */
-footer {
-    padding: 28px 0;
-    border-top: 1px solid var(--v2-border);
-    color: var(--v2-text-muted);
-    font-size: 0.85rem;
-}
-.v2-footer-colophon {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px 20px;
-}
-.v2-footer-stop {
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    font-size: 12px;
-    color: var(--v2-text-dim);
-}
-.v2-footer-meta { color: var(--v2-text-muted); }
-/* Edition: "Late Nights map" in the dark theme, "Daytime map" in the light one */
-.v2-footer-edition { color: var(--v2-text-dim); font-weight: 500; }
-.v2-ed-night { display: inline-flex; align-items: center; gap: 6px; }
-.v2-ed-day,
-body.light-theme .v2-ed-night { display: none; }
-body.light-theme .v2-ed-day { display: inline; }
-.v2-footer-copy { color: var(--v2-text-dim); }
-
-/* Used only in <footer> */
-.container {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0 24px;
-}
-
+/* ── Base: type, buttons, utilities, motion ─────────────────────────── */
+* { box-sizing: border-box; }
+html { background: var(--paper); scroll-behavior: smooth; scroll-padding-top: calc(var(--head-h) + 12px); -webkit-text-size-adjust: 100%; }
 body {
-    background: var(--v2-bg);
-    color: var(--v2-text);
-    font-family: var(--font-sign);
-    line-height: 1.55;
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--f-text);
     -webkit-font-smoothing: antialiased;
 }
+body.locked { overflow: hidden; }
+a { color: var(--ink); }
+a:hover { color: var(--link); }
+button { font: inherit; cursor: pointer; color: inherit; }
+:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+img, svg { max-width: 100%; }
 
-/* Hide content while HTML fragments are being injected (prevents FOUC) */
-body.loading { visibility: hidden; }
+.disp { font-family: var(--f-disp); font-weight: 400; text-transform: uppercase; }
+.mono { font-family: var(--f-mono); }
+.wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--gutter); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.kick { margin: 0 0 14px; font-size: 13px; letter-spacing: .1em; }
+.h2 { margin: 0; font-size: clamp(34px, 4vw, 44px); }
+.row { display: flex; flex-wrap: wrap; gap: 10px; }
+.band { border-top: 2px solid var(--ink); background: var(--paper2); }
+.sec-rule { border-top: 2px solid var(--ink); }
 
-/* Transitioning only color (not background shorthand) avoids a flash on theme change */
-body, .v2-nav, .v2-asl-card, .v2-tech-tags span {
-    transition: color 220ms ease;
+/* Pill = primary action; ghost = secondary. Both ≥ 44px tall (touch target). */
+.pill {
+    font-family: var(--f-mono); font-size: 13px; font-weight: 600; text-decoration: none;
+    background: var(--ink); color: var(--paper); padding: 12px 18px; border: 0;
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
 }
-
-/* Keep in-page targets clear of the sticky nav */
-.v2-section, .v2-impact, .v2-case, .v2-tl-item, #research-sign, #research-iccar, #research-retinopathy, #education, #demo { scroll-margin-top: 88px; }
-
-.v2-section {
-    padding: 96px 0;
-    background: var(--v2-bg);
+.pill:hover, .pill:focus-visible { color: var(--paper); background: var(--link); }
+[data-theme="vinyl"] .pill:hover, [data-theme="vinyl"] .pill:focus-visible { color: #141416; }
+.ghost {
+    font-family: var(--f-mono); font-size: 13px; font-weight: 600; text-decoration: none;
+    border: 2px solid var(--ink); padding: 8px 14px; background: transparent; min-height: 44px;
+    display: inline-flex; align-items: center; gap: 8px;
 }
+.ghost[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.ghost:disabled { opacity: .35; cursor: default; }
+kbd { font-family: var(--f-mono); font-size: 11px; border: 1px solid currentColor; padding: 0 4px; opacity: .8; }
 
-.v2-section.v2-surface {
-    background: var(--v2-band);
+.skip-link {
+    position: absolute; left: 12px; top: -60px; z-index: 50;
+    background: var(--ink); color: var(--paper); padding: 12px 16px; font-family: var(--f-mono); font-size: 14px;
 }
+.skip-link:focus { top: 12px; color: var(--paper); }
 
-.v2-inner {
-    max-width: 1320px;
-    margin: 0 auto;
-    padding: 0 56px;
-}
+/* Controls that only do something with JS are hidden without it */
+html:not(.js) .js-only { display: none !important; }
 
-/* Section header = a route strip: the section's line colour as a rule on top
-   (data-r on the header), route bullet + name, short summary on the right.
-   Lighter than a full black sign; black signs are kept for focal points
-   (hiring snapshot, education, contact). */
-.v2-section-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    flex-wrap: wrap;
-    gap: 10px 32px;
-    padding: 18px 0 0;
-    margin-bottom: 20px;
-    border-top: 6px solid var(--c, var(--v2-text));
-    color: var(--v2-text);
-}
-
-.v2-section-name {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    font-size: clamp(28px, 4.2vw, 42px);
-    font-weight: 500;          /* sign text is Medium; bullets are Bold (1970 manual) */
-    letter-spacing: -0.02em;
-    line-height: 1;
-}
-.v2-section-name .v2-bullet { --b: 40px; }
-
-.v2-section-meta {
-    font-size: 15px;
-    color: var(--v2-text-dim);
-    text-align: right;
-}
-/* The contact sign keeps the black-sign treatment */
-.v2-sign .v2-section-meta { color: var(--sign-dim); }
-
-.v2-section-h2 {
-    font-size: clamp(36px, 5vw, 56px);
-    font-weight: 700;
-    letter-spacing: -0.03em;
-    line-height: 1.05;
-    margin: 0 0 32px;
-    color: var(--v2-text);
-}
-
-@media (max-width: 700px) {
-    .v2-section-meta { text-align: left; }
-}
-
-/* Gutters: 56px desktop · 24px tablet · 16px phone (the hero uses the same) */
-@media (max-width: 1024px) {
-    .v2-inner { padding: 0 24px; }
-}
-@media (max-width: 900px) {
-    .v2-section { padding: 64px 0; }
-}
-@media (max-width: 600px) {
-    .v2-inner { padding: 0 16px; }
-}
-
-/* ── Shared panel close button ───────────────────────────────────
-   Used by the a11y panel (.v2-a11y-close). Component files set font-size, padding,
-   border-radius, and any extra properties (e.g. flex-shrink).
-   ─────────────────────────────────────────────────────────────── */
-.v2-panel-close {
-    background: none;
-    border: none;
-    color: var(--v2-text-muted);
-    line-height: 1;
-    cursor: pointer;
-    transition: color 150ms ease;
-}
-
-.v2-panel-close:hover {
-    color: var(--v2-text);
-    background: var(--v2-surface-hi);
-}
-
-/* ── Shared modal overlay backdrop ──────────────────────────────
-   Used by search.css (.v2-search-overlay). Component files set z-index, padding,
-   and flex alignment on top of this base.
-   ─────────────────────────────────────────────────────────────── */
-.v2-modal-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.72);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-    display: flex;
-
-    /* Hidden state — visibility removes contents from the tab order and
-       accessibility tree once the fade-out finishes */
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    transition: opacity 220ms ease, visibility 0s linear 220ms;
-}
-
-.v2-modal-overlay[aria-hidden="false"] {
-    visibility: visible;
-    transition: opacity 220ms ease;
-}
-
-/* ── Print / Save-as-PDF dossier stylesheet ─────────────────── */
-@media print {
-    :root, body, body.light-theme {
-        color-scheme: light;
-        --v2-bg: #ffffff;
-        --v2-band: #ffffff;
-        --v2-surface: #ffffff;
-        --v2-surface-hi: #f5f5f5;
-        --v2-border: #cccccc;
-        --v2-text: #111111;
-        --v2-text-dim: #222222;
-        --v2-text-muted: #555555;
-    }
-    .v2-nav, .skip-link, .resume-fab, .back-to-top, #a11y-panel,
-    .v2-modal-overlay, .v2-hero-right, .v2-overview-demo, #demo,
-    .v2-hero-cta, .v2-link-copy, .v2-copy-btn,
-    .v2-legend, .v2-access { display: none !important; }
-    .v2-section, .v2-impact, .v2-hero, .v2-contact { padding: 20px 0 !important; }
-    .v2-inner, .v2-hero-inner, .v2-contact-inner { padding: 0 !important; max-width: none !important; }
-    .v2-hero-inner { grid-template-columns: 1fr !important; }
-    .v2-case, .v2-panel-chrome, .v2-tl-item, .v2-tile { break-inside: avoid; }
-    .js .animate-on-scroll { opacity: 1 !important; transform: none !important; }
-    details > :not(summary) { display: block !important; }
-    a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.85em; color: #555555; word-break: break-all; }
-}
-
-/* ── Toast: a short "service announcement" sign (showToast in js/utils.js) ──
-   Selectors are .v2-sign.v2-toast: signage.css loads after this file and its
-   .v2-sign { position: relative } would otherwise win and drop the toast to the
-   bottom of the page */
-.v2-sign.v2-toast {
-    position: fixed;
-    top: 84px;
-    left: 50%;
-    z-index: 1200;
-    max-width: calc(100vw - 32px);
-    padding: 18px 18px 10px;
-    font-size: 14px;
-    font-weight: 500;
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    transform: translate(-50%, -8px);
-    transition: opacity 200ms ease, visibility 200ms ease, transform 200ms ease;
-}
-.v2-sign.v2-toast.is-visible { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+/* Motion: the OS setting, or the "Motion off" switch in the Accessibility Lab (html.no-motion) */
 @media (prefers-reduced-motion: reduce) {
-    .v2-sign.v2-toast, .v2-sign.v2-toast.is-visible { transform: translate(-50%, 0); }
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition: none !important; animation: none !important; }
 }
-@media print { .v2-toast { display: none !important; } }
+html.no-motion { scroll-behavior: auto; }
+html.no-motion *, html.no-motion *::before, html.no-motion *::after { transition: none !important; animation: none !important; }
+
+/* Toast: short confirmations (copy link, etc.) */
+.toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 60;
+    background: var(--ink); color: var(--paper); font-family: var(--f-mono); font-size: 13px;
+    padding: 10px 16px; box-shadow: 0 10px 30px var(--shadow); max-width: calc(100vw - 32px);
+}
+body.has-player .toast { bottom: 110px; }

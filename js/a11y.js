@@ -1,146 +1,106 @@
 /**
- * js/a11y.js — Accessibility Lab mode.
- *
- * Adds body.a11y-lab when the toggle (#a11y-lab-btn) is pressed.
- * CSS outlines in css/a11y.css highlight ARIA landmarks, labeled
- * elements, and live regions.
- *
- * Also builds and shows a side panel (#a11y-panel) listing the
- * accessibility design decisions behind this portfolio.
+ * js/a11y.js — the Accessibility Lab.
+ * Pressing the header button outlines the page's structure (landmarks, labels, live regions;
+ * css/a11y.css) and opens a panel listing the decisions behind it, with a "Motion off" switch
+ * that stops every animation on the page (spinning records, tonearm, eq bars, gatefold unfold).
  */
-
-import { el as _el, clearEl, icon as makeIcon, isModalOpen } from './utils.js';
+import { $, el, isModalOpen } from './utils.js';
 
 const FEATURES = [
-    {
-        icon: 'route',
-        accent: 'inference',
-        title: 'ARIA landmarks',
-        note: 'nav, main, and named sections give screen readers a page map, so users jump between sections with a single keystroke.',
-    },
-    {
-        icon: 'tag',
-        accent: 'data',
-        title: 'Descriptive labels',
-        note: 'Every icon button carries aria-label so VoiceOver / NVDA announces intent ("Toggle theme"), not just "button".',
-    },
-    {
-        icon: 'wifi',
-        accent: 'neural',
-        title: 'Live regions',
-        note: 'aria-live="polite" on the ASL prediction panel: the letter is announced after the current utterance, never interrupting.',
-    },
-    {
-        icon: 'wind',
-        accent: 'inference',
-        title: 'Reduced-motion fallback',
-        note: '@media (prefers-reduced-motion: reduce) disables every spring keyframe and CSS transition, with no exceptions or overrides.',
-    },
-    {
-        icon: 'circle-half-stroke',
-        accent: 'data',
-        title: 'WCAG-AA contrast',
-        note: 'Text on the page: 17.4 : 1 (dark) / 18.9 : 1 (light). Secondary text: 8.9 : 1 / 9.3 : 1. Every route bullet\'s letter is ≥ 4.5 : 1 on its colour.',
-    },
-    {
-        icon: 'keyboard',
-        accent: 'neural',
-        title: 'Keyboard & skip nav',
-        note: 'Tab reveals a skip-to-main link. The nav uses plain links (no menubar role). Focus-visible ring on every interactive element.',
-    },
+    ['Landmarks & headings', 'Header, main, and a named section for every part of the record (Tracklist, Discography, Hidden track, Personnel, Booking), so a screen reader can jump straight to one. One h1: the name on the cover.'],
+    ['Works without JavaScript', 'Every track, its liner notes and every full case are plain HTML. Track links go to their notes; “Open the gatefold” goes to the case’s own page (/a1/ …). JavaScript only adds the player, the selector and the spread.'],
+    ['Sound is opt-in, and never the only cue', 'Nothing plays until you turn sound on or press Play. Every sound has a visual twin: the player names the key and lights each of the chord’s notes as it sounds, the eq bars step with the beat, the score lights each note as it plays, and the end of a side is written in the player. Built with Deaf users of ASL Guide in mind.'],
+    ['Keyboard', 'Tab reaches everything; a skip link comes first. ↑ ↓ move through the tracklist; ← → turn the gatefold’s pages; Esc closes it and focus goes back to where you were. ⌘K / Ctrl K opens search.'],
+    ['Live regions', 'Track changes, the recognised letter and what you’ve spelled are announced politely, after the current sentence, never interrupting it.'],
+    ['Motion', 'Follows your system’s Reduce Motion setting live: records stop spinning, the tonearm parks, the eq bars step instead of animating. Or switch motion off below, just for this site.'],
+    ['Contrast & touch', 'Body text is over 14 : 1 on both themes; links and accents meet WCAG AA. Every control is at least 44 px tall.'],
+    ['The camera demo', 'Runs entirely in your browser: nothing is uploaded. It stops when you switch tabs, and every result is shown as text, not only drawn.'],
 ];
-
 const LEGEND = [
-    { color: 'var(--v2-inference)', label: 'ARIA role / landmark' },
-    { color: 'var(--v2-data)',      label: 'aria-label' },
-    { color: 'var(--v2-neural)',    label: 'aria-live region' },
+    ['#1E9E8B', 'solid', 'Landmark or named region'],
+    ['#D2421B', 'dashed', 'aria-label (what a screen reader says)'],
+    ['#C68A00', 'dotted', 'Live region (announced as it changes)'],
 ];
+const MOTION_KEY = 'record-motion';
 
 export function initA11yLab() {
-    const btn   = document.getElementById('a11y-lab-btn');
-    const panel = document.getElementById('a11y-panel');
+    const btn = $('#a11y-lab-btn'), panel = $('#a11y-panel');
     if (!btn || !panel) return;
-
-    _buildPanel(panel);
+    build(panel);
     panel.inert = true;
 
-    function setActive(on) {
+    function set(on) {
         document.body.classList.toggle('a11y-lab', on);
         btn.setAttribute('aria-pressed', String(on));
-        panel.classList.toggle('v2-a11y-panel--open', on);
+        panel.classList.toggle('open', on);
         panel.setAttribute('aria-hidden', String(!on));
-        panel.inert = !on;   // off-screen panel controls must not be tabbable
-        // localStorage throws SecurityError in private-browsing / strict-CSP environments.
-        // Failing to persist the panel state is non-fatal — the toggle still works for the session.
-        try { localStorage.setItem('a11y-lab', on ? '1' : '0'); } catch (_) {}
+        panel.inert = !on;
     }
-
     btn.addEventListener('click', () => {
-        setActive(!document.body.classList.contains('a11y-lab'));
+        const on = !document.body.classList.contains('a11y-lab');
+        set(on);
+        if (on) panel.querySelector('h2').focus();
     });
-
-    panel.querySelector('.v2-a11y-close').addEventListener('click', () => {
-        setActive(false);
-        btn.focus();   // the panel is now inert, so focus can't stay on its close button
-    });
-
+    panel.querySelector('.a11y-close').addEventListener('click', () => { set(false); btn.focus(); });
     document.addEventListener('keydown', e => {
         if (e.key === 'Escape' && !isModalOpen() && document.body.classList.contains('a11y-lab')) {
             const inside = panel.contains(document.activeElement);
-            setActive(false);
+            set(false);
             if (inside) btn.focus();
         }
     });
 
-    try {
-        if (localStorage.getItem('a11y-lab') === '1') setActive(true);
-    } catch (_) {}
+    // Motion off: remembered on this device
+    const sw = panel.querySelector('#motion-off');
+    const apply = off => {
+        document.documentElement.classList.toggle('no-motion', off);
+        sw.setAttribute('aria-pressed', String(off));
+        sw.textContent = off ? 'Motion is off · turn on' : 'Turn motion off';
+        document.dispatchEvent(new Event('record:motion'));
+    };
+    sw.addEventListener('click', () => {
+        const off = !document.documentElement.classList.contains('no-motion');
+        try { localStorage.setItem(MOTION_KEY, off ? 'off' : 'on'); } catch (_) {}
+        apply(off);
+    });
+    let saved = null;
+    try { saved = localStorage.getItem(MOTION_KEY); } catch (_) {}
+    apply(saved === 'off');
 }
 
-function _buildPanel(panel) {
-    clearEl(panel);
+function build(panel) {
+    const top = el('div', 'a11y-top');
+    const head = el('div');
+    head.append(el('p', 'mono kick', 'ACCESSIBILITY LAB'));
+    const h = el('h2', 'disp', 'How this page is built');
+    h.tabIndex = -1;
+    head.append(h);
+    const close = el('button', 'ghost mono a11y-close', 'Close ✕');
+    close.type = 'button';
+    close.setAttribute('aria-label', 'Close the Accessibility Lab');
+    top.append(head, close);
 
-    const hdr   = _el('div',    'v2-a11y-hdr');
-    const title = _el('span',   'v2-a11y-title');
-    title.textContent = 'Accessibility Lab';
-    const close = _el('button', 'v2-panel-close v2-a11y-close');
-    close.setAttribute('aria-label', 'Close Accessibility Lab');
-    close.textContent = '×';
-    hdr.appendChild(title);
-    hdr.appendChild(close);
-    panel.appendChild(hdr);
-
-    const legend    = _el('div', 'v2-a11y-legend');
-    const legHeader = _el('p',   'v2-a11y-legend-title');
-    legHeader.textContent = 'HIGHLIGHT KEY';
-    legend.appendChild(legHeader);
-    LEGEND.forEach(({ color, label }) => {
-        const row = _el('div',  'v2-a11y-legend-row');
-        const dot = _el('span', 'v2-a11y-dot');
-        dot.style.background = color;
-        const lbl = _el('span');
-        lbl.textContent = label;
-        row.appendChild(dot);
-        row.appendChild(lbl);
-        legend.appendChild(row);
+    const legend = el('ul', 'a11y-legend');
+    LEGEND.forEach(([c, style, label]) => {
+        const li = el('li'), sw = el('i');
+        sw.style.border = `2px ${style} ${c}`;
+        sw.setAttribute('aria-hidden', 'true');
+        li.append(sw, document.createTextNode(label));
+        legend.append(li);
     });
-    panel.appendChild(legend);
 
-    const list = _el('ul', 'v2-a11y-list');
-    FEATURES.forEach(({ icon, accent, title: featureTitle, note }) => {
-        const li   = _el('li',  'v2-a11y-item');
-        const ico  = makeIcon(icon, `v2-a11y-ico v2-a11y-ico--${accent}`);
-        const body = _el('div', 'v2-a11y-body');
-        const ttl  = _el('strong');
-        ttl.textContent = featureTitle;
-        const nt   = _el('p');
-        nt.textContent = note;
-        body.appendChild(ttl);
-        body.appendChild(nt);
-        li.appendChild(ico);
-        li.appendChild(body);
-        list.appendChild(li);
+    const motion = el('div', 'a11y-motion');
+    motion.append(el('p', '', 'Stop the spinning records, the tonearm and every other animation on this site.'));
+    const sw = el('button', 'ghost mono', 'Turn motion off');
+    sw.type = 'button'; sw.id = 'motion-off';
+    sw.setAttribute('aria-pressed', 'false');
+    motion.append(sw);
+
+    const list = el('ul', 'a11y-feats');
+    FEATURES.forEach(([t, n]) => {
+        const li = el('li');
+        li.append(el('h3', '', t), el('p', '', n));
+        list.append(li);
     });
-    panel.appendChild(list);
+    panel.append(top, legend, motion, list);
 }
-

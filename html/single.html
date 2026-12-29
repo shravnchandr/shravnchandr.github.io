@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<!-- Template for the "single" pages (/a1/ …). dev/build.py fills the double-brace slots from each
+     <article class="case"> in html/overlays.html. Not a fragment: never loaded into index.html. -->
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <script>
+        (function () {
+            var t = null;
+            try { t = localStorage.getItem('record-theme'); } catch (e) {}
+            document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'vinyl' : 'sleeve');
+            try { if (localStorage.getItem('record-motion') === 'off') document.documentElement.classList.add('no-motion'); } catch (e) {}
+        })();
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{title}} · Shravan Chandra</title>
+    <link rel="canonical" href="{{site}}/{{id}}/">
+    <meta name="description" content="{{sub}}. A full case study by Shravan Chandra, Machine Learning Engineer.">
+
+    <meta property="og:type"         content="article">
+    <meta property="og:url"          content="{{site}}/{{id}}/">
+    <meta property="og:title"        content="{{title}} · Shravan Chandra">
+    <meta property="og:description"  content="{{sub}}">
+    <meta property="og:image"        content="{{site}}/assets/img/og/{{id}}.png">
+    <meta property="og:image:width"  content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt"    content="{{title}}: a single from the record SC-2027 by Shravan Chandra">
+    <meta name="twitter:card"        content="summary_large_image">
+    <meta name="twitter:title"       content="{{title}} · Shravan Chandra">
+    <meta name="twitter:description" content="{{sub}}">
+    <meta name="twitter:image"       content="{{site}}/assets/img/og/{{id}}.png">
+
+    <link rel="icon" href="/favicon.ico?v=3" sizes="48x48">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=IBM+Plex+Mono:wght@400;600&display=swap">
+    <link rel="stylesheet" href="../css/{{css}}">
+</head>
+
+<body class="single">
+    <div class="single-prog" id="prog" aria-hidden="true"></div>
+    <a href="#main" class="skip-link">Skip to content</a>
+    <header class="site-head single-head">
+        <nav class="site-nav" aria-label="Record">
+            <a class="cat-no mono" href="../">← SC-2027<span class="wide">&nbsp;· The full record</span></a>
+            <div class="tools">
+                <button type="button" class="ghost mono" id="theme" aria-label="Theme" title="Theme">
+                    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.4a6.6 6.6 0 0 1 0 13.2z" fill="currentColor"/></svg>
+                    <span id="themeLbl">Sleeve</span>
+                </button>
+                <button type="button" class="ghost mono" id="share" hidden>Share link</button>
+                <button type="button" class="ghost mono" id="print">Print</button>
+                <a class="pill mono" href="../Shravan_Chandra_Resume.pdf" target="_blank" rel="noopener">Résumé ↗<span class="sr"> (opens in a new tab)</span></a>
+            </div>
+        </nav>
+    </header>
+
+    <main id="main" class="single-main">
+{{case}}
+    </main>
+
+    <nav class="single-foot" aria-label="More from the record">
+        {{prev}}
+        <a class="pill mono" href="../#notes-{{id}}">Find it on the tracklist →</a>
+        {{next}}
+    </nav>
+
+    <script>
+        // Theme toggle, print, reading progress and the current chapter. Small enough to inline.
+        (function () {
+            var root = document.documentElement, lbl = document.getElementById('themeLbl'), btn = document.getElementById('theme');
+            function paint() {   // names the current theme, as on the main page
+                var v = root.dataset.theme === 'vinyl';
+                lbl.textContent = v ? 'Vinyl' : 'Sleeve';
+                btn.setAttribute('aria-label', v ? 'Theme: Vinyl (dark). Switch to Sleeve (light)' : 'Theme: Sleeve (light). Switch to Vinyl (dark)');
+            }
+            btn.addEventListener('click', function () {
+                root.dataset.theme = root.dataset.theme === 'vinyl' ? 'sleeve' : 'vinyl';
+                try { localStorage.setItem('record-theme', root.dataset.theme); } catch (e) {}
+                paint();
+            });
+            paint();
+            document.getElementById('print').addEventListener('click', function () { window.print(); });
+
+            // Share: the phone's share sheet, else copy the link
+            var share = document.getElementById('share'), shareLbl = share.textContent;
+            share.hidden = false;
+            share.addEventListener('click', function () {
+                var url = location.href.split('#')[0];
+                function said(t) { share.textContent = t; setTimeout(function () { share.textContent = shareLbl; }, 2400); }
+                if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+                    navigator.share({ title: document.title, url: url }).catch(function (err) {
+                        if (!err || err.name !== 'AbortError') copy();
+                    });
+                } else copy();
+                function copy() {
+                    (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject())
+                        .then(function () { said('Link copied ✓'); }, function () { said('Copy failed'); prompt('Copy this link:', url); });
+                }
+            });
+
+            var prog = document.getElementById('prog'), current = null, links = [].slice.call(document.querySelectorAll('.chapters a'));
+            var bar = document.querySelector('.chapters'), queued = false;
+            function update() {
+                queued = false;
+                var max = document.documentElement.scrollHeight - innerHeight;
+                prog.style.transform = 'scaleX(' + (max > 0 ? scrollY / max : 1) + ')';
+                var edge = bar.getBoundingClientRect().bottom + 24, on = links[0];
+                links.forEach(function (a) {
+                    var s = document.getElementById(a.getAttribute('href').slice(1));
+                    if (s && s.getBoundingClientRect().top <= edge) on = a;
+                });
+                if (max > 0 && scrollY >= max - 2) on = links[links.length - 1];
+                if (on === current) return;   // nothing changed: skip the DOM writes
+                current = on;
+                links.forEach(function (a) {
+                    a.classList.toggle('on', a === on);
+                    if (a === on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+                });
+                if (on) {   // keep the current chapter visible in the bar
+                    var ol = on.parentNode.parentNode, r = on.getBoundingClientRect(), b = ol.getBoundingClientRect();
+                    if (r.left < b.left) ol.scrollLeft -= b.left - r.left + 16;
+                    else if (r.right > b.right) ol.scrollLeft += r.right - b.right + 16;
+                }
+            }
+            addEventListener('scroll', function () { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
+            update();
+        })();
+    </script>
+</body>
+
+</html>
