@@ -54,7 +54,7 @@
 .cr:hover, .cr:focus-visible { background: var(--ink); color: var(--paper); }
 /* The code badge is small to sit in a line of text; its hit area is 44 px tall */
 .cr::after { content: ''; position: absolute; inset: -10px -4px; }
-.credits .key { grid-column: 1 / -1; margin: 0; font-family: var(--f-mono); font-size: 12px; line-height: 1.6; border-top: 1px solid var(--ink); padding-top: 12px; }
+.credits .credits-note { grid-column: 1 / -1; margin: 0; font-family: var(--f-mono); font-size: 12px; line-height: 1.6; border-top: 1px solid var(--ink); padding-top: 12px; }
 
 /* Back cover */
 .back { background: var(--ink); color: var(--paper); }
