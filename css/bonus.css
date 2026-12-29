@@ -61,6 +61,8 @@
 .key { min-width: 44px; min-height: 44px; border: 2px solid var(--ink); background: var(--paper); font-size: 15px; font-weight: 600; }
 .key:hover, .key:focus-visible { background: var(--ink); color: var(--paper); }
 .keys .score-hint { margin-left: 8px; }
+/* Phones: the seven keys share one row (7 × 44px + gaps is wider than the score on most phones), the hint goes below */
+@media (max-width: 560px) { .keys { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); } .key { min-width: 0; } .keys .score-hint { grid-column: 1 / -1; margin: 4px 0 0; } }
 .score .note { cursor: pointer; }
 /* No box on a click (some browsers draw one for any focused SVG element); keyboard focus rings the note head */
 .score .note:focus, .score .note:focus-visible { outline: none; }

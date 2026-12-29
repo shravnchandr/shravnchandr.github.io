@@ -24,6 +24,12 @@
     .links a { white-space: nowrap; padding: 0 8px; }
     .tools { margin-left: auto; }
 }
+/* Phones from 351px: all five links fit on one row (text scales 11-13px, the spare room goes between them),
+   so "Contact" is always in view; only the smallest phones keep the scrolling row with its fade */
+@media (min-width: 351px) and (max-width: 560px) {
+    .links { justify-content: space-between; overflow: visible; mask-image: none !important; }
+    .links a { padding: 0; font-size: clamp(11px, 3.1vw, 13px); }
+}
 @media (max-width: 560px) {
     .cat-no { display: none; }
     .tools { margin-left: 0; width: 100%; gap: 6px; }
@@ -32,3 +38,5 @@
     #search-trigger kbd, #themeLbl { display: none; }
     #theme { padding: 8px 11px; }
 }
+/* Small phones: tighter buttons, so Résumé stays on the row with the others */
+@media (max-width: 380px) { .tools { gap: 4px; } .tools .ghost, .icon-btn, #theme { padding: 8px 8px; } .tools .pill { padding: 12px 10px; } }

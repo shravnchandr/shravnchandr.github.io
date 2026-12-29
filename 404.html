@@ -66,12 +66,14 @@
         nav { margin-top:30px; border-top:2px solid var(--ink); padding-top:14px; }
         nav ol { list-style:none; padding:0; display:flex; flex-wrap:wrap; gap:6px 20px; font-family:var(--mono); font-size:14px; }
         nav a { color:var(--ink); }
+        [hidden] { display:none !important; }   /* .hear sets display:flex: without this its empty button shows */
         :focus-visible { outline:3px solid var(--link); outline-offset:2px; }
         @media (max-width:700px) {
             main { grid-template-columns:1fr; gap:28px; justify-items:start; }
             .disc { width:150px; }
             .disc span { font-size:8px; }
             .disc .etch text { font-size:7.4px; }
+            nav ol { display:grid; grid-template-columns:repeat(3, max-content); gap:8px 20px; }   /* 3 + 2, never "Contact" alone */
         }
     </style>
 </head>
@@ -199,12 +201,12 @@
             document.getElementById('reroute').hidden = false;
         }
 
-        // ▶ Hear the address: its A–G letters as notes, in Side A's electric-piano voice. Silent until pressed.
+        // ▶︎ Hear the address: its A–G letters as notes, in Side A's electric-piano voice. Silent until pressed.
         var FREQ = { c: 261.63, d: 293.66, e: 329.63, f: 349.23, g: 392.0, a: 440.0, b: 493.88 };
         var notes = noteEls.slice(0, 24), ctx = null, playing = [];
         if (notes.length) {
             var btn = document.getElementById('hear-btn');
-            btn.textContent = '▶ Hear ' + (shown.length > 28 ? 'this address' : shown);
+            btn.textContent = '▶︎ Hear ' + (shown.length > 28 ? 'this address' : shown);
             btn.setAttribute('aria-label', 'Play this address as music: its letters A to G are notes');
             document.getElementById('hear-note').textContent = 'Only A–G are notes: ' + notes.map(function (n) { return n.textContent.toUpperCase(); }).join(' ');
             document.getElementById('hear').hidden = false;

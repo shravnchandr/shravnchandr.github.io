@@ -28,7 +28,7 @@ function paint() {
     const playA = $('#playA');
     if (playA) playA.textContent = on && state.side === 'A' ? 'Stop ■' : 'Play Side A →';
     const playSide = $('#playSide');
-    if (playSide) playSide.textContent = on ? '■ Stop' : '▶ Play this side';
+    if (playSide) playSide.textContent = on ? '■ Stop' : '▶︎ Play this side';
     if (!on) return;
     const t = track(state.id), flip = $('#plFlip');
     $('#plLabel').classList.toggle('b', state.side === 'B');
