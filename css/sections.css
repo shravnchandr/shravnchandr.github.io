@@ -1,0 +1,107 @@
+/* ── Discography, Personnel, Back cover ─────────────────────────────── */
+.dg-grid, .pe-grid {
+    display: grid; grid-template-columns: minmax(min-content, 1fr) minmax(0, 2.6fr); gap: 56px;
+    padding: 56px var(--gutter) 72px; max-width: var(--max); margin: 0 auto; align-items: start;
+}
+/* "DISCOGRAPHY" and "PERSONNEL" are long single words: shrink them a little sooner, and never let
+   their column be narrower than the word (min-content above), so they can't run into the next column */
+.dg-grid .h2, .pe-grid .h2 { font-size: clamp(30px, 3.4vw, 44px); }
+.dg-head { position: sticky; top: calc(var(--head-h) + 34px); }
+.dg-head .intro { margin: 16px 0 0; font-size: 18px; line-height: 1.5; }
+.dg-head .note { margin: 12px 0 0; font-size: 12px; line-height: 1.6; }
+
+/* Discography */
+.disco { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
+.disco > li { border-bottom: 1px solid var(--ink); display: grid; grid-template-columns: 72px minmax(0, 1fr) 140px; gap: 24px; padding: 24px 0; align-items: start; scroll-margin-top: calc(var(--head-h) + 16px); }
+.disco .yr { margin: 0; font-size: 13px; font-weight: 600; text-align: right; padding-top: 6px; }
+.disco .yr small { display: block; font-weight: 400; font-size: 12px; margin-top: 4px; white-space: nowrap; }
+.sl { position: relative; width: 72px; aspect-ratio: 1; }
+.mini { position: relative; display: block; width: 100%; height: 100%; background: var(--sleeve-art); box-shadow: 0 6px 14px var(--shadow); }
+[data-theme="vinyl"] .mini { outline: 1px solid rgba(244, 239, 227, .32); outline-offset: -1px; }
+/* The cover's record in small: grooves and a rim, so it still shows against the Vinyl theme's dark page */
+.sl-disc { position: absolute; inset: 6%; border-radius: 50%; transition: transform .35s ease;
+    background: radial-gradient(circle, var(--gold) 0 14%, transparent 15%), repeating-radial-gradient(circle, var(--groove1) 0 1px, var(--groove2) 1px 2px);
+    box-shadow: 0 0 0 1px var(--rim); }
+.disco > li:hover .sl-disc, .disco > li:focus-within .sl-disc { transform: translateX(34%); }
+.disco h3 { margin: 0; font-size: 26px; font-weight: 600; line-height: 1.2; }
+.disco .lbl { margin: 4px 0 10px; font-size: 13px; }
+.disco .lead { margin: 0; font-size: 18px; line-height: 1.5; }
+.feat { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; font-size: 12px; }
+.feat a { font-size: 12px; font-weight: 600; border: 1.5px solid var(--ink); padding: 6px 10px; min-height: 44px; display: inline-flex; align-items: center; text-decoration: none; }
+.feat a:hover, .feat a:focus-visible { background: var(--ink); color: var(--paper); }
+.disco details { margin-top: 8px; }
+.disco summary { cursor: pointer; font-family: var(--f-mono); font-size: 13px; font-weight: 600; min-height: 44px; display: flex; align-items: center; list-style: none; }
+.disco summary::-webkit-details-marker { display: none; }
+.disco summary::before { content: '+'; display: inline-grid; place-items: center; width: 22px; height: 22px; border: 1.5px solid var(--ink); margin-right: 10px; font-size: 14px; }
+.disco details[open] summary::before { content: '–'; }
+.disco ul { margin: 4px 0 0; padding-left: 20px; font-size: 17px; line-height: 1.55; }
+.disco ul li { margin-bottom: 8px; }
+.disco > li.compact { padding: 16px 0; }
+.disco > li.compact .sl { width: 44px; margin-left: 28px; }
+.disco > li.compact h3 { font-size: 20px; }
+.disco > li.compact .lbl { margin: 2px 0 0; }
+.now { display: inline-block; background: var(--gold); color: #17171A; font-size: 11px; letter-spacing: .1em; padding: 3px 8px; margin-left: 10px; vertical-align: 4px; }
+
+/* Personnel: running text, like liner-note credits */
+.credits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 48px; border-top: 2px solid var(--ink); padding-top: 24px; }
+.credits section h3 { margin: 0 0 10px; font-family: var(--f-mono); font-size: 12px; letter-spacing: .1em; font-weight: 600; border-bottom: 1px solid var(--ink); padding-bottom: 6px; display: flex; justify-content: space-between; gap: 12px; }
+.credits section h3 span { font-weight: 400; }
+.credits p { margin: 0; font-size: 19px; line-height: 2; }
+.credits .tool { white-space: nowrap; }
+.credits .tool:not(:last-child)::after { content: '·'; margin: 0 .15em 0 .45em; opacity: .55; font-weight: 400; }
+.credits .tool.played { font-weight: 600; }
+.cr { position: relative; display: inline-grid; place-items: center; min-width: 28px; min-height: 24px; margin-left: 4px; padding: 0 5px; vertical-align: 4px; font-family: var(--f-mono); font-size: 11px; font-weight: 600; line-height: 1; text-decoration: none; border: 1.5px solid var(--ink); }
+.cr:hover, .cr:focus-visible { background: var(--ink); color: var(--paper); }
+/* The code badge is small to sit in a line of text; its hit area is 44 px tall */
+.cr::after { content: ''; position: absolute; inset: -10px -4px; }
+.credits .key { grid-column: 1 / -1; margin: 0; font-family: var(--f-mono); font-size: 12px; line-height: 1.6; border-top: 1px solid var(--ink); padding-top: 12px; }
+
+/* Back cover */
+.back { background: var(--ink); color: var(--paper); }
+.back a { color: var(--paper); }
+/* Focus on the inverted back cover: paper on ink, the strongest contrast in either theme */
+.back :focus-visible { outline-color: var(--paper); outline-offset: 3px; }
+body.has-player .back { padding-bottom: 96px; }   /* room for the player, in the back cover's own colour */
+.back-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 48px; align-items: end; padding: 64px var(--gutter); max-width: var(--max); margin: 0 auto; }
+.back .kick { letter-spacing: .12em; }
+.back-h { margin: 0; font-size: clamp(40px, 5vw, 64px); line-height: .95; }
+/* The photo, in black and white like the band photo on a sleeve's back; framed like the buttons beside it */
+.back-id { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 28px; align-items: end; }
+.back-photo { display: block; width: clamp(140px, 14vw, 196px); height: auto; aspect-ratio: 1; border: 2px solid var(--paper); }
+@media (max-width: 560px) { .back-id { grid-template-columns: 1fr; gap: 20px; } .back-photo { order: -1; width: 128px; } }
+.back-lede { margin: 20px 0 0; font-size: 20px; line-height: 1.5; }
+.contact { display: flex; flex-direction: column; gap: 10px; }
+.back .cta { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; text-decoration: none; padding: 14px 18px; font-weight: 600; border: 2px solid var(--paper); min-height: 52px; flex: 1; min-width: 0; }
+.back .cta .to { font-weight: 400; font-size: 13px; opacity: .8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.back .cta.solid { background: var(--paper); color: var(--ink); }
+.back .cta:hover, .back .cta:focus-visible { background: var(--blue); border-color: var(--blue); color: #fff; }
+.cta-row { display: flex; gap: 10px; }
+.back .copy { font-family: var(--f-mono); font-weight: 600; font-size: 13px; padding: 0 16px; min-height: 52px; background: transparent; color: var(--paper); border: 2px solid var(--paper); }
+.back .copy:hover, .back .copy:focus-visible { background: var(--paper); color: var(--ink); }
+.copied { margin: 0; min-height: 18px; font-size: 12px; font-weight: 600; color: var(--paper); }
+.back-foot { display: flex; justify-content: space-between; align-items: end; gap: 32px; flex-wrap: wrap; padding-top: 28px; padding-bottom: 20px; border-top: 1px solid currentColor; }
+.liner { margin: 0; display: grid; gap: 6px; font-size: 12px; line-height: 1.5; }
+.liner div { display: grid; grid-template-columns: 110px 1fr; gap: 12px; }
+.liner dt { opacity: .65; letter-spacing: .08em; text-transform: uppercase; }
+.liner dd { margin: 0; }
+.barcode { display: grid; gap: 4px; justify-items: center; background: #f4efe3; color: #16161a; padding: 8px 10px 6px; font-size: 10px; letter-spacing: .1em; outline: 1.5px solid #16161a; outline-offset: -4px; }
+.barcode svg { width: 132px; height: 40px; display: block; fill: #16161a; }
+.colophon { padding-bottom: 28px; margin: 0 auto; font-size: 12px; opacity: .7; }
+
+@media (max-width: 900px) {
+    /* minmax(0, …): a column may shrink below its longest unbreakable line, so the page never gets wider than a phone */
+    .dg-grid, .pe-grid, .credits, .back-grid { grid-template-columns: minmax(0, 1fr); }
+    .credits .tool { white-space: normal; }   /* "Python A1 A2 … B5" is ~360px: let a credit wrap on a phone */
+    .dg-grid, .pe-grid { gap: 28px; }
+    .dg-head { position: static; }
+    .disco > li, .disco > li.compact { grid-template-columns: 64px minmax(0, 1fr); gap: 16px; }
+    .disco .sl { width: 56px; }
+    .disco > li.compact .sl { width: 40px; margin-left: 8px; }
+    .disco .yr { grid-column: 2; text-align: left; padding-top: 0; }
+}
+@media (max-width: 560px) {
+    .disco h3 { font-size: 22px; }
+    .credits p { font-size: 18px; }
+    .liner div { grid-template-columns: 1fr; gap: 0; }
+    .back .cta { flex-wrap: wrap; }
+}

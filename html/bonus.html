@@ -1,0 +1,77 @@
+<!-- ── Hidden track: live fingerspelling ───────────────
+     The same model as ASL Guide runs on the visitor's camera, in the page (js/live.js, loaded
+     only when the camera is started; the weights in js/asl_model.js load then too).
+     Fingerspelled A–G are written on the staff below (js/bonus.js). -->
+<section class="band" id="bonus" aria-labelledby="bn-h">
+  <div class="wrap bonus-in">
+    <!-- "I love you" in ASL: an ink drawing from the same hand poses as the LinkedIn cards (thumb, index and little finger up) -->
+    <figure class="ily"><svg viewBox="10 56 67 69" aria-hidden="true" focusable="false"><circle cx="58" cy="100.0" r="12" fill="var(--blue)"/><g stroke="var(--ink)" stroke-width="1.3" stroke-linecap="round"><line x1="40" y1="65" x2="40" y2="61"/><line x1="35" y1="67" x2="32" y2="64"/><line x1="45" y1="67" x2="48" y2="64"/></g><g fill="var(--ink)" stroke="var(--ink)" stroke-width="8.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="50,112 36,104 40,96 48,95 56,96 64,98"/><polyline points="50,112 36,104 31,103.5 26.6,103.1 23,102.7"/><polyline points="40,96 40,86 40,78 40,71"/><polyline points="48,95 48,90 50,93 51,97"/><polyline points="56,96 56,91 58,94 59,98"/><polyline points="64,98 64,88 64,80 64,73"/></g><g fill="var(--fill)" stroke="var(--fill)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><polygon points="50,112 36,104 40,96 48,95 56,96 64,98"/><polyline points="50,112 36,104 31,103.5 26.6,103.1 23,102.7"/><polyline points="40,96 40,86 40,78 40,71"/><polyline points="48,95 48,90 50,93 51,97"/><polyline points="56,96 56,91 58,94 59,98"/><polyline points="64,98 64,88 64,80 64,73"/></g><g stroke="var(--ink)" stroke-width="1.04" stroke-linecap="round" opacity=".55"><line x1="41" y1="72.6" x2="39" y2="72.6"/><line x1="49.6" y1="95.7" x2="51.6" y2="95.2"/><line x1="57.6" y1="96.7" x2="59.6" y2="96.2"/><line x1="65" y1="74.6" x2="63" y2="74.6"/></g></svg><figcaption class="mono">ILY · “I love you” in ASL</figcaption></figure>
+    <p class="mono kick">SIDE B · 06 · HIDDEN TRACK</p>
+    <h2 id="bn-h" class="disp h2">Try ASL Guide live</h2>
+    <p class="bonus-lede">The same fingerspelling model as ASL Guide (A–Z and 0–9, 84% on people it never saw) runs on your camera, in this page. Hand landmarks → 63 values → a small network. Nothing is uploaded. With sound on, the letters A–G play their notes. The full app, with translation and practice, is live: <a href="https://asl-app-673053352013.us-central1.run.app" target="_blank" rel="noopener">ASL Guide ↗<span class="sr"> (opens in a new tab)</span></a>.</p>
+    <div class="bonus-grid">
+      <div class="stage" id="stage">
+        <video id="video" playsinline muted aria-hidden="true"></video>
+        <canvas id="overlay" aria-hidden="true"></canvas>
+        <div class="idle">
+          <div class="rec" aria-hidden="true"><span></span></div>
+          <p class="mono">DROP THE NEEDLE TO START YOUR CAMERA</p>
+        </div>
+        <p class="cap mono" id="status" role="status">Camera off.</p>
+      </div>
+      <div class="deck" id="deck">
+        <div class="on-idle">
+          <p class="mono deck-k">THREE TO TRY FIRST · ONE HAND, PALM TO THE CAMERA</p>
+          <ol class="howto">
+            <li><b class="disp">A</b><p>A fist, with your thumb resting against the side of your index finger.</p></li>
+            <li><b class="disp">B</b><p>A flat hand, fingers together and pointing up, thumb folded across your palm.</p></li>
+            <li><b class="disp">L</b><p>Thumb and index finger out to make an L; the other fingers folded.</p></li>
+          </ol>
+          <p class="howto-tip">Hold each sign steady for a moment; the hold meter fills, then the letter is added. For a double letter (the BB in CABBAGE), lower your hand between them.</p>
+        </div>
+        <div class="on-live">
+          <div class="readout">
+            <span class="big disp" id="letter" aria-live="polite" aria-label="Recognised letter">–</span>
+            <div class="readout-m">
+              <p class="mono deck-k">CONFIDENCE</p>
+              <div class="meter"><i id="conf"></i></div>
+              <p class="mono conf-txt" id="confTxt">—</p>
+              <p class="mono deck-k hold-k">HOLD</p>
+              <div class="meter hold" aria-hidden="true"><i id="hold"></i></div>
+              <p class="mono conf-txt" id="holdTxt">Waiting for a hand</p>
+            </div>
+          </div>
+          <div class="top3 mono" id="top3" aria-label="Top three guesses"></div>
+        </div>
+        <div>
+          <p class="mono deck-k">TAKE · WHAT YOU’VE SPELLED</p>
+          <div class="buf mono" id="buf" aria-live="polite"></div>
+          <div class="row buf-ctl">
+            <button type="button" class="ghost mono" data-buf="space">Space</button>
+            <button type="button" class="ghost mono" data-buf="del">Delete</button>
+            <button type="button" class="ghost mono" data-buf="clear">Clear</button>
+          </div>
+        </div>
+        <button type="button" class="pill mono cam-btn" id="cam">Drop the needle · start camera</button>
+      </div>
+    </div>
+    <div class="score" aria-labelledby="score-h">
+      <div class="score-head">
+        <p class="mono" id="score-h">THE SCORE · EVERY A–G YOU SPELL IS WRITTEN AS A NOTE · SPACE ADDS A BAR LINE</p>
+        <p class="mono" id="scoreTxt"></p>
+      </div>
+      <svg id="staff" viewBox="0 0 1000 124" role="group" aria-label="An empty musical staff"></svg>
+      <div class="keys" role="group" aria-label="Play a note: adds it to the take">
+        <button type="button" class="key mono" data-key="C">C</button><button type="button" class="key mono" data-key="D">D</button><button type="button" class="key mono" data-key="E">E</button><button type="button" class="key mono" data-key="F">F</button><button type="button" class="key mono" data-key="G">G</button><button type="button" class="key mono" data-key="A">A</button><button type="button" class="key mono" data-key="B">B</button>
+        <span class="mono score-hint">No camera needed: play the notes, then ▶ the melody. Click a note on the staff to hear it.</span>
+      </div>
+      <div class="row">
+        <button type="button" class="ghost mono" id="replay" disabled>▶ Play the melody</button>
+        <button type="button" class="ghost mono" id="sample" data-sample="CABBAGE">No camera? Hear CABBAGE</button>
+        <button type="button" class="ghost mono" id="shareMelody" disabled>Copy melody link</button>
+        <span class="mono score-hint">Playing turns sound on; each note lights up as it plays.</span>
+      </div>
+    </div>
+    <noscript><p class="mono">The live demo needs JavaScript and a camera.</p></noscript>
+  </div>
+</section>

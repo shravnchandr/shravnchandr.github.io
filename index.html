@@ -3,49 +3,54 @@
 
 <head>
     <meta charset="UTF-8">
-    <!-- Scroll-reveal cards are hidden only under html.js. If the reveal code never
-         reports in (module failed to load or crashed), drop the class so nothing stays invisible. -->
+    <!-- html.js: JS-only controls show, and the tracklist shows one side and one set of notes at a time.
+         If the modules never report in (failed to load), drop it so every track and its notes stay readable. -->
     <script>
-        document.documentElement.classList.add('js', 'js-nav');   // js-nav: the compact menu can open
-        setTimeout(function () { if (!window.__revealReady) document.documentElement.classList.remove('js'); }, 4000);
+        document.documentElement.classList.add('js');
+        setTimeout(function () { if (!window.__recordReady) document.documentElement.classList.remove('js'); }, 5000);
+        // Theme before first paint: the visitor's choice, else the OS. "Sleeve" = light, "Vinyl" = dark (js/theme.js)
+        (function () {
+            var t = null;
+            try { t = localStorage.getItem('record-theme'); } catch (e) {}
+            document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'vinyl' : 'sleeve');
+            // The Accessibility Lab's "Motion off", before anything can animate (js/a11y.js)
+            try { if (localStorage.getItem('record-motion') === 'off') document.documentElement.classList.add('no-motion'); } catch (e) {}
+        })();
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Shravan Chandra | Machine Learning Engineer · Production ML &amp; Applied GenAI</title>
     <link rel="canonical" href="https://shravnchandr.github.io/">
     <meta name="description"
         content="Shravan Chandra, Machine Learning Engineer focused on production ML and applied GenAI. Nearly five years building software and ML systems at Bosch; now completing a Master of Data Science at UBC.">
+    <meta name="theme-color" content="#EFE7D6" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#141416" media="(prefers-color-scheme: dark)">
 
     <!-- Open Graph -->
     <meta property="og:type"        content="website">
     <meta property="og:url"         content="https://shravnchandr.github.io/">
     <meta property="og:title"       content="Shravan Chandra | Machine Learning Engineer">
     <meta property="og:description" content="Machine Learning Engineer · Production ML &amp; Applied GenAI. Former Senior ML Engineer, Bosch (~5 years); UBC MDS, June 2027.">
-    <meta property="og:image"       content="https://shravnchandr.github.io/assets/img/social-card.jpg?v=7">
+    <meta property="og:image"       content="https://shravnchandr.github.io/assets/img/og/record.png">
     <meta property="og:image:width"  content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt"    content="Shravan Chandra | Machine Learning Engineer · Production ML &amp; Applied GenAI">
+    <meta property="og:image:alt"    content="An album sleeve titled Shravan Chandra, catalogue SC-2027, Machine Learning Engineer, with a sticker: featuring the hits, €300K+ a year and 84% on signers it never saw">
     <meta name="twitter:card"        content="summary_large_image">
     <meta name="twitter:title"       content="Shravan Chandra | Machine Learning Engineer">
     <meta name="twitter:description" content="Machine Learning Engineer · Production ML &amp; Applied GenAI. Former Senior ML Engineer, Bosch (~5 years); UBC MDS, June 2027.">
-    <meta name="twitter:image"       content="https://shravnchandr.github.io/assets/img/social-card.jpg?v=7">
+    <meta name="twitter:image"       content="https://shravnchandr.github.io/assets/img/og/record.png">
 
-    <link rel="icon" href="/favicon.ico?v=2" sizes="48x48">
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+    <link rel="icon" href="/favicon.ico?v=3" sizes="48x48">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
 
-    <!-- Fonts: signage type is the system Helvetica stack (no download);
-         Fira Code is only for code, logs and live data — loaded non-blocking -->
+    <!-- Type: Archivo Black (display), Newsreader (text), IBM Plex Mono (labels); Noto Music only for 𝄞 -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&display=swap">
-    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&display=swap"
-          rel="stylesheet" media="print" onload="this.media='all'">
-    <noscript>
-        <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
-    </noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=IBM+Plex+Mono:wght@400;600&display=swap">
+    <!-- The clef is far below the fold: load its font without holding up the first paint -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Music&text=%F0%9D%84%9E&display=swap" media="print" onload="this.media='all'">
 
-    <!-- Styles -->
-    <!-- dev/build.py bundles main.css and its imports into one content-hashed file on deploy -->
+    <!-- Styles: dev/build.py bundles main.css and its imports into one content-hashed file on deploy -->
     <link rel="stylesheet" href="css/main.css">
 
     <!-- Structured Data (JSON-LD) -->
@@ -57,7 +62,7 @@
         "jobTitle": "Machine Learning Engineer",
         "description": "Machine Learning Engineer focused on production ML and applied GenAI; nearly five years building software and ML systems at Bosch; Master of Data Science candidate at UBC",
         "url": "https://shravnchandr.github.io/",
-        "image": "https://shravnchandr.github.io/assets/img/link_preview.jpg",
+        "image": "https://shravnchandr.github.io/assets/img/me.jpg",
         "email": "mailto:schandra.nyc@gmail.com",
         "sameAs": [
             "https://linkedin.com/in/shravnchandr",
@@ -72,161 +77,23 @@
 </head>
 
 <body>
-    <!-- UI icons: Font Awesome Free 6.7.2 (CC BY 4.0, fontawesome.com/license/free), inlined as an SVG sprite.
-         Use <svg class="icon" aria-hidden="true"><use href="#i-NAME"/></svg>, or icon() in js/utils.js. -->
-    <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
-        <symbol id="i-arrow-up" viewBox="0 0 384 512"><path d="M214.6 41.4c-12.5-12.5-32.8-12.5-45.3 0l-160 160c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L160 141.2 160 448c0 17.7 14.3 32 32 32s32-14.3 32-32l0-306.7L329.4 246.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3l-160-160z"/></symbol>
-        <symbol id="i-bars" viewBox="0 0 448 512"><path d="M0 96C0 78.3 14.3 64 32 64l384 0c17.7 0 32 14.3 32 32s-14.3 32-32 32L32 128C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32l384 0c17.7 0 32 14.3 32 32s-14.3 32-32 32L32 288c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32L32 448c-17.7 0-32-14.3-32-32s14.3-32 32-32l384 0c17.7 0 32 14.3 32 32z"/></symbol>
-        <symbol id="i-chevron-right" viewBox="0 0 320 512"><path d="M310.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-192 192c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L242.7 256 73.4 86.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l192 192z"/></symbol>
-        <symbol id="i-circle-half-stroke" viewBox="0 0 512 512"><path d="M448 256c0-106-86-192-192-192l0 384c106 0 192-86 192-192zM0 256a256 256 0 1 1 512 0A256 256 0 1 1 0 256z"/></symbol>
-        <symbol id="i-download" viewBox="0 0 512 512"><path d="M288 32c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 242.7-73.4-73.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l128 128c12.5 12.5 32.8 12.5 45.3 0l128-128c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L288 274.7 288 32zM64 352c-35.3 0-64 28.7-64 64l0 32c0 35.3 28.7 64 64 64l384 0c35.3 0 64-28.7 64-64l0-32c0-35.3-28.7-64-64-64l-101.5 0-45.3 45.3c-25 25-65.5 25-90.5 0L165.5 352 64 352zm368 56a24 24 0 1 1 0 48 24 24 0 1 1 0-48z"/></symbol>
-        <symbol id="i-envelope" viewBox="0 0 512 512"><path d="M48 64C21.5 64 0 85.5 0 112c0 15.1 7.1 29.3 19.2 38.4L236.8 313.6c11.4 8.5 27 8.5 38.4 0L492.8 150.4c12.1-9.1 19.2-23.3 19.2-38.4c0-26.5-21.5-48-48-48L48 64zM0 176L0 384c0 35.3 28.7 64 64 64l384 0c35.3 0 64-28.7 64-64l0-208L294.4 339.2c-22.8 17.1-54 17.1-76.8 0L0 176z"/></symbol>
-        <symbol id="i-file-arrow-down" viewBox="0 0 384 512"><path d="M64 0C28.7 0 0 28.7 0 64L0 448c0 35.3 28.7 64 64 64l256 0c35.3 0 64-28.7 64-64l0-288-128 0c-17.7 0-32-14.3-32-32L224 0 64 0zM256 0l0 128 128 0L256 0zM216 232l0 102.1 31-31c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9l-72 72c-9.4 9.4-24.6 9.4-33.9 0l-72-72c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l31 31L168 232c0-13.3 10.7-24 24-24s24 10.7 24 24z"/></symbol>
-        <symbol id="i-github" viewBox="0 0 496 512"><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></symbol>
-        <symbol id="i-keyboard" viewBox="0 0 576 512"><path d="M64 64C28.7 64 0 92.7 0 128L0 384c0 35.3 28.7 64 64 64l448 0c35.3 0 64-28.7 64-64l0-256c0-35.3-28.7-64-64-64L64 64zm16 64l32 0c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16zM64 240c0-8.8 7.2-16 16-16l32 0c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32zm16 80l32 0c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16zm80-176c0-8.8 7.2-16 16-16l32 0c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32zm16 80l32 0c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16zM160 336c0-8.8 7.2-16 16-16l224 0c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-224 0c-8.8 0-16-7.2-16-16l0-32zM272 128l32 0c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16zM256 240c0-8.8 7.2-16 16-16l32 0c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32zM368 128l32 0c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16zM352 240c0-8.8 7.2-16 16-16l32 0c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32zM464 128l32 0c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16zM448 240c0-8.8 7.2-16 16-16l32 0c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32zm16 80l32 0c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16z"/></symbol>
-        <symbol id="i-linkedin-in" viewBox="0 0 448 512"><path d="M100.28 448H7.4V148.9h92.88zM53.79 108.1C24.09 108.1 0 83.5 0 53.8a53.79 53.79 0 0 1 107.58 0c0 29.7-24.1 54.3-53.79 54.3zM447.9 448h-92.68V302.4c0-34.7-.7-79.2-48.29-79.2-48.29 0-55.69 37.7-55.69 76.7V448h-92.78V148.9h89.08v40.8h1.3c12.4-23.5 42.69-48.3 87.88-48.3 94 0 111.28 61.9 111.28 142.3V448z"/></symbol>
-        <symbol id="i-magnifying-glass" viewBox="0 0 512 512"><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></symbol>
-        <symbol id="i-moon" viewBox="0 0 384 512"><path d="M223.5 32C100 32 0 132.3 0 256S100 480 223.5 480c60.6 0 115.5-24.2 155.8-63.4c5-4.9 6.3-12.5 3.1-18.7s-10.1-9.7-17-8.5c-9.8 1.7-19.8 2.6-30.1 2.6c-96.9 0-175.5-78.8-175.5-176c0-65.8 36-123.1 89.3-153.3c6.1-3.5 9.2-10.5 7.7-17.3s-7.3-11.9-14.3-12.5c-6.3-.5-12.6-.8-19-.8z"/></symbol>
-        <symbol id="i-rotate-right" viewBox="0 0 512 512"><path d="M463.5 224l8.5 0c13.3 0 24-10.7 24-24l0-128c0-9.7-5.8-18.5-14.8-22.2s-19.3-1.7-26.2 5.2L413.4 96.6c-87.6-86.5-228.7-86.2-315.8 1c-87.5 87.5-87.5 229.3 0 316.8s229.3 87.5 316.8 0c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0c-62.5 62.5-163.8 62.5-226.3 0s-62.5-163.8 0-226.3c62.2-62.2 162.7-62.5 225.3-1L327 183c-6.9 6.9-8.9 17.2-5.2 26.2s12.5 14.8 22.2 14.8l119.5 0z"/></symbol>
-        <symbol id="i-route" viewBox="0 0 512 512"><path d="M512 96c0 50.2-59.1 125.1-84.6 155c-3.8 4.4-9.4 6.1-14.5 5L320 256c-17.7 0-32 14.3-32 32s14.3 32 32 32l96 0c53 0 96 43 96 96s-43 96-96 96l-276.4 0c8.7-9.9 19.3-22.6 30-36.8c6.3-8.4 12.8-17.6 19-27.2L416 448c17.7 0 32-14.3 32-32s-14.3-32-32-32l-96 0c-53 0-96-43-96-96s43-96 96-96l39.8 0c-21-31.5-39.8-67.7-39.8-96c0-53 43-96 96-96s96 43 96 96zM117.1 489.1c-3.8 4.3-7.2 8.1-10.1 11.3l-1.8 2-.2-.2c-6 4.6-14.6 4-20-1.8C59.8 473 0 402.5 0 352c0-53 43-96 96-96s96 43 96 96c0 30-21.1 67-43.5 97.9c-10.7 14.7-21.7 28-30.8 38.5l-.6 .7zM128 352a32 32 0 1 0 -64 0 32 32 0 1 0 64 0zM416 128a32 32 0 1 0 0-64 32 32 0 1 0 0 64z"/></symbol>
-        <symbol id="i-sun" viewBox="0 0 512 512"><path d="M361.5 1.2c5 2.1 8.6 6.6 9.6 11.9L391 121l107.9 19.8c5.3 1 9.8 4.6 11.9 9.6s1.5 10.7-1.6 15.2L446.9 256l62.3 90.3c3.1 4.5 3.7 10.2 1.6 15.2s-6.6 8.6-11.9 9.6L391 391 371.1 498.9c-1 5.3-4.6 9.8-9.6 11.9s-10.7 1.5-15.2-1.6L256 446.9l-90.3 62.3c-4.5 3.1-10.2 3.7-15.2 1.6s-8.6-6.6-9.6-11.9L121 391 13.1 371.1c-5.3-1-9.8-4.6-11.9-9.6s-1.5-10.7 1.6-15.2L65.1 256 2.8 165.7c-3.1-4.5-3.7-10.2-1.6-15.2s6.6-8.6 11.9-9.6L121 121 140.9 13.1c1-5.3 4.6-9.8 9.6-11.9s10.7-1.5 15.2 1.6L256 65.1 346.3 2.8c4.5-3.1 10.2-3.7 15.2-1.6zM160 256a96 96 0 1 1 192 0 96 96 0 1 1 -192 0zm224 0a128 128 0 1 0 -256 0 128 128 0 1 0 256 0z"/></symbol>
-        <symbol id="i-tag" viewBox="0 0 448 512"><path d="M0 80L0 229.5c0 17 6.7 33.3 18.7 45.3l176 176c25 25 65.5 25 90.5 0L418.7 317.3c25-25 25-65.5 0-90.5l-176-176c-12-12-28.3-18.7-45.3-18.7L48 32C21.5 32 0 53.5 0 80zm112 32a32 32 0 1 1 0 64 32 32 0 1 1 0-64z"/></symbol>
-        <symbol id="i-universal-access" viewBox="0 0 512 512"><path d="M0 256a256 256 0 1 1 512 0A256 256 0 1 1 0 256zm161.5-86.1c-12.2-5.2-26.3 .4-31.5 12.6s.4 26.3 12.6 31.5l11.9 5.1c17.3 7.4 35.2 12.9 53.6 16.3l0 50.1c0 4.3-.7 8.6-2.1 12.6l-28.7 86.1c-4.2 12.6 2.6 26.2 15.2 30.4s26.2-2.6 30.4-15.2l24.4-73.2c1.3-3.8 4.8-6.4 8.8-6.4s7.6 2.6 8.8 6.4l24.4 73.2c4.2 12.6 17.8 19.4 30.4 15.2s19.4-17.8 15.2-30.4l-28.7-86.1c-1.4-4.1-2.1-8.3-2.1-12.6l0-50.1c18.4-3.5 36.3-8.9 53.6-16.3l11.9-5.1c12.2-5.2 17.8-19.3 12.6-31.5s-19.3-17.8-31.5-12.6L338.7 175c-26.1 11.2-54.2 17-82.7 17s-56.5-5.8-82.7-17l-11.9-5.1zM256 160a40 40 0 1 0 0-80 40 40 0 1 0 0 80z"/></symbol>
-        <symbol id="i-wifi" viewBox="0 0 640 512"><path d="M54.2 202.9C123.2 136.7 216.8 96 320 96s196.8 40.7 265.8 106.9c12.8 12.2 33 11.8 45.2-.9s11.8-33-.9-45.2C549.7 79.5 440.4 32 320 32S90.3 79.5 9.8 156.7C-2.9 169-3.3 189.2 8.9 202s32.5 13.2 45.2 .9zM320 256c56.8 0 108.6 21.1 148.2 56c13.3 11.7 33.5 10.4 45.2-2.8s10.4-33.5-2.8-45.2C459.8 219.2 393 192 320 192s-139.8 27.2-190.5 72c-13.3 11.7-14.5 31.9-2.8 45.2s31.9 14.5 45.2 2.8c39.5-34.9 91.3-56 148.2-56zm64 160a64 64 0 1 0 -128 0 64 64 0 1 0 128 0z"/></symbol>
-        <symbol id="i-wind" viewBox="0 0 512 512"><path d="M288 32c0 17.7 14.3 32 32 32l32 0c17.7 0 32 14.3 32 32s-14.3 32-32 32L32 128c-17.7 0-32 14.3-32 32s14.3 32 32 32l320 0c53 0 96-43 96-96s-43-96-96-96L320 0c-17.7 0-32 14.3-32 32zm64 352c0 17.7 14.3 32 32 32l32 0c53 0 96-43 96-96s-43-96-96-96L32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l384 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-32 0c-17.7 0-32 14.3-32 32zM128 512l32 0c53 0 96-43 96-96s-43-96-96-96L32 320c-17.7 0-32 14.3-32 32s14.3 32 32 32l128 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-32 0c-17.7 0-32 14.3-32 32s14.3 32 32 32z"/></symbol>
-        <symbol id="i-xmark" viewBox="0 0 384 512"><path d="M342.6 150.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192 210.7 86.6 105.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L146.7 256 41.4 361.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192 301.3 297.4 406.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.3 256 342.6 150.6z"/></symbol>
-        <!-- Geometric NYCTA Vignelli wayfinding arrows + copy/link utilities -->
-        <symbol id="i-nycta-arrow" viewBox="0 0 24 24"><path d="M2 10.2h14.4L11.6 5.4l2.5-2.5L23.2 12l-9.1 9.1-2.5-2.5 4.8-4.8H2z"/></symbol>
-        <symbol id="i-nycta-arrow-ne" viewBox="0 0 24 24"><path d="M6.4 4.2H19.8v13.4h-3.6v-7.2L6.6 20 4 17.4l9.6-9.6H6.4z"/></symbol>
-        <symbol id="i-copy" viewBox="0 0 448 512"><path d="M208 0L332.1 0c12.7 0 24.9 5.1 33.9 14.1l67.9 67.9c9 9 14.1 21.2 14.1 33.9L448 336c0 26.5-21.5 48-48 48l-192 0c-26.5 0-48-21.5-48-48l0-288c0-26.5 21.5-48 48-48zM48 128l80 0 0 64-64 0 0 256 192 0 0-32 64 0 0 48c0 26.5-21.5 48-48 48L48 512c-26.5 0-48-21.5-48-48L0 176c0-26.5 21.5-48 48-48z"/></symbol>
-        <symbol id="i-link" viewBox="0 0 640 512"><path d="M579.8 267.7c56.5-56.5 56.5-148 0-204.5c-50-50-128.8-56.5-186.3-15.4l-1.6 1.1c-14.4 10.3-17.7 30.3-7.4 44.6s30.3 17.7 44.6 7.4l1.6-1.1c32.1-22.9 76-19.3 103.8 8.6c31.5 31.5 31.5 82.5 0 114L422.3 334.8c-31.5 31.5-82.5 31.5-114 0c-27.9-27.9-31.5-71.8-8.6-103.8l1.1-1.6c10.3-14.4 6.9-34.4-7.4-44.6s-34.4-6.9-44.6 7.4l-1.1 1.6C206.5 251.2 213 330 263 380c56.5 56.5 148 56.5 204.5 0L579.8 267.7zM60.2 244.3c-56.5 56.5-56.5 148 0 204.5c50 50 128.8 56.5 186.3 15.4l1.6-1.1c14.4-10.3 17.7-30.3 7.4-44.6s-30.3-17.7-44.6-7.4l-1.6 1.1c-32.1 22.9-76 19.3-103.8-8.6C74 372 74 321 105.5 289.5L217.7 177.2c31.5-31.5 82.5-31.5 114 0c27.9 27.9 31.5 71.8 8.6 103.9l-1.1 1.6c-10.3 14.4-6.9 34.4 7.4 44.6s34.4 6.9 44.6-7.4l1.1-1.6C433.5 260.8 427 182 377 132c-56.5-56.5-148-56.5-204.5 0L60.2 244.3z"/></symbol>
-    </svg>
-    <!-- Apply the theme before first paint: saved choice, else the OS setting (see js/theme.js) -->
-    <script>
-        (function () {
-            var saved = null;
-            try { saved = localStorage.getItem('theme-v2'); } catch (e) {}
-            var light = saved ? saved === 'light'
-                              : window.matchMedia('(prefers-color-scheme: light)').matches;
-            if (light) document.body.classList.add('light-theme');
-        })();
-    </script>
+    <a href="#main" class="skip-link">Skip to content</a>
 
-    <!-- Accessibility skip link -->
-    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <!-- Sections live in html/*.html. Locally js/loader.js fetches them into these placeholders;
+         on deploy dev/build.py writes them in, so the live page is complete HTML. -->
+    <div id="frag-header"></div>
 
-    <!-- ── Nav placeholder (replaced by loader.js) ── -->
-    <div id="frag-nav">
-        <div class="v2-skeleton v2-sk-nav">
-            <div class="v2-sk-logo-wrap">
-                <div class="v2-sk-item v2-sk-logo-badge"></div>
-                <div class="v2-sk-item v2-sk-logo-text"></div>
-            </div>
-            <div class="v2-sk-nav-pills">
-                <div class="v2-sk-item v2-sk-pill"></div>
-                <div class="v2-sk-item v2-sk-pill"></div>
-                <div class="v2-sk-item v2-sk-pill"></div>
-                <div class="v2-sk-item v2-sk-pill"></div>
-                <div class="v2-sk-item v2-sk-pill"></div>
-            </div>
-            <div class="v2-sk-nav-right">
-                <div class="v2-sk-item v2-sk-square"></div>
-                <div class="v2-sk-item v2-sk-square"></div>
-                <div class="v2-sk-item v2-sk-btn-pill"></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Accessibility Lab side panel (persistent, built by js/a11y.js) -->
-    <aside id="a11y-panel" role="complementary" aria-label="Accessibility design notes" aria-hidden="true"></aside>
-
-    <main id="main-content">
-
-        <!-- Hero -->
-        <div id="frag-hero">
-            <div class="v2-skeleton v2-sk-hero">
-                <div class="v2-sk-hero-left">
-                    <div class="v2-sk-item v2-sk-badge"></div>
-                    <div class="v2-sk-item v2-sk-h1-a"></div>
-                    <div class="v2-sk-item v2-sk-h1-b"></div>
-                    <div class="v2-sk-item v2-sk-h1-c"></div>
-                    <div class="v2-sk-item v2-sk-desc-a"></div>
-                    <div class="v2-sk-item v2-sk-desc-b"></div>
-                    <div class="v2-sk-item v2-sk-desc-c"></div>
-                    <div class="v2-sk-cta-row">
-                        <div class="v2-sk-item v2-sk-cta-a"></div>
-                        <div class="v2-sk-item v2-sk-cta-b"></div>
-                        <div class="v2-sk-item v2-sk-cta-c"></div>
-                    </div>
-                </div>
-                <div class="v2-sk-hero-right">
-                    <div class="v2-sk-item v2-sk-asl-card"></div>
-                </div>
-            </div>
-        </div>
-
-        <!-- At a glance: three project tiles -->
-        <div id="frag-impact">
-            <div class="v2-skeleton v2-sk-impact">
-                <div class="v2-sk-impact-inner">
-                    <div class="v2-sk-item v2-sk-impact-hdr"></div>
-                    <div class="v2-sk-metrics-wrap">
-                        <div class="v2-sk-item v2-sk-metric-cell"></div>
-                        <div class="v2-sk-item v2-sk-metric-cell"></div>
-                        <div class="v2-sk-item v2-sk-metric-cell"></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Below-fold sections — simple pulse blocks -->
-        <div id="frag-story">
-            <div class="v2-skeleton v2-sk-section">
-                <div class="v2-sk-item v2-sk-block"></div>
-            </div>
-        </div>
-        <div id="frag-work">
-            <div class="v2-skeleton v2-sk-section">
-                <div class="v2-sk-item v2-sk-block"></div>
-            </div>
-        </div>
-        <div id="frag-research">
-            <div class="v2-skeleton v2-sk-section">
-                <div class="v2-sk-item v2-sk-block"></div>
-            </div>
-        </div>
-        <div id="frag-stack">
-            <div class="v2-skeleton v2-sk-section">
-                <div class="v2-sk-item v2-sk-block"></div>
-            </div>
-        </div>
-        <div id="frag-contact">
-            <div class="v2-skeleton v2-sk-section">
-                <div class="v2-sk-item v2-sk-block"></div>
-            </div>
-        </div>
-
-        <!-- Persistent controls belong to the main landmark for screen-reader navigation. -->
-        <a href="Shravan_Chandra_Resume.pdf" class="resume-fab" download aria-label="Download Resume">
-            <svg class="icon" aria-hidden="true"><use href="#i-file-arrow-down"/></svg>
-        </a>
-        <button id="back-to-top" class="back-to-top" aria-label="Back to top">
-            <svg class="icon" aria-hidden="true"><use href="#i-arrow-up"/></svg>
-        </button>
-        <div id="copy-status" class="v2-sr-only" aria-live="polite"></div>
+    <main id="main">
+        <div id="frag-cover"></div>
+        <div id="frag-tracks"></div>
+        <div id="frag-discography"></div>
+        <div id="frag-bonus"></div>
+        <div id="frag-personnel"></div>
+        <div id="frag-back"></div>
     </main>
 
-    <footer>
-        <div class="container v2-footer-colophon">
-            <span class="v2-footer-stop">End of the line</span>
-            <span class="v2-footer-meta">Set in Helvetica &amp; Fira Code · Plain HTML, CSS &amp; JS</span>
-            <!-- Which map you're reading: named after the MTA's daytime and Late Nights diagrams -->
-            <span class="v2-footer-edition"><span class="v2-ed-night"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg> Late Nights map</span><span class="v2-ed-day">Daytime map</span></span>
-            <span class="v2-footer-copy">&copy; <span id="year"></span> Shravan Chandra</span>
-        </div>
-    </footer>
+    <div id="frag-overlays"></div>
 
-    <!-- js/loader.js fetches html/* fragments; js/main.js waits until they're injected -->
     <script src="js/loader.js"></script>
     <script type="module" src="js/main.js"></script>
 </body>

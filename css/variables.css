@@ -1,87 +1,62 @@
-/* ─────────────────────────────────────────────────────────────
-   Subway signage palette — Dark is the default
-   ─────────────────────────────────────────────────────────────
-   Rules the rest of the CSS follows:
-     · Colour = route. Accents only on route bullets and lines; text stays
-       black or white. --v2-neural / --v2-data / --v2-inference are the
-       text-safe versions, for the few places colour carries meaning in text.
-     · Signs (--sign-*) are black with white type in BOTH themes.
-     · Circles are reserved for route bullets; everything else is a rectangle.
-     · No gradients, glows or tinted shadows.
-
-   Route fills (--r-*) and the letters on them (--r-*-on) reach ≥4.5:1.
-   Fills reach ≥3:1 against the dark page; on the light page, yellow and
-   lime don't, so bullets and lines carry a thin outline there (signage.css).
-
-   Motion tokens referenced by JS (utils.js, demo.js):
-     --spring-bounce  used in updateLetterDisplay() and demo tick()
-     --spring-smooth  available for future JS use
-   ───────────────────────────────────────────────────────────── */
-:root {
-    color-scheme: dark;   /* native scrollbars / form controls match the theme */
-    --spring-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
-    --spring-smooth: cubic-bezier(0.22, 0.61, 0.36, 1);
-
-    --font-sign: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
-    --font-mono: 'Fira Code', ui-monospace, Menlo, monospace;   /* code, logs, live data only */
-    --radius: 4px;
-
-    --v2-bg:          #1c1d1f;   /* charcoal, as on the Late Nights map, so black signs stand off the ground */
-    --v2-surface:     #232427;
-    --v2-band:        #232427;   /* alternate section background */
-    --v2-surface-hi:  #2c2d30;
-    --v2-surface-hi2: #36373a;
-    --v2-border:      #3a3b3e;
-    --v2-text:        #f2f2f2;
-    --v2-text-dim:    #cccccc;   /* 10.5:1 on the page — signage wants high contrast */
-    --v2-text-muted:  #a8a8a8;   /* ≥4.8:1 on every surface incl. surface-hi2 */
-    --v2-neural:      #d264c8;   /* purple — the 7 */
-    --v2-data:        #2fae5a;   /* green — the 4 5 6 */
-    --v2-inference:   #ff6319;   /* orange — the B D F M */
-    --v2-on-inference: #0a0a0a;
-    --v2-on-neural:    #0a0a0a;
-    --v2-focus:       #fccc0a;
-
-    /* Signs */
-    --sign-bg:   #050505;
-    --sign-text: #f5f5f5;
-    --sign-dim:  #bdbdbd;
-    --sign-rule: #f5f5f5;
-
-    /* Route fills + the letter colour on each */
-    --r-blue:   #0062cf; --r-blue-on:   #ffffff;
-    --r-orange: #ff6319; --r-orange-on: #0a0a0a;
-    --r-lime:   #6cbe45; --r-lime-on:   #0a0a0a;
-    --r-teal:   #00a1de; --r-teal-on:   #0a0a0a;   /* R · research & coursework (distinct from S green) */
-    --r-brown:  #996633; --r-brown-on:  #ffffff;
-    --r-grey:   #6d6e71; --r-grey-on:   #ffffff;
-    --r-yellow: #fccc0a; --r-yellow-on: #0a0a0a;
-    --r-red:    #d6302a; --r-red-on:    #ffffff;
-    --r-green:  #00873c; --r-green-on:  #ffffff;
-    --r-purple: #b933ad; --r-purple-on: #ffffff;
-    --r-none:   #262626; --r-none-on:   #ffffff;   /* letter with no route */
+/* ── Tokens ───────────────────────────────────────────────────────────
+   Two themes. "Sleeve" = the paper sleeve (light); "Vinyl" = the record itself (dark).
+   --paper and --ink swap, so every "ink on paper" element inverts on its own.
+   Colour meaning: red = Side A (industry), blue = Side B (research) and links,
+   gold = the needle / now (the playing track, the chapter you're on, NOW).
+   --side is set per track/case: Side A's numbers and labels are red, Side B's blue. Album art stays dark in both themes (see .mini). */
+:root,
+[data-theme="sleeve"] {
+    color-scheme: light;
+    --paper: #EFE7D6;
+    --paper2: #F6F1E6;
+    --card: #FFFDF8;
+    --hover: #E8DFCB;
+    --ink: #17171A;
+    --red: #D2421B;
+    --blue: #1E44C2;
+    --link: #1E44C2;
+    --gold: #E3A92B;
+    --groove1: #121214;
+    --groove2: #1D1D21;
+    --rim: #3A3A40;
+    --shadow: rgba(23, 23, 26, .25);
+    --scrim: rgba(23, 23, 26, .55);
+    --sleeve-art: #16161A;
+    /* Side colours for text (darker red than --red, so small text passes 4.5 : 1 on every surface) */
+    --a-ink: #B5351A;
+    --b-ink: #1E44C2;
 }
 
-/* Light theme = the map: warm paper ground, saturated lines, signs stay black.
-   Keep the tint this subtle: warmer reads as yellowed on warm-shifted screens.
-   Cards are near-white so they lift off the paper; insets (chips, tracks) sit below them. */
-:root:has(body.light-theme) { color-scheme: light; }
-body.light-theme {
-    --v2-bg:          #f4f1ea;
-    --v2-band:        #f9f7f2;
-    --v2-surface:     #fdfcf9;
-    --v2-surface-hi:  #efebe4;
-    --v2-surface-hi2: #e4dfd5;
-    --v2-border:      #d6d0c4;
-    --v2-text:        #111111;
-    --v2-text-dim:    #333333;   /* ≥9.5:1 on every light surface */
-    --v2-text-muted:  #57534c;   /* ≥5.7:1 on every light surface incl. surface-hi2 */
-    --v2-neural:      #a3249a;
-    --v2-data:        #007a33;
-    --v2-inference:   #c2410c;
-    --v2-on-inference: #ffffff;
-    --v2-on-neural:    #ffffff;
-    --v2-focus:       #0062cf;
+[data-theme="vinyl"] {
+    color-scheme: dark;
+    --paper: #141416;
+    --paper2: #1B1B1E;
+    --card: #202024;
+    --hover: #2A2A2F;
+    --ink: #EFE7D6;
+    --red: #E4572E;
+    --blue: #3B5FE0;
+    --link: #9DB2FF;
+    --gold: #E9B23C;
+    --groove1: #0E0E10;
+    --groove2: #2B2B30;
+    --rim: #6A6A72;
+    --shadow: rgba(0, 0, 0, .6);
+    --scrim: rgba(0, 0, 0, .7);
+    --sleeve-art: #24242A;
+    --a-ink: #F07A55;
+    --b-ink: #9DB2FF;
+}
 
-    --r-none:   #3a3a3a;   /* route fills otherwise stay the same in both themes */
+:root {
+    --f-disp: 'Archivo Black', Impact, 'Arial Black', sans-serif;
+    --f-text: Newsreader, Georgia, 'Times New Roman', serif;
+    --f-mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+    --max: 1320px;
+    --gutter: 32px;
+    --head-h: 62px;
+}
+
+@media (max-width: 560px) {
+    :root { --gutter: 18px; }
 }

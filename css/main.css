@@ -1,20 +1,12 @@
-/* Local entry point. On deploy, dev/build.py concatenates these files in this order
-   into one content-hashed bundle, so there are no version strings to keep in sync. */
+/* Entry stylesheet. dev/build.py concatenates these @imports (in order) into one hashed file. */
 @import 'variables.css';
 @import 'base.css';
-@import 'signage.css';
-@import 'skeleton.css';
-@import 'a11y.css';
-@import 'nav.css';
-@import 'cards.css';
-@import 'hero.css';
-@import 'impact.css';
-@import 'demo.css';
-@import 'story.css';
-@import 'stack.css';
-@import 'research.css';
-@import 'contact.css';
+@import 'header.css';
+@import 'cover.css';
+@import 'tracks.css';
+@import 'sections.css';
+@import 'bonus.css';
+@import 'gatefold.css';
+@import 'player.css';
 @import 'search.css';
-@import 'webcam.css';
-/* M3 Expressive spring keyframes + interaction rules — must be last */
-@import 'animations.css';
+@import 'a11y.css';

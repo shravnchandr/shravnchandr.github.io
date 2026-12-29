@@ -24,6 +24,7 @@ desktop.ini
 *.py
 !dev/build.py
 !dev/import_asl_model.py
+!dev/make_cards.py
 
 # Build output (dev/build.py → deployed by .github/workflows/pages.yml)
 _site/
@@ -44,5 +45,9 @@ resume.pdf
 LinkedIn/
 dev/linkedin-banner.html
 
-# MTA maps: design reference only, not licensed for reproduction
-NYC Maps/
+
+# The original photo stays local; the page uses assets/img/me.jpg (720px, black and white)
+assets/img/me.png
+
+# The GitHub profile repo (shravnchandr/shravnchandr), kept here to mirror the site; pushed separately
+dev/shravnchandr/

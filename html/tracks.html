@@ -1,0 +1,138 @@
+<!-- ── Tracklist + liner notes ──────────────────────────
+     Each track links to its liner notes (#notes-a1 …), so the page works without JS;
+     js/tracks.js turns the links into a selector and shows one set of notes at a time.
+     data-chord = the chord the mini player plays for that track (js/sound.js). -->
+<section class="band" id="tracks" aria-labelledby="tl-h">
+  <div class="tl-grid">
+    <div>
+      <p class="mono kick">PROJECTS · INDUSTRY &amp; RESEARCH</p>
+      <div class="tl-head">
+        <h2 id="tl-h" class="disp h2">Tracklist</h2>
+        <div class="row js-only">
+          <div class="sidebtns mono" role="group" aria-label="Choose a side">
+            <button type="button" data-side="A" aria-pressed="true">Side A</button>
+            <button type="button" data-side="B" aria-pressed="false">Side B</button>
+          </div>
+          <button type="button" class="ghost mono" id="playSide">▶ Play this side</button>
+        </div>
+      </div>
+      <div class="side" id="side-a" data-side="A">
+        <p class="side-lbl mono">SIDE A · INDUSTRY · 6 MIN</p>
+        <ol class="tracks" aria-label="Side A">
+        <li data-chord="C E G"><a class="trk" id="trk-a1" href="#notes-a1" data-track="a1"><span class="n mono">01</span><span><span class="tt">Predictive maintenance<span class="tag case">FULL CASE</span></span><span class="tr">€300K+ a year · testing 4 months shorter</span></span><span class="len mono">1 min</span></a></li>
+        <li data-chord="F A C"><a class="trk" id="trk-a2" href="#notes-a2" data-track="a2"><span class="n mono">02</span><span><span class="tt">Valfred<span class="tag case">FULL CASE</span></span><span class="tr">Data requests: hours → 2 minutes</span></span><span class="len mono">2 min</span></a></li>
+        <li data-chord="G B D"><a class="trk" id="trk-a3" href="#notes-a3" data-track="a3"><span class="n mono">03</span><span><span class="tt">40 TB telemetry pipeline</span><span class="tr">Half the processing time and compute</span></span><span class="len mono">1 min</span></a></li>
+        <li data-chord="E G B"><a class="trk" id="trk-a4" href="#notes-a4" data-track="a4"><span class="n mono">04</span><span><span class="tt">Circuit-board cost estimates</span><span class="tr">60–90 minutes → 5–10, with 30% less error</span></span><span class="len mono">1 min</span></a></li>
+        <li data-chord="A C E"><a class="trk" id="trk-a5" href="#notes-a5" data-track="a5"><span class="n mono">05</span><span><span class="tt">Goldman Sachs</span><span class="tr">Trade bookings 65% faster</span></span><span class="len mono">1 min</span></a></li>
+        </ol>
+        <button type="button" class="ghost mono flip js-only" data-flip="B">Flip to Side B<span class="wide"> · research &amp; accessible AI</span> →</button>
+      </div>
+      <div class="side" id="side-b" data-side="B">
+        <p class="side-lbl mono">SIDE B · RESEARCH &amp; ACCESSIBLE AI · 8 MIN + LIVE</p>
+        <p class="side-intro">Research on the people models miss: Deaf signers they’ve never seen, and artists too small to be heard.</p>
+        <ol class="tracks" aria-label="Side B">
+        <li data-chord="A C E"><a class="trk" id="trk-b1" href="#notes-b1" data-track="b1"><span class="n mono">01</span><span><span class="tt">ASL Guide<span class="tag case">FULL CASE</span></span><span class="tr">84% on signers it never saw</span></span><span class="len mono">2 min</span></a></li>
+        <li data-chord="D F A"><a class="trk" id="trk-b2" href="#notes-b2" data-track="b2"><span class="n mono">02</span><span><span class="tt">Signer-independent recognition<span class="tag case">FULL CASE</span></span><span class="tr">53% → 73% for new Deaf signers</span></span><span class="len mono">2 min</span></a></li>
+        <li data-chord="G B D"><a class="trk" id="trk-b3" href="#notes-b3" data-track="b3"><span class="n mono">03</span><span><span class="tt">A Skip Is Not a No<span class="tag case">FULL CASE</span></span><span class="tr">38% more artists people come to love</span></span><span class="len mono">2 min</span></a></li>
+        <li data-chord="E G B"><a class="trk" id="trk-b4" href="#notes-b4" data-track="b4"><span class="n mono">04</span><span><span class="tt">IEEE ICCAR 2022</span><span class="tr">90%+ on 15 sign phrases, in real time</span></span><span class="len mono">1 min</span></a></li>
+        <li data-chord="F A C"><a class="trk" id="trk-b5" href="#notes-b5" data-track="b5"><span class="n mono">05</span><span><span class="tt">Retinopathy classifier</span><span class="tr">0.96 kappa · interpretable grading</span></span><span class="len mono">1 min</span></a></li>
+        <li class="hidden-track"><a class="trk" href="#bonus" data-hidden="true"><span class="n mono">06</span><span><span class="tt">Try ASL Guide live<span class="tag">BONUS</span></span><span class="tr">Hidden track · fingerspell to your camera</span></span><span class="len mono">live</span></a></li>
+        </ol>
+        <button type="button" class="ghost mono flip js-only" data-flip="A">← Flip to Side A<span class="wide"> · industry</span></button>
+      </div>
+      <p class="mono hint">Track lengths are reading times. FULL CASE tracks open into a gatefold with the whole story. <span class="js-only">Use ↑ ↓ to move between tracks.</span></p>
+    </div>
+    <div class="notes-stack">
+      <article class="notes" id="notes-a1" data-track="a1" aria-labelledby="notes-a1-h">
+        <p class="kick mono">LINER NOTES · A1</p>
+        <h3 class="disp" id="notes-a1-h">Predictive maintenance</h3>
+        <p class="credit mono">Bosch · Senior ML Engineer · 2025–2026</p>
+        <p class="internal mono">INTERNAL WORK · NO PUBLIC CODE · DESCRIBED AT A PUBLIC-SAFE LEVEL</p>
+        <p class="body">Endurance tests ran for about six months, and failures showed up only after two or three. I owned the anomaly-detection model end to end: batch preprocessing of 40+ TB of telemetry on Databricks and PySpark, training and validating an autoencoder, and running detection in production as scheduled jobs. Validated on held-out sets from the hardware team at about 97% precision and 99% recall.</p>
+        <blockquote><p class="k mono">PRODUCER’S NOTE · THE KEY DECISION</p><p class="q">An autoencoder that learns what a normal 12-second window looks like, so one model covers hundreds of components and 100+ ECUs.</p></blockquote>
+        <div class="foot"><p class="metric disp">€300K+</p><a class="pill mono" href="a1/" data-open="a1">Open the gatefold · full case →</a></div>
+      </article>
+      <article class="notes" id="notes-a2" data-track="a2" aria-labelledby="notes-a2-h">
+        <p class="kick mono">LINER NOTES · A2</p>
+        <h3 class="disp" id="notes-a2-h">Valfred</h3>
+        <p class="credit mono">Bosch · Applied GenAI · design doc to deployment</p>
+        <p class="internal mono">INTERNAL WORK · NO PUBLIC CODE · DESCRIBED AT A PUBLIC-SAFE LEVEL</p>
+        <p class="body">Engineers had to message a data engineer, explain the need, and wait an hour to a few days. I wrote the design doc, then orchestrated a multi-agent assistant on GPT-4o with embedding-based schema retrieval and self-healing SQL agents, deployed via MLflow and Unity Catalog. On ~500 test queries, 65% were right first time and ~81% within three attempts.</p>
+        <blockquote><p class="k mono">PRODUCER’S NOTE · THE KEY DECISION</p><p class="q">Retrieve only the relevant schema instead of sending all of it: the same accuracy, and prompts stay small as tables are added.</p></blockquote>
+        <div class="foot"><p class="metric disp">~81%</p><a class="pill mono" href="a2/" data-open="a2">Open the gatefold · full case →</a></div>
+      </article>
+      <article class="notes" id="notes-a3" data-track="a3" aria-labelledby="notes-a3-h">
+        <p class="kick mono">LINER NOTES · A3</p>
+        <h3 class="disp" id="notes-a3-h">40 TB telemetry pipeline</h3>
+        <p class="credit mono">Bosch · Data infrastructure</p>
+        <p class="internal mono">INTERNAL WORK · NO PUBLIC CODE · DESCRIBED AT A PUBLIC-SAFE LEVEL</p>
+        <p class="body">Architected the Databricks/PySpark batch pipeline that preprocesses high-frequency sensor data for anomaly detection and other projects, using query optimisations and broadcast joins. On one project, a 2–3 hour run dropped to under one.</p>
+        <blockquote><p class="k mono">PRODUCER’S NOTE · THE KEY DECISION</p><p class="q">Broadcast the small tables and fix the queries before buying more compute.</p></blockquote>
+        <div class="foot"><p class="metric disp">½ compute</p></div>
+      </article>
+      <article class="notes" id="notes-a4" data-track="a4" aria-labelledby="notes-a4-h">
+        <p class="kick mono">LINER NOTES · A4</p>
+        <h3 class="disp" id="notes-a4-h">Circuit-board cost estimates</h3>
+        <p class="credit mono">Bosch · Software Developer · 2021–2023</p>
+        <p class="internal mono">INTERNAL WORK · NO PUBLIC CODE · DESCRIBED AT A PUBLIC-SAFE LEVEL</p>
+        <p class="body">A Python and Flask tool that estimates the price of a circuit board’s components: an Excel file goes in, and the estimate comes back as one. Processing time fell from 60–90 minutes to 5–10, and estimate error by 30% against quoted prices.</p>
+        <blockquote><p class="k mono">PRODUCER’S NOTE · THE KEY DECISION</p><p class="q">Keep Excel in and out, because the hardware team shouldn’t have to learn a new tool; put the work underneath, in sharper matching of each component and its price.</p></blockquote>
+        <div class="foot"><p class="metric disp">5–10 min</p></div>
+      </article>
+      <article class="notes" id="notes-a5" data-track="a5" aria-labelledby="notes-a5-h">
+        <p class="kick mono">LINER NOTES · A5</p>
+        <h3 class="disp" id="notes-a5-h">Goldman Sachs</h3>
+        <p class="credit mono">Goldman Sachs · Junior Analyst (Intern) · Jan – Jul 2021</p>
+        <p class="internal mono">INTERNAL WORK · NO PUBLIC CODE · DESCRIBED AT A PUBLIC-SAFE LEVEL</p>
+        <p class="body">Automated the step where people copied trade details from one form to another and checked them, making trade bookings 65% faster than the manual process. The first release before nearly five years at Bosch.</p>
+        <blockquote><p class="k mono">PRODUCER’S NOTE · THE KEY DECISION</p><p class="q">Let the tool copy the details across and compare them field by field, and keep people for the final check.</p></blockquote>
+        <div class="foot"><p class="metric disp">65%</p></div>
+      </article>
+      <article class="notes" id="notes-b1" data-track="b1" aria-labelledby="notes-b1-h">
+        <p class="kick mono">LINER NOTES · B1</p>
+        <h3 class="disp" id="notes-b1-h">ASL Guide</h3>
+        <p class="credit mono">Personal project · built and launched end to end</p>
+        <p class="body">A free app for learning ASL: recognition, translation and practice. Its fingerspelling model reads hand landmarks from the camera in the browser, so camera frames never leave the device; the server is only used for translation.</p>
+        <blockquote><p class="k mono">PRODUCER’S NOTE · THE KEY DECISION</p><p class="q">Classification runs in the browser, so camera frames never leave the user’s device and recognition doesn’t wait on a server.</p></blockquote>
+        <div class="foot"><p class="metric disp">84%</p><a class="pill mono" href="b1/" data-open="b1">Open the gatefold · full case →</a></div>
+        <p class="out"><a class="ghost mono" href="https://asl-app-673053352013.us-central1.run.app" target="_blank" rel="noopener" aria-label="ASL Guide, the live app (opens in a new tab)">Live app ↗</a><a class="ghost mono" href="https://github.com/shravnchandr/ASL-App" target="_blank" rel="noopener" aria-label="ASL Guide code on GitHub (opens in a new tab)">Code ↗</a><a class="ghost mono" href="#bonus">Try the model live ↓</a></p>
+      </article>
+      <article class="notes" id="notes-b2" data-track="b2" aria-labelledby="notes-b2-h">
+        <p class="kick mono">LINER NOTES · B2</p>
+        <h3 class="disp" id="notes-b2-h">Signer-independent recognition</h3>
+        <p class="credit mono">Research · 2024 – now</p>
+        <p class="body">Models scored 97% on people they trained on and 68% on new ones, and a bigger model did not close the gap. The limit was the variety of signers, not the model. Widening it and auditing the data moved accuracy for 11 unseen Deaf signers from 53% to 73%.</p>
+        <blockquote><p class="k mono">PRODUCER’S NOTE · THE KEY DECISION</p><p class="q">Fix the data before trusting the numbers, and set the pass criteria before seeing results.</p></blockquote>
+        <div class="foot"><p class="metric disp">73%</p><a class="pill mono" href="b2/" data-open="b2">Open the gatefold · full case →</a></div>
+        <p class="out"><a class="ghost mono" href="https://github.com/shravnchandr/Sign-Language-Translation" target="_blank" rel="noopener" aria-label="Sign-language recognition research code on GitHub (opens in a new tab)">Code ↗</a></p>
+      </article>
+      <article class="notes" id="notes-b3" data-track="b3" aria-labelledby="notes-b3-h">
+        <p class="kick mono">LINER NOTES · B3</p>
+        <h3 class="disp" id="notes-b3-h">A Skip Is Not a No</h3>
+        <p class="credit mono">Research · 2026 · public listening logs from Yandex Music</p>
+        <p class="body">Should a music app show you an artist again after you skip them? On ten months of public listening logs, penalising skips made recommendations slightly worse, and the artists people had sampled but never finished were some of the best places to look. A ranking model that knows how people skipped found 38% more loved discoveries than a simple mix of two baselines, and 2.5 times as many by smaller artists, in one test planned in advance on 140,891 listeners kept aside from the start.</p>
+        <blockquote><p class="k mono">PRODUCER’S NOTE · THE KEY DECISION</p><p class="q">Judge it on the artists people keep coming back to, and count smaller artists separately: an overall score hid that the standard model found almost none of theirs.</p></blockquote>
+        <div class="foot"><p class="metric disp">+38%</p><a class="pill mono" href="b3/" data-open="b3">Open the gatefold · full case →</a></div>
+        <p class="out"><a class="ghost mono" href="https://github.com/shravnchandr/music_discovery" target="_blank" rel="noopener" aria-label="A Skip Is Not a No, code on GitHub (opens in a new tab)">Code ↗</a><a class="ghost mono" href="https://github.com/shravnchandr/music_discovery/blob/main/docs/article.md" target="_blank" rel="noopener" aria-label="A Skip Is Not a No, the article (opens in a new tab)">Article ↗</a></p>
+      </article>
+      <article class="notes" id="notes-b4" data-track="b4" aria-labelledby="notes-b4-h">
+        <p class="kick mono">LINER NOTES · B4</p>
+        <h3 class="disp" id="notes-b4-h">IEEE ICCAR 2022</h3>
+        <p class="credit mono">Capstone, PES University · IEEE ICCAR 2022</p>
+        <p class="body">A dynamic sign-language translator: lightweight real-time recognition using MediaPipe hand landmarks and XGBoost classification. Presented at the 8th International Conference on Control, Automation and Robotics.</p>
+        <blockquote><p class="k mono">PRODUCER’S NOTE · THE KEY DECISION</p><p class="q">Hand landmarks and a gradient-boosted classifier: light enough to run in real time.</p></blockquote>
+        <div class="foot"><p class="metric disp">90%+</p></div>
+        <p class="out"><a class="ghost mono" href="https://doi.org/10.1109/ICCAR55106.2022.9782661" target="_blank" rel="noopener" aria-label="The IEEE ICCAR 2022 paper (opens in a new tab)">IEEE paper ↗</a></p>
+      </article>
+      <article class="notes" id="notes-b5" data-track="b5" aria-labelledby="notes-b5-h">
+        <p class="kick mono">LINER NOTES · B5</p>
+        <h3 class="disp" id="notes-b5-h">Retinopathy classifier</h3>
+        <p class="credit mono">Research · computer vision for healthcare</p>
+        <p class="body">A ResNet50 transfer-learning classifier for diabetic retinopathy severity on fundus images, pre-trained on EyePACS and retrained on APTOS. 92.95% accuracy on hold-out data across 5 severity grades.</p>
+        <blockquote><p class="k mono">PRODUCER’S NOTE · THE KEY DECISION</p><p class="q">Grad-CAM, Grad-CAM++ and Score-CAM saliency maps on every prediction, so each grade can be checked against the regions that drove it.</p></blockquote>
+        <div class="foot"><p class="metric disp">0.96 κ</p></div>
+      </article>
+    </div>
+  </div>
+  <p class="sr" id="trackLive" aria-live="polite"></p>
+</section>

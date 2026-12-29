@@ -1,0 +1,291 @@
+<!-- ── Overlays: the gatefold (full cases), the mini player, the Accessibility Lab panel ──
+     The four cases below are also built into their own pages, /a1/ /a2/ /b1/ /b2/ ("singles"),
+     by dev/build.py, so each can be shared with its own link preview. Edit them here only. -->
+<dialog class="gate" id="gate" aria-labelledby="gate-where">
+  <div class="gate-in">
+    <div class="gate-bar">
+      <span class="where mono" id="gate-where">GATEFOLD</span>
+      <button type="button" class="ghost mono" id="gate-print">Print this case</button>
+      <a class="ghost mono" id="gate-single" href="a1/">Share link</a>
+      <button type="button" class="pill mono" id="gate-close" aria-label="Close the gatefold">Close the sleeve ✕</button>
+      <div class="gate-prog" aria-hidden="true"><i id="gate-prog"></i></div>
+    </div>
+    <div class="gate-scroll" id="gate-scroll">
+  <article class="case" id="case-a1" data-track="a1" data-title="Predictive maintenance" data-sub="Autoencoder anomaly detection on 40+ TB of sensor telemetry" aria-labelledby="a1-title">
+    <nav class="chapters mono" aria-label="Chapters · reading time">
+      <ol>
+        <li><a href="#a1-c1"><span class="t">00:00</span>At a glance</a></li>
+        <li><a href="#a1-c2"><span class="t">00:08</span>Problem</a></li>
+        <li><a href="#a1-c3"><span class="t">00:18</span>What I owned</a></li>
+        <li><a href="#a1-c4"><span class="t">00:29</span>Result</a></li>
+        <li><a href="#a1-c5"><span class="t">00:35</span>The key decision</a></li>
+        <li><a href="#a1-c6"><span class="t">00:41</span>Why an autoencoder</a></li>
+        <li><a href="#a1-c7"><span class="t">00:55</span>How it’s measured</a></li>
+        <li><a href="#a1-c8"><span class="t">01:07</span>Signal chain</a></li>
+      </ol>
+    </nav>
+    <div class="spread">
+      <div class="page l">
+        <p class="kick mono">THE FULL CASE · SIDE A · TRACK 01</p>
+        <h2 class="disp" id="a1-title">Predictive maintenance</h2>
+        <p class="sub">Autoencoder anomaly detection on 40+ TB of sensor telemetry</p>
+        <p class="credit mono">Bosch · Senior ML Engineer · 2025–2026</p>
+        <p class="internal mono">INTERNAL WORK · NO PUBLIC CODE · DESCRIBED AT A PUBLIC-SAFE LEVEL</p>
+        <div class="results" id="a1-c1">
+          <div><p class="v">4 mo</p><p class="c">shorter testing cycles</p></div>
+          <div><p class="v">€300K+</p><p class="c">estimated annualised savings</p></div>
+          <div><p class="v">½</p><p class="c">the processing time and compute on the 40+ TB pipeline</p></div>
+        </div>
+            <section class="sec" id="a1-c2"><h3>Problem</h3><p>Endurance tests run continuously for about six months, and failures typically appear only after two to three months, when a component fails or drifts outside its expected intervals. Catching that late meant long cycles and damaged parts.</p></section>
+            <section class="sec" id="a1-c3"><h3>What I owned</h3><p>The model end to end: data handling and batch preprocessing of 40+ TB of high-frequency telemetry on Databricks/PySpark, training and validating the autoencoder, and running detection in production as scheduled Databricks jobs, with real-time runs on demand.</p></section>
+            <section class="sec" id="a1-c4"><h3>Result</h3><p>Testing cycles shortened by 4 months, with an estimated €300K+ in annualised savings; processing time and Databricks compute on the 40+ TB pipeline halved.</p></section>
+      </div>
+      <div class="page r">
+            <div class="pull" id="a1-c5"><p class="k mono">PRODUCER’S NOTE · THE KEY DECISION</p><p class="q">An autoencoder that learns what a normal 12-second window looks like, so one model covers hundreds of components and 100+ ECUs.</p></div>
+            <section class="sec" id="a1-c6"><h3>Why an autoencoder</h3><p>Whether a measurement is anomalous is judged over a 12-second window, across hundreds of components and 100+ ECUs. An autoencoder learns what those 12 seconds should look like and flags any window that doesn’t match. One approach scales across every component, rather than a separate rule or model for each.</p></section>
+            <section class="sec" id="a1-c7"><h3>How it’s measured</h3><p>€300K+ is an annualised estimate, from reduced test-bench downtime and fewer components damaged thanks to earlier detection. The model was validated on separate validation and test sets of measurements supplied by the hardware team before rollout, reaching about 97% precision and 99% recall.</p></section>
+            <section class="sec" id="a1-c8"><h3>Signal chain · public-safe overview</h3>
+              <ol class="chain">
+                <li class="node">sensor telemetry · 40+ TB</li>
+                <li class="edge">batch · Databricks · PySpark</li>
+                <li class="node">12-second measurement windows</li>
+                <li class="edge">autoencoder · expected behaviour</li>
+                <li class="node">window doesn’t match</li>
+                <li class="edge">scheduled jobs</li>
+                <li class="node">anomaly flags → engineers</li>
+              </ol>
+            </section>
+            <ul class="tags" aria-label="Stack"><li>Autoencoder</li><li>Anomaly detection</li><li>Databricks</li><li>PySpark</li><li>Scheduled jobs</li></ul>
+      </div>
+    </div>
+  </article>
+  <article class="case" id="case-a2" data-track="a2" data-title="Valfred" data-sub="Natural-language queries over Bosch testing platforms" aria-labelledby="a2-title">
+    <nav class="chapters mono" aria-label="Chapters · reading time">
+      <ol>
+        <li><a href="#a2-c1"><span class="t">00:00</span>At a glance</a></li>
+        <li><a href="#a2-c2"><span class="t">00:09</span>Problem</a></li>
+        <li><a href="#a2-c3"><span class="t">00:22</span>What I owned</a></li>
+        <li><a href="#a2-c4"><span class="t">00:36</span>Result</a></li>
+        <li><a href="#a2-c5"><span class="t">00:44</span>The key decision</a></li>
+        <li><a href="#a2-c6"><span class="t">00:50</span>Schema retrieval</a></li>
+        <li><a href="#a2-c7"><span class="t">01:07</span>Self-healing</a></li>
+        <li><a href="#a2-c8"><span class="t">01:17</span>How it’s measured</a></li>
+        <li><a href="#a2-c9"><span class="t">01:27</span>Signal chain</a></li>
+      </ol>
+    </nav>
+    <div class="spread">
+      <div class="page l">
+        <p class="kick mono">THE FULL CASE · SIDE A · TRACK 02</p>
+        <h2 class="disp" id="a2-title">Valfred</h2>
+        <p class="sub">Natural-language queries over Bosch testing platforms</p>
+        <p class="credit mono">Bosch · Applied GenAI · design doc to deployment</p>
+        <p class="internal mono">INTERNAL WORK · NO PUBLIC CODE · DESCRIBED AT A PUBLIC-SAFE LEVEL</p>
+        <div class="results" id="a2-c1">
+          <div><p class="v">1–2 min</p><p class="c">self-serve answer, vs. an hour to a few days</p></div>
+          <div><p class="v">~81%</p><p class="c">correct within three attempts</p></div>
+          <div><p class="v">65%</p><p class="c">correct on the first pass · ~500 test queries</p></div>
+        </div>
+            <section class="sec" id="a2-c2"><h3>Problem</h3><p>To get data from Bosch’s LEEPA/WebDVP testing platforms, engineers had to message or meet a data engineer, explain the requirement, wait for the query, and often go round again when a column was missing. Depending on who was free, that took an hour to a few days.</p></section>
+            <section class="sec" id="a2-c3"><h3>What I owned</h3><p>Wrote the design doc, then orchestrated a multi-agent assistant on GPT-4o with embedding-based schema retrieval and self-healing SQL agents, deployed via MLflow and Unity Catalog on Databricks. Used by the hardware team in my department; beta-tested with about 30 engineers and ready for production rollout, waiting on a platform migration when I left.</p></section>
+            <section class="sec" id="a2-c4"><h3>Result</h3><p>A request that took an hour to a few days became a self-serve question answered in about 1–2 minutes, most of it data retrieval, not the agent.</p></section>
+      </div>
+      <div class="page r">
+            <div class="pull" id="a2-c5"><p class="k mono">PRODUCER’S NOTE · THE KEY DECISION</p><p class="q">Retrieve only the relevant schema instead of sending all of it: the same accuracy, and prompts stay small as tables are added.</p></div>
+            <section class="sec" id="a2-c6"><h3>Schema retrieval</h3><p>The model needs to know which tables and columns exist. I tested sending the whole documented schema with every question against embedding the descriptions and sending only the closest. Accuracy was similar, so I chose retrieval: it shrank the schema text about 4× in local tests, and the full schema would only grow. The trade-off: it can leave out a table the query needs.</p></section>
+            <section class="sec" id="a2-c7"><h3>Self-healing</h3><p>When generated SQL fails to execute, a repair step sends the failing query and its error back to the model and runs the rewrite; after two retries (three attempts) it stops and reports the error to the user.</p></section>
+            <section class="sec" id="a2-c8"><h3>How it’s measured</h3><p>About 500 internal test queries, built with the hardware and data teams and each checked for correctness. 65% were answered correctly on the first pass; self-healing recovered 45% of the remaining 35%, for ~81% overall.</p></section>
+            <section class="sec" id="a2-c9"><h3>Signal chain · public-safe overview</h3>
+              <ol class="chain">
+                <li class="node">engineer’s question</li>
+                <li class="edge">schema: nearest tables &amp; columns (embeddings)</li>
+                <li class="node">SQL agent → query testing data</li>
+                <li class="edge loop">↺ SQL error: repair &amp; retry (max 2)</li>
+                <li class="node">answer · MLflow + Unity Catalog</li>
+              </ol>
+            </section>
+            <ul class="tags" aria-label="Stack"><li>GPT-4o</li><li>Multi-agent</li><li>SQL</li><li>Embedding retrieval</li><li>Databricks</li><li>MLflow</li><li>Unity Catalog</li></ul>
+      </div>
+    </div>
+  </article>
+  <article class="case" id="case-b1" data-track="b1" data-title="ASL Guide" data-sub="ASL learning platform: recognition, translation, practice" aria-labelledby="b1-title">
+    <nav class="chapters mono" aria-label="Chapters · reading time">
+      <ol>
+        <li><a href="#b1-c1"><span class="t">00:00</span>At a glance</a></li>
+        <li><a href="#b1-c2"><span class="t">00:08</span>Why I built it</a></li>
+        <li><a href="#b1-c3"><span class="t">00:16</span>What I built</a></li>
+        <li><a href="#b1-c4"><span class="t">00:39</span>Result</a></li>
+        <li><a href="#b1-c5"><span class="t">00:53</span>Limitations</a></li>
+        <li><a href="#b1-c6"><span class="t">01:02</span>The key decision</a></li>
+        <li><a href="#b1-c7"><span class="t">01:08</span>How it’s measured</a></li>
+        <li><a href="#b1-c8"><span class="t">01:34</span>Signal chain</a></li>
+      </ol>
+    </nav>
+    <div class="spread">
+      <div class="page l">
+        <p class="kick mono">THE FULL CASE · SIDE B · TRACK 01</p>
+        <h2 class="disp" id="b1-title">ASL Guide</h2>
+        <p class="sub">ASL learning platform: recognition, translation, practice</p>
+        <p class="credit mono">Personal project · built and launched end to end</p>
+        <p class="out"><a class="ghost mono" href="https://asl-app-673053352013.us-central1.run.app" target="_blank" rel="noopener" aria-label="ASL Guide, the live app (opens in a new tab)">Live app ↗</a><a class="ghost mono" href="https://github.com/shravnchandr/ASL-App" target="_blank" rel="noopener" aria-label="ASL Guide code on GitHub (opens in a new tab)">Code ↗</a><a class="ghost mono" href="../#bonus">Try the model live ↓</a></p>
+        <div class="results" id="b1-c1">
+          <div><p class="v">84%</p><p class="c">fingerspelling on people it never saw · 36 classes</p></div>
+          <div><p class="v">31/31</p><p class="c">phrases right in the translation evaluation</p></div>
+          <div><p class="v">100</p><p class="c">signs across 10 levels</p></div>
+        </div>
+            <section class="sec" id="b1-c2"><h3>Why I built it</h3><p>A left-handed user signed to my model and it failed: I’d built for an imaginary user. Afterwards I mirrored landmarks during training and gathered data from left-handed signers.</p></section>
+            <section class="sec" id="b1-c3"><h3>What I built</h3><p>A full-stack platform: in-browser fingerspelling recognition (MediaPipe + TensorFlow.js); English → ASL translation in a single Gemini 3.1 Flash-Lite call that applies 11 documented ASL grammar rules, including the facial grammar a question needs, with a second model as fallback; a beta Signs mode that recognises 250 signs on the device; and a course of 100 signs over 10 levels with SM-2 spaced repetition. Every sign card is labelled Verified or AI generated, and proper nouns are spelled out letter by letter in code.</p></section>
+            <section class="sec" id="b1-c4"><h3>Result</h3><p>84% fingerspelling accuracy on people the model never saw, across 36 classes (91% leaving out handshapes a single frame can’t tell apart). A 31-phrase evaluation picked the model from seven Gemini candidates and showed one call per translation was as accurate as the earlier two-step pipeline (31/31), 2–3× faster and half the requests.</p></section>
+            <section class="sec" id="b1-c5"><h3>Limitations</h3><p>A study aid, not a substitute for fluent signers. Live on Cloud Run’s free tier, deployed automatically once the tests pass: 10 free translations a day per visitor, or add your own Gemini key.</p></section>
+      </div>
+      <div class="page r">
+            <div class="pull" id="b1-c6"><p class="k mono">PRODUCER’S NOTE · THE KEY DECISION</p><p class="q">Classification runs in the browser, so camera frames never leave the user’s device and recognition doesn’t wait on a server.</p></div>
+            <section class="sec" id="b1-c7"><h3>How it’s measured</h3><p>Every figure is on people the model never saw: train on all but one signer group, test on the one left out, across five public datasets. 84% over all 36 classes; 91% leaving out 2/V, 6/W, 9/F, 0/O (the same handshape in ASL) and J and Z (which need motion); 77% on a whole dataset it never saw. An earlier model’s 95.5% came from a split that leaked test data, so I retrained it and quote only these numbers now. The browser model gives the same top answer as PyTorch on all 200 test inputs.</p></section>
+            <section class="sec" id="b1-c8"><h3>Signal chain · public-safe overview</h3>
+              <ol class="chain">
+                <li class="node">camera feed</li>
+                <li class="edge">MediaPipe Hands · 21 landmarks</li>
+                <li class="node">MLP classifier · 36 classes · in the browser</li>
+                <li class="edge">5-frame rolling buffer</li>
+                <li class="node">stable prediction → React UI</li>
+                <li class="edge">POST /api/translate</li>
+                <li class="node">FastAPI · rate limit → cache (Redis + LRU)</li>
+                <li class="edge">cache miss</li>
+                <li class="node">one Gemini call · 11 ASL rules</li>
+                <li class="edge loop">↺ busy or out of quota → fallback model</li>
+                <li class="node">server checks against 100 verified signs</li>
+              </ol>
+            </section>
+            <ul class="tags" aria-label="Stack"><li>Gemini 3.1 Flash-Lite</li><li>TensorFlow.js</li><li>MediaPipe</li><li>FastAPI</li><li>Docker</li><li>Cloud Run</li></ul>
+      </div>
+    </div>
+  </article>
+  <article class="case" id="case-b2" data-track="b2" data-title="Signer-independent recognition" data-sub="From 250 isolated signs toward continuous signing, tested on people and cameras the model has never seen" aria-labelledby="b2-title">
+    <nav class="chapters mono" aria-label="Chapters · reading time">
+      <ol>
+        <li><a href="#b2-c1"><span class="t">00:00</span>At a glance</a></li>
+        <li><a href="#b2-c2"><span class="t">00:11</span>Found why sign models fail on new people</a></li>
+        <li><a href="#b2-c3"><span class="t">00:26</span>Extended it toward phrases</a></li>
+        <li><a href="#b2-c4"><span class="t">00:46</span>Checked the data before trusting the numbers</a></li>
+        <li><a href="#b2-c5"><span class="t">00:59</span>The key decision</a></li>
+        <li><a href="#b2-c6"><span class="t">01:03</span>The line so far</a></li>
+        <li><a href="#b2-c7"><span class="t">01:20</span>A caveat, stated</a></li>
+        <li><a href="#b2-c8"><span class="t">01:26</span>Signal chain</a></li>
+      </ol>
+    </nav>
+    <div class="spread">
+      <div class="page l">
+        <p class="kick mono">THE FULL CASE · SIDE B · TRACK 02</p>
+        <h2 class="disp" id="b2-title">Signer-independent recognition</h2>
+        <p class="sub">From 250 isolated signs toward continuous signing, tested on people and cameras the model has never seen</p>
+        <p class="credit mono">Research · 2024 – now</p>
+        <p class="out"><a class="ghost mono" href="https://github.com/shravnchandr/Sign-Language-Translation" target="_blank" rel="noopener" aria-label="Sign-language recognition research code on GitHub (opens in a new tab)">Code ↗</a></p>
+        <div class="results" id="b2-c1">
+          <div><p class="v">53→73%</p><p class="c">for 11 Deaf signers it never saw</p></div>
+          <div><p class="v">84.0%</p><p class="c">on new signers from WLASL</p></div>
+          <div><p class="v">85%</p><p class="c">right when confident (72% of signs)</p></div>
+        </div>
+            <section class="sec" id="b2-c2"><h3>01 · Found why sign models fail on new people</h3><p>The model scored 97% on people it trained on but 68% on new ones (7 folds grouped by signer), a 29-point gap that a bigger model and longer training didn’t close. The limit was the variety of signers in the training data, not the model, and that shaped everything after.</p></section>
+            <section class="sec" id="b2-c3"><h3>02 · Extended it toward phrases</h3><p>A CTC model over 250 signs learns from phrases stitched together from single-sign clips in three public datasets. On single signs from 11 Deaf signers in a dataset it never saw, it is right 73.2% of the time; real continuous signing isn’t validated yet. It runs on the user’s device, exported to ONNX; an fp16 export halves its size with no measurable loss, while int8 was rejected for a small but significant drop.</p></section>
+            <section class="sec" id="b2-c4"><h3>03 · Checked the data before trusting the numbers</h3><p>An audit found hand-tracking errors in 22% of clips and a dataset that counted the same hand twice. I rebuilt every dataset under one validated data contract and compared models against criteria set before the results, rejecting two candidates that failed them.</p></section>
+      </div>
+      <div class="page r">
+            <div class="pull" id="b2-c5"><p class="k mono">PRODUCER’S NOTE · THE KEY DECISION</p><p class="q">Fix the data before trusting the numbers, and set the pass criteria before seeing results.</p></div>
+            <section class="sec" id="b2-c6"><h3>The line so far</h3><p>2022 · IEEE paper: real-time recognition of 15 phrases. 2024 · Baselines on hand landmarks; surveyed public sign datasets. 2025–2026 · Deeper models: CNNs, Vision Transformers, Conformer and more. Oct 2026 · Found why models fail on new people. Nov 2026 · Toward phrases: three datasets, audited data. Next · On-device in the live ASL Guide app, in beta.</p></section>
+            <section class="sec" id="b2-c7"><h3>A caveat, stated</h3><p>87% on the same 11 signers when trained on others from their own dataset is research only, not shipped under its licence.</p></section>
+            <section class="sec" id="b2-c8"><h3>Signal chain · public-safe overview</h3>
+              <ol class="chain">
+                <li class="node">three public datasets</li>
+                <li class="edge">audit · one validated data contract</li>
+                <li class="node">phrases stitched from single-sign clips</li>
+                <li class="edge">CTC · 250 signs</li>
+                <li class="node">model, tested on unseen signers</li>
+                <li class="edge">ONNX export · fp16</li>
+                <li class="node">on the user’s device</li>
+              </ol>
+            </section>
+            <ul class="tags" aria-label="Stack"><li>PyTorch</li><li>Conformer</li><li>Graph networks</li><li>CTC</li><li>ONNX Runtime Web</li><li>MediaPipe</li></ul>
+      </div>
+    </div>
+  </article>
+  <article class="case" id="case-b3" data-track="b3" data-title="A Skip Is Not a No" data-sub="What skipped songs say about the music people come to love, and how smaller artists can be heard more" aria-labelledby="b3-title">
+    <nav class="chapters mono" aria-label="Chapters · reading time">
+      <ol>
+        <li><a href="#b3-c1"><span class="t">00:00</span>At a glance</a></li>
+        <li><a href="#b3-c2"><span class="t">00:08</span>The question</a></li>
+        <li><a href="#b3-c3"><span class="t">00:16</span>What I measured</a></li>
+        <li><a href="#b3-c4"><span class="t">00:31</span>What a skip says</a></li>
+        <li><a href="#b3-c5"><span class="t">00:43</span>The key decision</a></li>
+        <li><a href="#b3-c6"><span class="t">00:52</span>The model</a></li>
+        <li><a href="#b3-c7"><span class="t">01:05</span>How it’s measured</a></li>
+        <li><a href="#b3-c8"><span class="t">01:21</span>What it doesn’t show</a></li>
+        <li><a href="#b3-c9"><span class="t">01:35</span>Signal chain</a></li>
+      </ol>
+    </nav>
+    <div class="spread">
+      <div class="page l">
+        <p class="kick mono">THE FULL CASE · SIDE B · TRACK 03</p>
+        <h2 class="disp" id="b3-title">A Skip Is Not a&nbsp;No</h2>
+        <p class="sub">What skipped songs say about the music people come to love, and how smaller artists can be heard more</p>
+        <p class="credit mono">Research · 2026 · public listening logs from Yandex Music</p>
+        <p class="out"><a class="ghost mono" href="https://github.com/shravnchandr/music_discovery" target="_blank" rel="noopener" aria-label="A Skip Is Not a No, code on GitHub (opens in a new tab)">Code ↗</a><a class="ghost mono" href="https://github.com/shravnchandr/music_discovery/blob/main/docs/article.md" target="_blank" rel="noopener" aria-label="A Skip Is Not a No, the article (opens in a new tab)">Article ↗</a></p>
+        <div class="results" id="b3-c1">
+          <div><p class="v">+38%</p><p class="c">loved discoveries vs. a simple mix · 140,891 listeners</p></div>
+          <div><p class="v">2.5×</p><p class="c">as many by smaller artists</p></div>
+          <div><p class="v">3×</p><p class="c">as likely to be finished later as a similar unheard song</p></div>
+        </div>
+            <section class="sec" id="b3-c2"><h3>The question</h3><p>40 seconds into a song by someone new, you skip it. Should your music app ever show you that artist again? I tested that on Yambda: ten months of anonymised listening from Yandex Music.</p></section>
+            <section class="sec" id="b3-c3"><h3>What I measured</h3><p>Not whether people play what they’re shown, but whether they keep it. A <b>loved discovery</b>: someone chooses a song by an artist they had never finished one by, then comes back by choice on two more days within a month. <b>Smaller artists</b>, outside the group that takes 80% of plays, made up 29% of them.</p></section>
+            <section class="sec" id="b3-c4"><h3>What a skip says</h3><p>Penalising songs like recent skips made recommendations slightly worse. Next to a similar song never heard, a skipped song was three times as likely to be chosen and finished later (2.1% against 0.7%). Just listing the artists someone sampled but never finished matched the best standard model early on.</p></section>
+      </div>
+      <div class="page r">
+            <div class="pull" id="b3-c5"><p class="k mono">PRODUCER’S NOTE · THE KEY DECISION</p><p class="q">Judge it on the artists people keep coming back to, and count smaller artists separately. The standard model found 9.7% of loved discoveries, but only 0.6% of those by smaller artists.</p></div>
+            <section class="sec" id="b3-c6"><h3>The model</h3><p>An XGBoost ranking model picks 20 artists per listener from what similar listeners play, artist size and growth, sound, and how the listener skipped: how long ago, how far, how often, and who chose the song. Smaller artists get a fixed boost, a stated choice of values: in early tests, about 3% fewer overall and 43% more by them.</p></section>
+            <section class="sec" id="b3-c7"><h3>How it’s measured</h3><p>540,054 listeners were set aside before any model was built; the final test was planned in advance and ran once, on a later period. In a list of 20 it found 15.4% of loved discoveries (10.6% for smaller artists) against 11.2% (4.2%) for a simple mix of two baselines. Without the boost: 42% and 58% more. How people skipped, not only when, added 6%.</p></section>
+            <section class="sec" id="b3-c8"><h3>What it doesn’t show</h3><p>It looks back at past listening: only a live test could show the lists cause discoveries. One service, not compared with Yandex’s own recommender. The lists are more alike than the mix’s, the smallest artists are still hard to reach, and sound alone didn’t help brand-new ones. Every experiment, failures included, is in the repo.</p></section>
+            <section class="sec" id="b3-c9"><h3>Signal chain · public-safe overview</h3>
+              <ol class="chain">
+                <li class="node">listening logs · Yambda, up to 1M listeners</li>
+                <li class="edge">plays, skips, how far, who chose the song</li>
+                <li class="node">candidates: similar listeners, sampled artists, smaller artists</li>
+                <li class="edge">XGBoost ranking · a stated boost for smaller artists</li>
+                <li class="node">20 new artists for each listener</li>
+                <li class="edge">one pre-registered test · 140,891 listeners</li>
+                <li class="node">loved discoveries found</li>
+              </ol>
+            </section>
+            <ul class="tags" aria-label="Stack"><li>Recommender systems</li><li>XGBoost</li><li>PyTorch</li><li>Polars</li><li>Pre-registered evaluation</li></ul>
+      </div>
+    </div>
+  </article>
+    </div>
+    <div class="gate-foot">
+      <button type="button" class="ghost mono" id="gate-prev">← Previous</button>
+      <span class="gate-count mono" id="gate-count">FULL CASE 1 OF 4</span>
+      <button type="button" class="ghost mono" id="gate-next">Next →</button>
+    </div>
+  </div>
+</dialog>
+
+<div class="player" id="player" role="region" aria-label="Now playing" hidden>
+  <div class="pl-bar" aria-hidden="true"><i id="plBar"></i></div>
+  <div class="pl-disc" aria-hidden="true"><span id="plLabel"></span></div>
+  <div class="pl-meta">
+    <p class="pl-k mono" id="plK">SIDE A · 01 / 04</p>
+    <p class="pl-t" id="plT" aria-live="polite"></p>
+    <div class="pl-sub">
+      <!-- The chord's three notes, lit as each one plays: the music's visual twin -->
+      <span class="pl-dots mono" id="plDots" aria-hidden="true"><i>C</i><i>E</i><i>G</i></span>
+      <span class="pl-pips mono" id="plPips" role="group" aria-label="Tracks on this side"></span>
+    </div>
+  </div>
+  <div class="pl-ctrl">
+    <button type="button" id="plPrev" aria-label="Previous track"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2v12M14 2 5 8l9 6z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
+    <button type="button" id="plPause" aria-label="Pause"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" id="plPauseIco"><path d="M4 2h3v12H4zM9 2h3v12H9z" fill="currentColor"/></svg></button>
+    <button type="button" id="plNext" aria-label="Next track"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 2v12M2 2l9 6-9 6z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
+    <button type="button" id="plFlip" class="txt" hidden>Flip to Side B ↻</button>
+    <button type="button" id="plNotes" class="txt">Liner notes</button>
+    <button type="button" id="plStop" aria-label="Stop and close the player"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2 2 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  </div>
+</div>
+
+<aside class="a11y-panel" id="a11y-panel" aria-label="Accessibility Lab" aria-hidden="true"></aside>

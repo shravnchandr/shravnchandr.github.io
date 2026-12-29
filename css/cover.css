@@ -1,0 +1,83 @@
+/* ── Front cover ────────────────────────────────────────────────────── */
+.cover-sec {
+    display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 56px; align-items: center;
+    padding: 64px var(--gutter) 80px; max-width: var(--max); margin: 0 auto;
+}
+.sleeve-wrap { position: relative; }
+
+/* The platter holds the disc (which spins) and the tonearm (which doesn't) */
+.platter { position: absolute; top: 4%; right: -6%; width: 88%; aspect-ratio: 1; }
+html.js .platter { pointer-events: auto; }
+.disc {
+    position: absolute; inset: 0; border-radius: 50%; display: grid; place-items: center;
+    background: repeating-radial-gradient(circle at center, var(--groove1) 0 2px, var(--groove2) 2px 4px);
+    box-shadow: 0 0 0 2px var(--rim), 0 12px 32px var(--shadow);
+}
+.disc::after {
+    content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+    background: conic-gradient(from 30deg, transparent 0 8%, rgba(255,255,255,.10) 12%, transparent 18% 58%, rgba(255,255,255,.07) 62%, transparent 68%);
+}
+.disc .label { width: 34%; aspect-ratio: 1; border-radius: 50%; background: var(--red); display: grid; place-items: center; position: relative; z-index: 1; transition: background .4s; }
+.disc .label.b { background: var(--blue); }
+.disc .label b { position: absolute; top: 18%; font-family: var(--f-mono); font-size: 12px; color: #fff; letter-spacing: .1em; }
+.disc .hole { width: 12%; aspect-ratio: 1; border-radius: 50%; background: var(--paper); }
+.disc.spin { animation: spin 1.8s linear infinite; }
+html.js .disc { cursor: pointer; }            /* a click drops (or lifts) the needle: Play Side A */
+/* The dead wax's etched matrix line, faint, turning with the record */
+.disc .etch { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.disc .etch text { font-family: var(--f-mono); font-size: 4.6px; letter-spacing: .22em; fill: #EFE7D6; opacity: .38; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Tonearm: the needle moves from the outer groove inward as you read down the page */
+.arm { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; z-index: 3; pointer-events: none; color: var(--ink); }
+.arm .swing { transition: transform .35s cubic-bezier(.22, .61, .36, 1); }
+
+.sleeve { position: relative; z-index: 2; width: 82%; aspect-ratio: 1; background: var(--ink); color: var(--paper); overflow: hidden; box-shadow: 0 18px 40px var(--shadow); }
+.sleeve .s { position: absolute; }
+.sleeve .s1 { width: 62%; aspect-ratio: 1; border-radius: 50%; background: var(--blue); top: -12%; right: -14%; }
+.sleeve .s2 { width: 38%; aspect-ratio: 1; border-radius: 50%; background: var(--red); top: 30%; left: 8%; }
+.sleeve .s3 { width: 24%; height: 9%; background: var(--gold); top: 22%; left: 52%; }
+.sleeve .cat { position: absolute; left: 7%; top: 7%; margin: 0; font-size: 13px; letter-spacing: .12em; line-height: 1.7; }
+.sleeve .txt { position: absolute; left: 7%; right: 7%; bottom: 7%; }
+.sleeve h1 { margin: 0; font-size: clamp(40px, 6.4vw, 84px); line-height: .9; letter-spacing: -.01em; }
+
+.cover-copy .kick { margin-bottom: 18px; }
+.lede { margin: 0; font-size: clamp(26px, 2.6vw, 34px); line-height: 1.2; font-weight: 600; }
+.pitch { margin: 20px 0 0; font-size: 19px; line-height: 1.55; }
+.sides { margin: 24px 0 0; font-size: 13px; line-height: 1.7; }
+.cover-ctas { margin-top: 28px; }
+#playA { padding: 14px 22px; }
+
+/* The hype sticker: stuck on the shrink-wrap over the sleeve's top-right, hanging off its edge.
+   Big numbers in their side's colour, small words; it takes the card colour, so it flips with the theme. */
+.hype {
+    position: absolute; z-index: 3; top: 3.5%; left: calc(50% - 20px); width: 320px; padding: 10px 14px 8px;
+    background: var(--card); color: var(--ink); transform: rotate(-2.5deg);
+    border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent); box-shadow: 0 4px 12px var(--shadow);
+}
+.hype-k { margin: 0 0 4px; padding-bottom: 6px; border-bottom: 1.5px solid var(--ink); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
+.hype a { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; gap: 10px; padding: 4px 0; color: inherit; text-decoration: none; }
+.hype a + a { border-top: 1px dashed color-mix(in srgb, var(--ink) 30%, transparent); }
+.hype b { font-weight: 400; font-size: 28px; line-height: 1; }
+.hype .a b { color: var(--a-ink); } .hype .b b { color: var(--b-ink); }
+.hype span { font-size: 15px; line-height: 1.2; }
+.hype i { font-style: normal; font-family: var(--f-mono); font-size: 11px; opacity: .65; }
+.hype a:hover span { text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 900px) {
+    .cover-sec { grid-template-columns: 1fr; gap: 36px; padding-top: 32px; padding-bottom: 56px; }
+    .platter { display: none; }
+    .sleeve { width: 100%; max-width: 520px; }
+}
+
+/* Compact sticker where the sleeve is small (laptops up to 1250px, phones): below the catalogue line, above the name, clear of the tonearm */
+@media (max-width: 1250px) {
+    .hype { top: 27%; left: auto; width: 236px; padding: 8px 10px 6px; }
+    .hype-k { font-size: 10px; }
+    .hype b { font-size: 22px; }
+    .hype span { font-size: 13px; text-wrap: balance; }
+}
+@media (min-width: 901px) and (max-width: 1250px) { .hype { right: calc(18% - 10px); } }   /* the sleeve is 82% of the wrap: hang just past its edge */
+/* Below 900 the record is hidden and the sleeve stops at 520px: keep the wrap to the sleeve, so the sticker stays on it */
+@media (max-width: 900px) { .sleeve-wrap { max-width: 520px; } .hype { right: 2%; } }
+@media (max-width: 340px) { .hype { top: 25%; width: 206px; padding: 6px 9px 4px; } .hype-k { font-size: 9px; padding-bottom: 4px; } .hype a { padding: 2px 0; } .hype b { font-size: 18px; } .hype span { font-size: 12px; } }

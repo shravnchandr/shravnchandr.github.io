@@ -1,54 +1,40 @@
 /**
- * theme.js — theme toggle that follows the OS setting by default.
- *
- * The initial theme is applied by an inline script at the top of <body>
- * (index.html) so there is no flash; this module wires the toggle and keeps
- * following the OS while the visitor hasn't made their own choice.
- *
- * The two themes are named after the MTA's maps: dark is the "Late Nights" map
- * (crescent moon), light is the daytime map. The button shows the current map's
- * symbol; its label says what clicking does.
- *
- * localStorage key 'theme-v2': 'light' | 'dark' | absent (= follow the OS).
- * Choosing the theme the OS already uses clears the key, so the page goes
- * back to following the system.
+ * js/theme.js — Sleeve (light) / Vinyl (dark).
+ * The theme is applied before first paint by the inline script in index.html; this wires the
+ * button, remembers the choice, and follows the OS until the visitor picks one.
  */
+import { $ } from './utils.js';
 
-import { icon, showToast } from './utils.js';
+const KEY = 'record-theme';
+const root = document.documentElement;
 
-const KEY = 'theme-v2';
+function paint() {
+    // Names the current theme, like the sound button names the current sound state
+    const vinyl = root.dataset.theme === 'vinyl';
+    const lbl = $('#themeLbl'), btn = $('#theme');
+    if (lbl) lbl.textContent = vinyl ? 'Vinyl' : 'Sleeve';
+    // The phone's browser bar matches the page, also when the choice differs from the OS
+    document.querySelectorAll('meta[name="theme-color"]').forEach(m => {
+        m.content = vinyl ? '#141416' : '#EFE7D6';
+        m.removeAttribute('media');
+    });
+    btn?.setAttribute('aria-label', vinyl ? 'Theme: Vinyl (dark). Switch to Sleeve (light)' : 'Theme: Sleeve (light). Switch to Vinyl (dark)');
+    btn?.setAttribute('title', vinyl ? 'Theme: Vinyl (dark) · click for Sleeve' : 'Theme: Sleeve (light) · click for Vinyl');
+}
 
 export function initTheme() {
-    const btn  = document.getElementById('theme-toggle');
-    const body = document.body;
-    const mq   = window.matchMedia('(prefers-color-scheme: light)');
-
-    // localStorage throws SecurityError in private-browsing / strict-CSP
-    // environments; treat that as "no saved choice".
-    const saved = () => { try { return localStorage.getItem(KEY); } catch (_) { return null; } };
-
-    function apply(light) {
-        body.classList.toggle('light-theme', light);
-        if (btn) {
-            btn.replaceChildren(icon(light ? 'sun' : 'moon'));
-            const label = light ? 'Daytime map. Switch to the Late Nights map (dark)'
-                                : 'Late Nights map. Switch to the daytime map (light)';
-            btn.setAttribute('aria-label', label);
-            btn.title = light ? 'Daytime map · switch to Late Nights' : 'Late Nights map · switch to daytime';
-        }
-    }
-
-    apply(body.classList.contains('light-theme'));
-
-    mq.addEventListener('change', e => { if (!saved()) apply(e.matches); });
-
-    btn?.addEventListener('click', () => {
-        const light = !body.classList.contains('light-theme');
-        apply(light);
-        showToast(light ? 'Now showing: the daytime map' : 'Now showing: Late Nights');
-        try {
-            if (light === mq.matches) localStorage.removeItem(KEY);
-            else localStorage.setItem(KEY, light ? 'light' : 'dark');
-        } catch (_) {}
+    $('#theme')?.addEventListener('click', () => {
+        const next = root.dataset.theme === 'vinyl' ? 'sleeve' : 'vinyl';
+        root.dataset.theme = next;
+        try { localStorage.setItem(KEY, next); } catch (_) {}
+        paint();
     });
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
+        let saved = null;
+        try { saved = localStorage.getItem(KEY); } catch (_) {}
+        if (saved) return;
+        root.dataset.theme = e.matches ? 'vinyl' : 'sleeve';
+        paint();
+    });
+    paint();
 }

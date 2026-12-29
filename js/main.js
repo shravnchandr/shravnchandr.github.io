@@ -1,262 +1,127 @@
 /**
- * js/main.js — ES module entry point.
- * Imports core concerns from js/* and lazy-loads search.js and webcam.js on
- * first interaction to keep initial boot lean.
+ * js/main.js — ES module entry point. Waits for the sections (fetched by js/loader.js locally;
+ * already in the page when built), then wires each part of the record. Search loads on first use.
  */
+import { $, copyText, isModalOpen, scrollToEl, narrow } from './utils.js';
+import { initTheme } from './theme.js';
+import { initSound, chord } from './sound.js';
+import { initTracks, initTrackLinks, select, setSide, track, state } from './tracks.js';
+import { initPlayer } from './player.js';
+import { initTonearm } from './tonearm.js';
+import { initGatefold } from './gatefold.js';
+import { initBonus } from './bonus.js';
+import { initA11yLab } from './a11y.js';
 
-import { initTheme }    from './theme.js';
-import { initNav, initActiveNav } from './nav.js';
-import { initScroll, initSectionScroll } from './scroll.js';
-import { initASL, spellSequence } from './asl.js';
-import { initDemo }     from './demo.js';
-import { initA11yLab }  from './a11y.js';
-import { initHeroDemoPlacement } from './layout.js';
-import { initReveal, ensureVisible } from './reveal.js';
-import { markSectionsReady, isModalOpen, showToast, audioContextNow } from './utils.js';
-
-let _searchMod = null;
-async function openSearch() {
-    if (!_searchMod) {
-        _searchMod = await import('./search.js');
-        _searchMod.initSearch();
-    }
-    _searchMod.toggleSearch();
+/* ── Search: ⌘K / Ctrl K, loaded on first use ── */
+let searchMod = null;
+async function toggleSearch() {
+    searchMod = searchMod || await import('./search.js');
+    searchMod.toggleSearch();
 }
-
-function initLazySearch() {
-    const trigger = document.getElementById('search-trigger');
+function initSearchTrigger() {
     const isMac = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent);
+    const trigger = $('#search-trigger');
     if (trigger) {
-        const kbd = trigger.querySelector('kbd');
-        if (kbd) kbd.textContent = isMac ? '⌘K' : 'Ctrl K';
-        trigger.setAttribute('aria-label', `Search portfolio (${isMac ? '⌘K' : 'Ctrl+K'})`);
-        trigger.addEventListener('click', () => {
-            if (!isModalOpen()) openSearch();
-        });
+        trigger.querySelector('kbd').textContent = isMac ? '⌘K' : 'Ctrl K';
+        trigger.setAttribute('aria-label', `Search the record (${isMac ? '⌘K' : 'Ctrl+K'})`);
+        trigger.addEventListener('click', () => { if (!isModalOpen()) toggleSearch(); });
     }
-
     document.addEventListener('keydown', e => {
         if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
             e.preventDefault();
-            if (_searchMod?.isSearchOpen()) _searchMod.closeSearch();
-            else if (!isModalOpen()) openSearch();
+            if (searchMod?.isSearchOpen() || !isModalOpen()) toggleSearch();
         }
     });
 }
 
-function initLazyWebcam() {
-    const btn = document.getElementById('webcam-toggle');
-    if (!btn) return;
-    if (!navigator.mediaDevices?.getUserMedia) {
-        btn.closest('.v2-webcam-cta')?.remove();
+/* ── Back cover: copy email, the year ── */
+function initBack() {
+    const y = $('#year');
+    if (y) y.textContent = new Date().getFullYear();
+    const btn = $('#copyMail');
+    let timer = 0;
+    btn?.addEventListener('click', async () => {
+        const addr = btn.dataset.copy, msg = $('#copied');
+        msg.textContent = (await copyText(addr)) ? `✓ Copied ${addr}` : `${addr} (select and copy)`;
+        clearTimeout(timer);
+        timer = setTimeout(() => { msg.textContent = ''; }, 3000);
+    });
+}
+
+/* ── Deep links ──
+   #notes-a1 selects that track; #role-sr opens that role's liner notes. Addresses from the
+   previous (subway) version of the site, still on LinkedIn and résumés, land on their new home. */
+const LEGACY = {
+    'case-maintenance': '#a1', 'case-valfred': '#a2', 'case-asl-guide': '#b1', 'research-sign': '#b2',
+    'research-iccar': '#notes-b4', 'research-retinopathy': '#notes-b5',
+    overview: '#tracks', work: '#tracks', research: '#tracks', story: '#discography', education: '#role-pes',
+    'role-bosch-sr': '#role-sr', 'role-bosch-ml': '#role-mle', 'role-bosch-swe': '#role-dev', 'role-goldman': '#role-gs',
+    stack: '#personnel', contact: '#booking', now: '#booking', demo: '#bonus', 'main-content': '#main',
+};
+function fromHash() {
+    const raw = decodeURIComponent(location.hash.slice(1));
+    let h = raw.toLowerCase(), moved = h !== raw;   // the browser only scrolls to an exact id
+    if (LEGACY[h]) {
+        history.replaceState(null, '', LEGACY[h]); h = LEGACY[h].slice(1); moved = true;
+        if (/^[ab]\d$/.test(h)) return dispatchEvent(new HashChangeEvent('hashchange'));   // the gatefold opens it
+    }
+    // #side-a / #side-b: turn the record over, then show the tracklist
+    const side = h.match(/^side-([ab])$/);
+    if (side) {
+        setSide(side[1].toUpperCase(), null, { audible: false });
+        requestAnimationFrame(() => scrollToEl($('#tracks')));
         return;
     }
-    let webcamMod = null;
-    btn.addEventListener('click', async () => {
-        if (!webcamMod) {
-            btn.disabled = true;
-            const lbl = btn.querySelector('.v2-webcam-label');
-            if (lbl) lbl.textContent = 'Loading…';
-            try {
-                webcamMod = await import('./webcam.js');
-            } catch (err) {
-                console.error('[main] Failed to load webcam module:', err);
-                btn.disabled = false;
-                if (lbl) lbl.textContent = 'Try live';
-                return;
-            }
-        }
-        webcamMod.toggleWebcam();
-    });
-}
-
-function initSpellInput() {
-    const form  = document.getElementById('asl-spell-form');
-    const input = document.getElementById('asl-spell-input');
-    if (!form || !input) return;
-    form.addEventListener('submit', e => {
-        e.preventDefault();
-        const letters = input.value.toUpperCase().replace(/[^A-Z0-9]/g, '').split('');
-        if (!letters.length) return;
-        // Side B (js/music.js): MUSIC toggles sound, so A–G play their notes. Loaded only now,
-        // and the AudioContext starts inside this submit, a user gesture
-        if (letters.join('') === 'MUSIC') {
-            const pre = audioContextNow();   // now, inside the submit: Safari may not count it as a gesture after the import
-            import('./music.js').then(({ toggleMusic }) => {
-                const on = toggleMusic(pre);
-                showToast(on ? 'Side B: sound on. A–G play their notes (spell MUSIC again to stop)'
-                             : 'Side B: sound off. Stand clear of the closing doors', 4000);
-            });
-            // MUSIC has done its job even if the hand can't spell it (camera on, a word
-            // already playing, reduced motion): don't leave it sitting in the box
-            input.value = '';
-        }
-        const ok = spellSequence(letters);
-        if (ok) {
-            input.value = '';
-            input.placeholder = `Signing "${letters.join('')}"…`;
-            setTimeout(() => { input.placeholder = 'Spell a word (e.g. HI, UBC)'; }, 2500);
-        }
-    });
-}
-
-function initCopyButtons() {
-    const live = document.getElementById('copy-status');
-    function announce(msg) {
-        if (!live) return;
-        live.textContent = '';
-        requestAnimationFrame(() => { live.textContent = msg; });
+    const m = h.match(/^notes-([ab]\d)$/);
+    if (m && track(m[1])) {
+        select(m[1]);
+        requestAnimationFrame(() => scrollToEl(narrow() ? track(m[1]).notes : $('#tracks')));
+        return;
     }
-
-    async function copyText(text, btn, labelEl, doneText) {
-        try {
-            await navigator.clipboard.writeText(text);
-        } catch (_) {
-            const ta = document.createElement('textarea');
-            ta.value = text;
-            ta.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
-            document.body.appendChild(ta);
-            ta.select();
-            try { document.execCommand('copy'); } catch (__) {}
-            ta.remove();
-        }
-        const orig = labelEl ? labelEl.textContent : null;
-        if (labelEl) labelEl.textContent = doneText;
-        btn.classList.add('is-copied');
-        announce(doneText);
-        clearTimeout(btn._copyTimer);
-        btn._copyTimer = setTimeout(() => {
-            if (labelEl && orig !== null) labelEl.textContent = orig;
-            btn.classList.remove('is-copied');
-        }, 2000);
+    const role = h.match(/^role-(\w+)$/) && document.getElementById(h);
+    if (role) {
+        const d = role.querySelector('details');
+        if (d) d.open = true;
+        requestAnimationFrame(() => role.scrollIntoView({ block: 'start' }));
+        return;
     }
-
-    document.querySelectorAll('[data-copy-text]').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const label = btn.querySelector('[data-copy-label]');
-            copyText(btn.dataset.copyText, btn, label, 'Copied');
-        });
-    });
-
-    document.querySelectorAll('[data-copy-hash]').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const hash = btn.dataset.copyHash;
-            const url = `${location.origin}${location.pathname}#${hash}`;
-            const label = btn.querySelector('[data-copy-label]');
-            copyText(url, btn, label, 'Link copied');
-        });
-    });
+    // Any other section (including old addresses rewritten above, or a different case: #Tracks)
+    const target = h && !/^[ab]\d$/.test(h) && document.getElementById(h);
+    if (target && moved) requestAnimationFrame(() => target.scrollIntoView({ block: 'start' }));
 }
 
-function initStoryRouteFilter() {
-    const legend   = document.querySelector('#story .v2-legend');
-    const timeline = document.querySelector('#story .v2-timeline');
-    const edu      = document.getElementById('education');
-    if (!legend || !timeline) return;
-
-    const buttons = [...legend.querySelectorAll('button[data-route]')];
-    if (!buttons.length) return;
-    const stops = [...timeline.querySelectorAll('.v2-tl-item')];
-    let activeRoute = null;
-
-    function apply(route) {
-        activeRoute = activeRoute === route ? null : route;
-        timeline.classList.toggle('is-filtered', activeRoute !== null);
-        buttons.forEach(b => {
-            const on = b.dataset.route === activeRoute;
-            b.setAttribute('aria-pressed', String(on));
-            b.classList.toggle('is-active', on);
-        });
-        stops.forEach(stop => {
-            const routes = (stop.dataset.routes || '').split(' ');
-            const match = !activeRoute || routes.includes(activeRoute);
-            stop.classList.toggle('is-dimmed', !match);
-        });
-        if (edu) {
-            const eduRoutes = (edu.dataset.routes || '').split(' ');
-            edu.classList.toggle('is-dimmed', Boolean(activeRoute && !eduRoutes.includes(activeRoute)));
-        }
-    }
-
-    buttons.forEach(btn => btn.addEventListener('click', () => apply(btn.dataset.route)));
+/* ── Phone nav: a fade on the edge that still has links past it ── */
+function initNavEdge() {
+    const links = $('.links');
+    if (!links) return;
+    const mark = () => {
+        const more = links.scrollWidth - links.clientWidth;
+        links.classList.toggle('more-r', more > 2 && links.scrollLeft < more - 2);
+        links.classList.toggle('more-l', links.scrollLeft > 2);
+    };
+    links.addEventListener('scroll', mark, { passive: true });
+    addEventListener('resize', mark);
+    mark();
 }
 
-function initCore() {
-    const yearEl = document.getElementById('year');
-    if (yearEl) yearEl.textContent = new Date().getFullYear();
-
-    // Console note — for the engineer who opens DevTools
-    console.log(
-        '%c S %c Shravan Chandra · Machine Learning Engineer\n\n' +
-        '%cHow this page works:\n' +
-        '  · plain HTML partials, written into the page by a small Python build; no framework or bundler\n' +
-        '  · the ASL classifier (“Try live”) is a small MLP running in your browser: MediaPipe landmarks → softmax\n' +
-        '  · the design is a subway signage system: route bullets, line map, one CSS token file\n' +
-        '  · on the subway A–G are routes; in music they’re notes. Spell MUSIC in the hero’s box for Side B\n\n' +
-        'Source: github.com/shravnchandr/shravnchandr.github.io · Say hi: schandra.nyc@gmail.com',
-        'background:#6d6e71;color:#fff;border-radius:50%;padding:2px 7px;font-weight:700',
-        'color:inherit;font-weight:700;font-size:13px',
-        'color:inherit;font-size:12px;line-height:1.6'
-    );
-
+function init() {
     initTheme();
-    initReveal();   // in-page links and scrollToHash open the drawers around their target
-    initNav();
-    initScroll();
-    initASL();
+    initSound(() => { if (!state.playing) chord(track(state.id)?.chord, state.side); });   // no stab over the music
+    initTracks();
+    initTrackLinks();
+    initPlayer();
+    initTonearm();
+    initGatefold();
+    initBonus();
     initA11yLab();
-    initLazySearch();
-    initLazyWebcam();
-    initSpellInput();
-    // Side B was switched on earlier in this tab (js/music.js): keep it on after a reload
-    try {
-        if (sessionStorage.getItem('side-b') === '1') import('./music.js').then(m => m.restoreMusic());
-    } catch (_) {}
+    initSearchTrigger();
+    initBack();
+    initNavEdge();
+    fromHash();
+    addEventListener('hashchange', fromHash);
+    // On a very slow connection the inline fallback may have dropped html.js; everything works now
+    document.documentElement.classList.add('js');
+    window.__recordReady = true;
 }
 
-// Deep links (/#work, links from the 404 page or LinkedIn): jump once sections
-// are in — unless the visitor has already started scrolling.
-const SCROLL_KEYS = new Set(['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' ']);
-let _userScrolled = false;
-['wheel', 'touchmove'].forEach(ev =>
-    window.addEventListener(ev, () => { _userScrolled = true; }, { once: true, passive: true }));
-window.addEventListener('keydown', e => {
-    if (SCROLL_KEYS.has(e.key)) _userScrolled = true;
-}, { passive: true });
-
-function scrollToHash() {
-    if (_userScrolled || location.hash.length < 2) return;
-    let target = null;
-    try { target = document.querySelector(decodeURIComponent(location.hash)); } catch (_) { return; }
-    if (!target) return;
-    ensureVisible(target);   // /#demo opens the replay drawer, /#role-… its role drawer; a filtered-out case shows again
-    target.scrollIntoView({ behavior: 'instant', block: 'start' });
-}
-
-window.addEventListener('hashchange', () => {
-    if (location.hash.length < 2) return;
-    let target = null;
-    try { target = document.querySelector(decodeURIComponent(location.hash)); } catch (_) { return; }
-    if (!target) return;
-    // A hash typed or pasted by hand never went through the click handler in reveal.js
-    if (ensureVisible(target)) requestAnimationFrame(() => target.scrollIntoView({ behavior: 'instant', block: 'start' }));
-});
-
-function initSections() {
-    initActiveNav();
-    initSectionScroll();
-    initDemo();
-    initHeroDemoPlacement();   // may move the demo card, so scroll after it
-    initCopyButtons();
-    initStoryRouteFilter();
-    markSectionsReady();
-    scrollToHash();
-    // Late layout shifts (web font swap, images) can push the target off its mark — re-settle
-    document.fonts?.ready.then(() => requestAnimationFrame(scrollToHash));
-    if (document.readyState === 'complete') requestAnimationFrame(scrollToHash);
-    else window.addEventListener('load', () => requestAnimationFrame(scrollToHash), { once: true });
-}
-
-// In production (_site/), loader.js is omitted because all fragments are statically inlined.
-const frags = window.__fragments || { critical: Promise.resolve(), all: Promise.resolve() };
-frags.critical.then(initCore).then(() => frags.all).then(initSections);
+(window.__fragments?.all || Promise.resolve()).then(init);

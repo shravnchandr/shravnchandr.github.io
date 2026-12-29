@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<!-- A short link to the live ASL Guide app: shravnchandr.github.io/app → the Cloud Run URL.
+     Used on the LinkedIn card (LinkedIn/thumbnails/sources/asl-guide-live.html). GitHub Pages can't send
+     a real HTTP redirect, so this page forwards straight away (meta refresh, and location.replace so
+     Back doesn't land here again). If neither runs, the link below does the job. -->
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ASL Guide · opening the live app</title>
+    <meta name="robots" content="noindex">
+    <link rel="canonical" href="https://asl-app-673053352013.us-central1.run.app/">
+    <meta http-equiv="refresh" content="0; url=https://asl-app-673053352013.us-central1.run.app/">
+    <script>location.replace('https://asl-app-673053352013.us-central1.run.app/' + location.search + location.hash);</script>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <style>
+        :root { color-scheme: light dark; }
+        body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: #EFE7D6; color: #17171A;
+               font: 19px/1.55 Georgia, serif; }
+        @media (prefers-color-scheme: dark) { body { background: #141416; color: #EFE7D6; } a { color: #9DB2FF; } }
+        p { max-width: 34em; }
+        .k { font: 13px ui-monospace, Menlo, monospace; letter-spacing: .12em; text-transform: uppercase; }
+        a { color: #1E44C2; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <main>
+        <p class="k">SC-2027 · Side B · Track 01</p>
+        <p>Opening <a href="https://asl-app-673053352013.us-central1.run.app/">ASL Guide, the live app →</a></p>
+        <p class="k"><a href="/b1/">Or read the full case</a></p>
+    </main>
+</body>
+</html>

@@ -31,7 +31,8 @@ jobs:
       - name: Check the built page is static
         run: |
           ! grep -q 'id="frag-' _site/index.html
-          grep -q 'id="case-valfred"' _site/index.html
+          grep -q 'id="case-a2"' _site/index.html
+          test -f _site/a1/index.html && test -f _site/app/index.html
           grep -q 'href="css/site\.[0-9a-f]*\.css"' _site/index.html
       - uses: actions/upload-pages-artifact@v5
         with:

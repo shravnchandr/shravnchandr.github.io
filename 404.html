@@ -3,189 +3,246 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Station closed · Shravan Chandra</title>
+    <title>Track not found · Shravan Chandra</title>
     <meta name="robots" content="noindex">
-    <link rel="icon" href="/favicon.ico?v=2" sizes="48x48">
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
-    <!-- GitHub Pages serves this for any missing path (including nested ones),
-         so links are absolute and the styles are inline: no fragments. The only JS shows the
-         requested path and, for a guessable one (/resume, /projects …), a direct reroute. -->
-    <style>
-        :root {
-            color-scheme: dark;
-            --bg: #1c1d1f; --text: #f2f2f2; --dim: #cccccc; --border: #3a3b3e; --focus: #fccc0a;
-            --sign-bg: #050505; --sign-text: #f5f5f5; --sign-dim: #bdbdbd;
-            --font: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
-        }
-        @media (prefers-color-scheme: light) {
-            :root:not(.dark-theme) { color-scheme: light; --bg: #f4f1ea; --text: #111111; --dim: #333333; --border: #d6d0c4; --focus: #0062cf; }
-            :root:not(.dark-theme) .b { box-shadow: inset 0 0 0 1px rgba(0,0,0,.18); }
-        }
-        :root.light-theme { color-scheme: light; --bg: #f4f1ea; --text: #111111; --dim: #333333; --border: #d6d0c4; --focus: #0062cf; }
-        :root.light-theme .b { box-shadow: inset 0 0 0 1px rgba(0,0,0,.18); }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.55; -webkit-font-smoothing: antialiased; }
-        a { color: inherit; }
-        :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-        main { max-width: 820px; margin: 0 auto; padding: 40px 16px 64px; }
-
-        /* Whose site this is: the same logo as the site's nav */
-        .logo { display: inline-flex; align-items: center; gap: 12px; margin-bottom: 28px; font-size: 18px; font-weight: 700; text-decoration: none; }
-        .logo img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1.5px #5a5a5a; }
-
-        /* Service notice: a black sign with the white rule, in both themes */
-        .notice { position: relative; background: var(--sign-bg); color: var(--sign-text); border-radius: 4px; padding: 40px 32px 32px; }
-        .notice::before { content: ""; position: absolute; left: 0; right: 0; top: 10px; height: 3px; background: var(--sign-text); }
-        .kicker { display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--sign-dim); }
-        .kicker svg { width: 32px; height: 28px; flex: none; }   /* service-notice triangle */
-        h1 { margin-top: 18px; font-size: clamp(34px, 6vw, 54px); font-weight: 700; letter-spacing: -.03em; line-height: 1.05; }
-        .notice p { margin-top: 14px; font-size: 18px; color: var(--sign-dim); max-width: 46ch; }
-        .notice code { font-family: ui-monospace, Menlo, monospace; font-size: 15px; color: var(--sign-text); overflow-wrap: anywhere; }
-        .home { display: inline-flex; align-items: center; gap: 10px; margin-top: 26px; padding: 14px 22px; border-radius: 4px; background: var(--sign-text); color: var(--sign-bg); font-weight: 700; text-decoration: none; }
-
-        .home svg { width: 16px; height: 16px; fill: currentColor; }
-
-        /* "Alternate service": shown when the mistyped path looks like a known stop */
-        .reroute { margin-top: 26px; padding-top: 18px; border-top: 1px solid #3a3a3a; }
-        .reroute[hidden] { display: none; }
-        .reroute-k { font-size: 13px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--sign-dim); }
-        .reroute a { display: inline-flex; align-items: center; gap: 12px; margin-top: 10px; font-size: 22px; font-weight: 500; color: var(--sign-text); text-underline-offset: 5px; }
-        .reroute .b { width: 30px; height: 30px; font-size: 17px; }
-
-        /* The line map back to every section */
-        h2 { margin: 44px 0 18px; font-size: 15px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
-        ol { list-style: none; position: relative; }
-        ol::before { content: ""; position: absolute; left: 13px; top: 14px; bottom: 14px; width: 6px; background: var(--border); }
-        li { position: relative; }
-        li a { display: flex; align-items: center; gap: 14px; padding: 8px 0; font-size: 19px; font-weight: 500; text-decoration: none; }
-        li a:hover span:last-child { text-decoration: underline; text-underline-offset: 4px; }
-        .b { display: inline-grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; font-weight: 700; font-size: 18px; position: relative; z-index: 1; }
-        .red { background: #d6302a; color: #fff; } .blue { background: #0062cf; color: #fff; } .orange { background: #ff6319; color: #0a0a0a; }
-        .purple { background: #b933ad; color: #fff; } .yellow { background: #fccc0a; color: #0a0a0a; } .green { background: #00873c; color: #fff; }
-        .brown { background: #996633; color: #fff; } .grey { background: #6d6e71; color: #fff; }
-    </style>
+    <link rel="icon" href="/favicon.ico?v=3" sizes="48x48">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=IBM+Plex+Mono:wght@400;600&display=swap">
     <script>
         (function () {
-            var saved = null;
-            try { saved = localStorage.getItem('theme-v2'); } catch (e) {}
-            if (saved === 'light') document.documentElement.classList.add('light-theme');
-            else if (saved === 'dark') document.documentElement.classList.add('dark-theme');
+            var t = null;
+            try { t = localStorage.getItem('record-theme'); } catch (e) {}
+            document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'vinyl' : 'sleeve');
         })();
     </script>
+    <style>
+        /* Self-contained: a 404 can be served at any depth, so it can't rely on the hashed site CSS */
+        /* Same tokens as css/variables.css */
+        :root { color-scheme:light; --paper:#EFE7D6; --ink:#17171A; --card:#FFFDF8; --red:#D2421B; --link:#1E44C2; --gold:#E3A92B;
+                --disp:'Archivo Black', Impact, sans-serif; --serif:Newsreader, Georgia, serif; --mono:'IBM Plex Mono', ui-monospace, monospace; }
+        [data-theme="vinyl"] { color-scheme:dark; --paper:#141416; --ink:#EFE7D6; --card:#202024; --red:#E4572E; --link:#9DB2FF; --gold:#E9B23C; }
+        * { box-sizing:border-box; margin:0; }
+        html { background:var(--paper); }
+        body { background:var(--paper); color:var(--ink); font-family:var(--serif); font-size:19px; line-height:1.55; min-height:100vh;
+               display:grid; place-items:center; padding:40px 24px; -webkit-font-smoothing:antialiased; }
+        main { width:min(880px, 100%); display:grid; grid-template-columns:260px 1fr; gap:56px; align-items:center; }
+        .disc { width:260px; aspect-ratio:1; border-radius:50%; position:relative;
+                background:repeating-radial-gradient(circle, #121214 0 3px, #23232a 3px 6px); box-shadow:0 0 0 3px #3A3A40, 0 18px 40px rgba(0,0,0,.25);
+                display:grid; place-items:center; }
+        .disc::after { content:''; position:absolute; inset:34% 34%; border-radius:50%; background:var(--red); }
+        .disc span { position:relative; z-index:1; font-family:var(--mono); font-size:11px; letter-spacing:.12em; color:#EFE7D6; text-align:center; line-height:1.5; }
+        /* Turning at 33⅓ like the cover's record. The grooves look the same at any angle, so the turn
+           shows in the light across them; the label stays still so its text can be read. */
+        .disc::before { content:''; position:absolute; inset:0; border-radius:50%;
+                        background:conic-gradient(from 30deg, transparent 0 8%, rgba(255,255,255,.10) 12%, transparent 18% 58%, rgba(255,255,255,.07) 62%, transparent 68%);
+                        animation:spin 1.8s linear infinite; will-change:transform; }
+        @keyframes spin { to { transform:rotate(360deg); } }
+        @media (prefers-reduced-motion: reduce) { .disc::before { animation:none; } }
+        html.no-motion .disc::before { animation:none; }
+        /* Test pressing: a stamp on the label, the matrix etched in the run-out around it */
+        .disc .etch { position:absolute; inset:0; width:100%; height:100%; }
+        .disc .etch text { font-family:var(--mono); font-size:6.4px; letter-spacing:.2em; fill:#EFE7D6; opacity:.42; }
+        .disc .tp { display:block; font-size:.6em; letter-spacing:.06em; opacity:.85; border-top:1px solid currentColor; border-bottom:1px solid currentColor; margin-bottom:4px; padding:1px 0; }
+        .k { font-family:var(--mono); font-size:13px; letter-spacing:.12em; text-transform:uppercase; }
+        h1 { font-family:var(--disp); text-transform:uppercase; font-weight:400; font-size:clamp(44px, 7vw, 72px); line-height:.92; margin:12px 0 18px; }
+        code { font-family:var(--mono); font-size:.85em; background:var(--card); border:1px solid var(--ink); padding:1px 6px; overflow-wrap:anywhere; }
+        .reroute { margin:24px 0 0; border:2px solid var(--ink); background:var(--card); padding:16px 18px; }
+        .reroute .why { margin:4px 0 0; font-size:17px; font-style:italic; }
+        .reroute a { display:block; margin-top:6px; font-size:22px; font-weight:600; color:var(--ink); }
+        .home { display:inline-flex; align-items:center; gap:10px; margin-top:26px; padding:14px 20px; background:var(--ink); color:var(--paper);
+                font-family:var(--mono); font-weight:600; font-size:15px; text-decoration:none; border:2px solid var(--ink); }
+        .home:hover, .home:focus-visible { background:var(--link); border-color:var(--link); color:var(--paper); }
+        [data-theme="vinyl"] .home:hover, [data-theme="vinyl"] .home:focus-visible { color:#141416; }
+        a:hover { color:var(--link); }
+        /* The address, played: only A–G are notes, as on the hidden track */
+        .hear { display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; margin-top:18px; }
+        .hear button { font-family:var(--mono); font-weight:600; font-size:14px; padding:10px 14px; min-height:44px; background:var(--card); color:var(--ink); border:2px solid var(--ink); cursor:pointer; }
+        .hear button:hover { background:var(--ink); color:var(--paper); }
+        .hear small { font-family:var(--mono); font-size:12px; letter-spacing:.04em; }
+        #path .nt { text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:3px; }
+        #path .nt.on { background:var(--gold, #E9B23C); color:#17171A; text-decoration:none; }
+        nav { margin-top:30px; border-top:2px solid var(--ink); padding-top:14px; }
+        nav ol { list-style:none; padding:0; display:flex; flex-wrap:wrap; gap:6px 20px; font-family:var(--mono); font-size:14px; }
+        nav a { color:var(--ink); }
+        :focus-visible { outline:3px solid var(--link); outline-offset:2px; }
+        @media (max-width:700px) {
+            main { grid-template-columns:1fr; gap:28px; justify-items:start; }
+            .disc { width:150px; }
+            .disc span { font-size:8px; }
+            .disc .etch text { font-size:7.4px; }
+        }
+    </style>
 </head>
 <body>
     <main>
-        <a class="logo" href="/"><img src="/assets/img/memoji-128.jpg" alt="" width="36" height="36">Shravan Chandra</a>
-
-        <section class="notice" aria-labelledby="h">
-            <div class="kicker"><svg viewBox="0 0 32 28" aria-hidden="true"><path d="M16 1 31 27H1z" fill="#fccc0a"/><path d="M14.4 9h3.2l-.6 9.5h-2zM14.3 20.5h3.4v3.3h-3.4z" fill="#0a0a0a"/></svg>Service notice</div>
-            <h1 id="h">This station is closed.</h1>
-            <p>There's no page at <code id="path">this address</code>. Trains are running on every other line.</p>
+        <div class="disc" aria-hidden="true">
+            <!-- The matrix, etched in the run-out between the last groove and the label -->
+            <svg class="etch" viewBox="0 0 200 200" focusable="false"><defs><path id="ring" d="M100,100 m-42,0 a42,42 0 1,1 84,0 a42,42 0 1,1 -84,0"/></defs><text><textPath href="#ring">SC-2027-404 · NOTHING PRESSED HERE · ▽ ·</textPath></text></svg>
+            <span><b class="tp">TEST PRESSING</b>SIDE ?<br>TRACK 404</span>
+        </div>
+        <div>
+            <p class="k">SC-2027 · Track 404</p>
+            <h1>This track isn’t on the record.</h1>
+            <p>There’s nothing at <code id="path">this address</code>. The needle skipped; every other track still plays.</p>
             <div class="reroute" id="reroute" hidden>
-                <div class="reroute-k">Alternate service</div>
+                <p class="k" id="reroute-k">You might mean</p>
+                <p class="why" id="reroute-why" hidden></p>
                 <a id="reroute-link" href="/"></a>
             </div>
-            <a class="home" href="/">Board the next train <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10.2h14.4L11.6 5.4l2.5-2.5L23.2 12l-9.1 9.1-2.5-2.5 4.8-4.8H2z"/></svg></a>
-        </section>
-
-        <h2>Or transfer to</h2>
-        <nav aria-label="Sections">
-            <ol>
-                <li><a href="/#overview"><span class="b red" aria-hidden="true">1</span><span>At a Glance</span></a></li>
-                <li><a href="/#story"><span class="b blue" aria-hidden="true">2</span><span>Experience</span></a></li>
-                <li><a href="/#work"><span class="b orange" aria-hidden="true">3</span><span>Selected Work</span></a></li>
-                <li><a href="/#research"><span class="b purple" aria-hidden="true">4</span><span>Research</span></a></li>
-                <li><a href="/#stack"><span class="b green" aria-hidden="true">5</span><span>Stack</span></a></li>
-                <li><a href="/#contact"><span class="b grey" aria-hidden="true">6</span><span>Contact</span></a></li>
-            </ol>
-        </nav>
+            <div class="hear" id="hear" hidden>
+                <button type="button" id="hear-btn"></button>
+                <small id="hear-note"></small>
+            </div>
+            <a class="home" href="/">← Back to the record</a>
+            <nav aria-label="Sections">
+                <ol>
+                    <li><a href="/#tracks">Projects</a></li>
+                    <li><a href="/#discography">Experience</a></li>
+                    <li><a href="/#bonus">Try it live</a></li>
+                    <li><a href="/#personnel">Skills</a></li>
+                    <li><a href="/#booking">Contact</a></li>
+                </ol>
+            </nav>
+        </div>
     </main>
     <script>
-        // Show the path that was asked for (text only), with a line-break
-        // opportunity after each "/" so long paths wrap between segments
-        const pathEl = document.getElementById('path');
+        try { if (localStorage.getItem('record-motion') === 'off') document.documentElement.classList.add('no-motion'); } catch (e) {}
+
+        // Show the path that was asked for (as text), with a break opportunity after each "/".
+        // A–G letters are wrapped, so they can light up when the address is played.
+        var pathEl = document.getElementById('path'), shown = location.pathname;
+        try { shown = decodeURIComponent(shown); } catch (e) {}
         pathEl.textContent = '';
-        location.pathname.split(/(?<=\/)/).forEach((part, i) => {
-            if (i > 1) pathEl.appendChild(document.createElement('wbr'));   // not after the leading "/"
-            pathEl.appendChild(document.createTextNode(part));
+        var noteEls = [];
+        shown.split(/(?<=\/)/).forEach(function (part, i) {
+            if (i > 1) pathEl.appendChild(document.createElement('wbr'));
+            part.split(/([a-g])/i).forEach(function (bit, j) {
+                if (!bit) return;
+                if (j % 2) { var n = document.createElement('span'); n.className = 'nt'; n.textContent = bit; pathEl.appendChild(n); noteEls.push(n); }
+                else pathEl.appendChild(document.createTextNode(bit));
+            });
         });
 
-        // Mistyped or guessed paths (/resume, /cv, /projects, /asl …) get a direct reroute
-        const STOPS = [
-            [/^(resume|résumé|cv|shravan_chandra_resume)$/, 'Shravan_Chandra_Resume.pdf', 'Résumé (PDF)'],
-            [/^(work|projects?|portfolio|case-?stud(y|ies)|cases?)$/, '/#work', 'Selected Work', '3', 'orange'],
-            [/^(asl|asl-?guide|asl-?app)$/, '/#case-asl-guide', 'ASL Guide case study', '3', 'orange'],
-            [/^valfred$/, '/#case-valfred', 'Valfred case study', '3', 'orange'],
-            [/^(experience|about|story|career|jobs?)$/, '/#story', 'Experience', '2', 'blue'],
-            [/^(research|papers?|publications?|ieee)$/, '/#research', 'Research', '4', 'purple'],
-            [/^(demo|live|try|replay)$/, '/#demo', 'Pipeline replay (ASL Guide case study)', '3', 'orange'],
-            [/^(stack|skills|tools)$/, '/#stack', 'Stack', '5', 'green'],
-            [/^now$/, '/#now', 'Now (on the contact sign)', '6', 'grey'],
-            [/^(contact|hire|email|connect)$/, '/#contact', 'Contact', '6', 'grey'],
-            [/^(music|side-?b|busker|jam)$/, '/', 'Side B · spell MUSIC in the “Spell a word” box'],
+        // Guessed and old paths (/resume, /asl, /projects …) get a direct link
+        var ROUTES = [
+            [/^(resume|résumé|cv|shravan_chandra_resume)$/, '/Shravan_Chandra_Resume.pdf', 'Résumé (PDF)'],
+            [/^(work|projects?|portfolio|case-?stud(y|ies)|cases?|tracks?|tracklist)$/, '/#tracks', 'The tracklist'],
+            [/^(predictive-?maintenance|maintenance|anomaly)$/, '/a1/', 'A1 · Predictive maintenance (full case)'],
+            [/^valfred$/, '/a2/', 'A2 · Valfred (full case)'],
+            [/^(asl|asl-?guide)$/, '/b1/', 'B1 · ASL Guide (full case)'],
+            [/^(research|papers?|publications?|sign|signer-?independent)$/, '/b2/', 'B2 · Signer-independent recognition (full case)'],
+            [/^(music-?discovery|skips?|a-?skip-?is-?not-?a-?no|recommenders?|recommendations?)$/, '/b3/', 'B3 · A Skip Is Not a No (full case)'],
+            [/^(ieee|iccar)$/, '/#notes-b4', 'B4 · IEEE ICCAR 2022'],
+            [/^(experience|about|story|career|jobs?|discography)$/, '/#discography', 'The discography'],
+            [/^(demo|live|try|camera|hidden-?track|bonus)$/, '/#bonus', 'Hidden track: try ASL Guide live'],
+            [/^(stack|skills|tools|personnel|credits)$/, '/#personnel', 'Personnel (skills)'],
+            [/^(contact|hire|email|connect|booking|now)$/, '/#booking', 'Booking (contact)'],
+            [/^play$/, '/#tracks', 'Side A: press Play on the tracklist'],
+            [/^side-?a$/, '/#side-a', 'Side A'],
+            [/^(telemetry|pipeline|databricks)$/, '/#notes-a3', 'A3 · 40 TB telemetry pipeline'],
+            [/^(pcb|circuit-?boards?|cost-?estimates?)$/, '/#notes-a4', 'A4 · Circuit-board cost estimates'],
+            [/^(goldman|goldman-?sachs)$/, '/#notes-a5', 'A5 · Goldman Sachs'],
+            [/^(retinopathy|diabetic-?retinopathy)$/, '/#notes-b5', 'B5 · Retinopathy classifier'],
+            // Themed: a fourth and fifth item replace "You might mean" with a line of their own
+            [/^(secret|hidden|easter-?egg|egg|surprise)$/, '/#bonus', 'Hidden track: spell with your hands →', 'You’re warm', 'The hidden track is real: it’s at the end of Side B.'],
+            [/^(blog|writing|notes|articles?|posts?)$/, '/a1/', 'Start with A1 · Predictive maintenance', 'No blog on this record', 'The long reads are the full cases: each track’s whole story, in a gatefold.'],
+            [/^(music|spotify|album|listen|songs?|soundcloud)$/, '/#tracks', 'Press Play on the tracklist', 'No streaming links', 'The music is synthesised live in your browser: no audio files, nothing to stream.'],
+            [/^side-?b$/, '/#side-b', 'Side B'],
+            [/^(app|asl-?app|asl-?guide-?app)$/, 'https://asl-app-673053352013.us-central1.run.app', 'ASL Guide · the live app'],
+            [/^(paper|doi)$/, 'https://doi.org/10.1109/ICCAR55106.2022.9782661', 'The IEEE ICCAR 2022 paper'],
             [/^github$/, 'https://github.com/shravnchandr', 'GitHub'],
-            [/^linkedin$/, 'https://linkedin.com/in/shravnchandr', 'LinkedIn'],
+            [/^linkedin$/, 'https://linkedin.com/in/shravnchandr', 'LinkedIn']
         ];
-        const parts = location.pathname.toLowerCase().split('/')
-            .map(p => { try { return decodeURIComponent(p); } catch (_) { return p; } })
-            .map(p => p.replace(/\.(html?|pdf)$/, ''))
+        var parts = location.pathname.toLowerCase().split('/')
+            .map(function (p) { try { return decodeURIComponent(p); } catch (e) { return p; } })
+            .map(function (p) { return p.replace(/\.(html?|pdf)$/, ''); })
             .filter(Boolean);
-        const hit = parts.map(p => STOPS.find(([re]) => re.test(p))).find(Boolean);
-        if (hit) {
-            const [, href, label, num, colour] = hit;
-            const link = document.getElementById('reroute-link');
-            link.href = href.startsWith('http') || href.startsWith('/') ? href : '/' + href;
-            if (num) {
-                const b = document.createElement('span');
-                b.className = 'b ' + colour;
-                b.setAttribute('aria-hidden', 'true');
-                b.textContent = num;
-                link.appendChild(b);
+        var hit = null, near = false;
+        parts.some(function (p) { return ROUTES.some(function (r) { if (r[0].test(p)) { hit = r; return true; } }); });
+
+        // Typos (/valfrd, /resum, /aslgude): the closest known word, if it's close enough
+        var WORDS = ['resume', 'projects', 'portfolio', 'tracklist', 'predictive-maintenance', 'maintenance', 'anomaly', 'valfred',
+            'asl-guide', 'research', 'publications', 'signer-independent', 'iccar', 'experience', 'discography', 'career',
+            'demo', 'camera', 'hidden-track', 'bonus', 'skills', 'personnel', 'credits', 'contact', 'booking', 'telemetry',
+            'pipeline', 'music-discovery', 'recommender', 'goldman', 'goldman-sachs', 'retinopathy', 'github', 'linkedin', 'secret', 'easter-egg', 'music', 'spotify'];
+        function squash(w) { return w.replace(/[^a-z0-9]/g, ''); }
+        function dist(a, b) {                       // edit distance, with swapped neighbours counting as one
+            var d = [], i, j;
+            for (i = 0; i <= a.length; i++) { d[i] = [i]; }
+            for (j = 1; j <= b.length; j++) d[0][j] = j;
+            for (i = 1; i <= a.length; i++) for (j = 1; j <= b.length; j++) {
+                d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+                if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
             }
-            link.appendChild(document.createTextNode(label));
+            return d[a.length][b.length];
+        }
+        if (!hit) {
+            var best = null, bestD = Infinity;
+            parts.forEach(function (p) {
+                var q = squash(p);
+                if (q.length < 4) return;              // too short to guess at
+                WORDS.forEach(function (w) {
+                    var d = dist(q, squash(w)), ok = d <= (q.length <= 6 ? 1 : 2);
+                    if (ok && d < bestD) { bestD = d; best = w; }
+                });
+            });
+            if (best) ROUTES.some(function (r) { if (r[0].test(best)) { hit = r; near = true; return true; } });
+        }
+        if (hit) {
+            var link = document.getElementById('reroute-link');
+            link.href = hit[1];
+            link.textContent = hit[2].replace(/ →$/, '') + ' →';
+            document.getElementById('reroute-k').textContent = hit[3] || (near ? 'Close press · did you mean' : 'You might mean');
+            if (hit[4]) { var why = document.getElementById('reroute-why'); why.textContent = hit[4]; why.hidden = false; }
             document.getElementById('reroute').hidden = false;
         }
 
-        // "Board the next train": if Side B is on in this tab (js/music.js keeps it in
-        // sessionStorage), the doors chime before the train leaves. No sound otherwise.
-        // Same chime as js/music.js: C♯5 → A4, marimba-like (keep the two in step).
-        const CHIME = { hi: 554.37, lo: 440.0, gap: 0.42 };
-        const home = document.querySelector('.home');
-        let leaving = false;   // a second click during the chime mustn't layer another one
-        home.addEventListener('click', e => {
-            if (leaving) { e.preventDefault(); return; }
-            let on = false;
-            try { on = sessionStorage.getItem('side-b') === '1'; } catch (_) {}
-            const AC = window.AudioContext || window.webkitAudioContext;
-            if (!on || !AC || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-            e.preventDefault();
-            leaving = true;
-            const ctx = new AC();
-            const lp = ctx.createBiquadFilter();
-            lp.type = 'lowpass';
-            lp.frequency.value = 2200;
-            const master = ctx.createGain();
-            master.gain.value = 0.22;
-            lp.connect(master).connect(ctx.destination);
-            [[CHIME.hi, 0, 0.9], [CHIME.lo, CHIME.gap, 1.2]].forEach(([freq, at, dur]) => {
-                const t0 = ctx.currentTime + at;
-                const env = ctx.createGain();
-                env.gain.setValueAtTime(0.0001, t0);
-                env.gain.exponentialRampToValueAtTime(0.45, t0 + 0.012);
-                env.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-                env.connect(lp);
-                [[1, 1], [4, 0.22], [9.9, 0.04]].forEach(([mult, gain]) => {
-                    const osc = ctx.createOscillator();
-                    const g = ctx.createGain();
-                    osc.frequency.value = freq * mult;
-                    g.gain.value = gain;
-                    osc.connect(g).connect(env);
-                    osc.start(t0);
-                    osc.stop(t0 + dur + 0.05);
+        // ▶ Hear the address: its A–G letters as notes, in Side A's electric-piano voice. Silent until pressed.
+        var FREQ = { c: 261.63, d: 293.66, e: 329.63, f: 349.23, g: 392.0, a: 440.0, b: 493.88 };
+        var notes = noteEls.slice(0, 24), ctx = null, playing = [];
+        if (notes.length) {
+            var btn = document.getElementById('hear-btn');
+            btn.textContent = '▶ Hear ' + (shown.length > 28 ? 'this address' : shown);
+            btn.setAttribute('aria-label', 'Play this address as music: its letters A to G are notes');
+            document.getElementById('hear-note').textContent = 'Only A–G are notes: ' + notes.map(function (n) { return n.textContent.toUpperCase(); }).join(' ');
+            document.getElementById('hear').hidden = false;
+            btn.addEventListener('click', function () {
+                var AC = window.AudioContext || window.webkitAudioContext;
+                if (!AC) return;
+                ctx = ctx || new AC();
+                if (ctx.state === 'suspended') ctx.resume();
+                playing.forEach(clearTimeout); playing = [];
+                notes.forEach(function (n) { n.classList.remove('on'); });
+                var out = ctx.createDynamicsCompressor(); out.connect(ctx.destination);
+                var t = ctx.currentTime + 0.05, STEP = 0.28;
+                notes.forEach(function (n, i) {
+                    var f = FREQ[n.textContent.toLowerCase()], t0 = t + i * STEP, last = i === notes.length - 1;
+                    epiano(f, t0, last ? 2.2 : 1.1, out);
+                    if (last) { epiano(f / 2, t0, 2.2, out, 0.6); }   // land on the note, an octave below too
+                    playing.push(setTimeout(function () {
+                        notes.forEach(function (m) { m.classList.toggle('on', m === n); });
+                    }, (t0 - ctx.currentTime) * 1000));
                 });
+                playing.push(setTimeout(function () { notes.forEach(function (m) { m.classList.remove('on'); }); }, (notes.length * STEP + 0.9) * 1000));
             });
-            setTimeout(() => { location.href = home.href; }, 1100);
-        });
+        }
+        function epiano(f, t0, dur, dest, lvl) {   // a sine with a fast-falling FM attack, plus a short "tine"
+            lvl = (lvl || 1) * 0.12;
+            var car = ctx.createOscillator(), mod = ctx.createOscillator(), idx = ctx.createGain(), g = ctx.createGain();
+            car.frequency.value = f; mod.frequency.value = f;
+            idx.gain.setValueAtTime(f * 1.4, t0); idx.gain.exponentialRampToValueAtTime(f * 0.06, t0 + 0.45);
+            mod.connect(idx).connect(car.frequency);
+            g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(lvl, t0 + 0.005);
+            g.gain.exponentialRampToValueAtTime(lvl * 0.4, t0 + 0.3); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+            car.connect(g).connect(dest);
+            var tine = ctx.createOscillator(), tg = ctx.createGain();
+            tine.frequency.value = Math.min(f * 7, 7000);
+            tg.gain.setValueAtTime(0.0001, t0); tg.gain.exponentialRampToValueAtTime(lvl * 0.2, t0 + 0.003); tg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.16);
+            tine.connect(tg).connect(dest);
+            [car, mod, tine].forEach(function (o) { o.start(t0); o.stop(t0 + dur + 0.05); });
+        }
     </script>
 </body>
 </html>
